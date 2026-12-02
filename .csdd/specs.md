@@ -1,6 +1,6 @@
 # 787 Rumbos — Especificaciones vigentes
 
-> **Última actualización:** 2026-09-24
+> **Última actualización:** 2026-12-01
 > **Estado:** la base del producto está implementada, incluido el cluster de
 > **pasajes aéreos** (hub + LATAM + GOL). El catálogo de destinos y la promo
 > destacada viven en Payload CMS en producción (T-008, D-006) y los editan los
@@ -124,7 +124,7 @@ CMS ni scraping solo para sostener esa sección.
   es bus o bus cama (“Bus”). Si no hay ese dato, la tarjeta no afirma ciudad.
   El botón de la tarjeta es “Consultar esta salida” y abre WhatsApp con destino,
   fecha, el precio mostrado y la marca `(Web - Inicio <nombre corto>)`.
-  El cotizador del hero se queda (D-008).
+  El hero cotiza con su propio formulario (D-010).
 - Los cupos confirmados de enero 2027 (Salvador, Morro de São Paulo, Praia do Forte
   e Imbassaí), fin de año 2026 (Salvador, Río y Punta Cana) y octubre 2026
   (Punta Cana y Bayahibe) están en el catálogo. En esos cupos la ciudad de salida
@@ -157,8 +157,8 @@ CMS ni scraping solo para sostener esa sección.
   Aeropuerto de Córdoba, la experiencia en transporte y la oferta aérea +
   terrestre. La sección de Servicios precede al feed social (“Comunidad”).
 - La dirección visual aceptada prioriza la presencia en el Aeropuerto de Córdoba
-  como firma diferencial: el hero puede conservar una imagen atmosférica de
-  viaje; la evidencia temprana del local y el equipo vive en TrustBar (franja de
+  como firma diferencial. El hero es un tablero de partidas hecho solo con
+  tipografía y CSS, sin foto de fondo (D-010); la evidencia temprana del local y el equipo vive en TrustBar (franja de
   presencia + credenciales) y AboutUs colocado antes del catálogo. FIT se
   presenta como feria/industria, no como aeropuerto. La experiencia debe seguir
   siendo reconocible aun sin animación.
@@ -170,13 +170,24 @@ CMS ni scraping solo para sostener esa sección.
   En `/destinos`, `Armar viaje` abre el cotizador con preselección.
   Los chats de hero, cierre de grilla, pie y ficha llevan marcas distintas:
   `(Web - Inicio)`, `(Web - Inicio grilla)`, `(Web - Pie)` y
-  `(Web - Ficha <nombre corto>)`. El submit del cotizador
+  `(Web - Ficha <nombre corto>)`.
+  En el hero, la acción primaria no abre el modal: es "tu fila", un formulario
+  con origen (Ciudad de Córdoba por defecto, editable), destino, ida, vuelta o
+  "Solo ida" y pasajeros. Las filas COR → LIM, COR → GRU y COR → GIG precargan
+  el destino y llevan el foco al formulario. Sin precios, horarios, números de
+  vuelo ni puertas. El submit abre `wa.me` en otra pestaña con el mensaje
+  armado en `lib/hero-quote.ts` y la marca `(Web - Cotizador Home)`, o
+  `(Web - Cotizador Lima)`, `(Web - Cotizador San Pablo)` o
+  `(Web - Cotizador Rio)` si el destino vino de una fila y no cambió. Si el
+  origen no es Córdoba, ningún texto dice "desde Córdoba". El WhatsApp libre
+  del hero sigue con `(Web - Inicio)`. El modal del cotizador se abre desde
+  el Navbar, el CTA final y las fichas. El submit del cotizador
   es `Cotizar por WhatsApp` (sí termina en WA). La misma intención conserva el
   mismo nombre y cada CTA debe anticipar correctamente su resultado.
   El SLA visible junto a los CTAs de conversión es: “En horario de atención,
   respondemos en menos de 2 horas”.
 - El motion de la home es mínimo y estratégico (sin librería de animación):
-  apertura breve del copy del hero (`.motion-hero-enter`), un gesto de asiento
+  el flip de las letras del tablero del hero (`.board-flap`, solo `transform`), un gesto de asiento
   del collage en AboutUs (`.motion-about-settle`, solo `transform`) y
   microinteracciones de feedback (p. ej. `active:scale` en CTAs). En desktop,
   el Navbar oculta su par de CTAs mientras `#hero` está a la vista y los revela
@@ -205,7 +216,10 @@ CMS ni scraping solo para sostener esa sección.
   `prefers-reduced-motion`.
 - Vercel Analytics es la medición disponible actualmente. GA4 y eventos
   detallados de WhatsApp solo se incorporan si existe una necesidad operativa de
-  embudos, campañas o atribución más fina.
+  embudos, campañas o atribución más fina. El evento `wa_click` lleva
+  `surface` en Navbar, footer y aéreos. En el hero lleva `origin` (la misma
+  marca del mensaje sin `(Web - …)`, p. ej. `Cotizador Lima` o `Inicio`) y
+  `route` (`window.location.pathname`).
 
 ## Gestión de contenido (CMS)
 

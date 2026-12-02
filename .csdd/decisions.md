@@ -120,6 +120,18 @@
   - Dejar sin precarga solo Elaine: tiene la misma mediana y un LCP peor (4.1 s).
 - **Consequences:** En la primera visita con mala señal el texto se ve ~1-2 s en la fuente del sistema y después cambia a la de marca. Valen lo aceptó. Agregar una fuente o un peso nuevo no debe reactivar la precarga sin medir antes. Si alguna vez se usa `font-stretch`, hay que quitar el pin de `wdth` en `scripts/subset-fonts.mjs`.
 
+### D-010 — El hero es un tablero de partidas con el cotizador en línea
+
+- **Status:** Proposed
+- **Date:** 2026-12-01
+- **Source:** Valentín, brief del hero nuevo en la rama `overhaul` (PR en borrador)
+- **Decision:** El hero de la home deja la foto de fondo y el botón `Armar viaje` que abría el modal. Pasa a ser un tablero de partidas hecho con tipografía y CSS: tres filas (COR → LIM, GRU, GIG) que precargan el destino, y "tu fila", un formulario que arma el mensaje y abre WhatsApp. La línea «787 Rumbos: tu agencia en el Aeropuerto de Córdoba» sigue siendo el h1. El modal sigue en Navbar, CTA final y fichas.
+- **Rationale:** Valentín pidió el tablero para el hero nuevo. Un hero sin foto baja el peso de la primera vista, y el LCP pasa a ser el h1 renderizado en el servidor. Cotizar en el hero ahorra un paso: el visitante completa la consulta sin abrir un modal.
+- **Rejected alternatives:**
+  - Mantener la foto detrás del tablero: suma peso y le quita contraste al texto.
+  - Abrir el modal desde las filas: es otra interrupción para la misma tarea.
+- **Consequences:** Reemplaza, solo para el hero, el techo de D-001 ("no convertir el primer viewport en boletería aérea") y la línea de D-008 "el cotizador del hero se queda". La justificación de D-009 (las fuentes sin precarga para no competir con la foto) se revisa: el LCP ahora es texto en Elaine, que sigue con `display: swap`. `public/hero-bg.jpg` queda en el repo porque lo usan la imagen OG y los tests del loader. `.motion-hero-enter` se elimina.
+
 ## Open / needs human input
 
 Landings publicadas y siguientes candidatas (alimenta T-042):
