@@ -20,6 +20,7 @@
   - Reemplazar el eje de paquetes en la narrativa pública.
   - Páginas doorway masivas por aerolínea sin contenido propio.
 - **Consequences:** El trabajo se descompone en hub + landings de aerolínea + SEO técnico + retoques de enlace; la ola de home visual (T-021→T-028) se considera baseline a preservar.
+- **Note (2026-12-02):** La sección de propuesta de valor ya no existe en la home (D-013).
 
 ### D-002 — Arquitectura de URLs para aéreos
 
@@ -145,7 +146,7 @@
 - **Rationale:** La sección cuenta qué pasa en el mostrador en vez de repetir dónde está. Que la oficina esté en arribos explica por qué los clientes vuelven a pasar. El collage muestra el mostrador real, que es la prueba del «antes». Que se vea el cartel de Vía Bariloche no es un problema: el local es de Vía Bariloche, pero 787 Rumbos no es su agencia de turismo. Lo que no se hace es asociarlas en el copy o el alt.
 - **Correction (2026-12-02):** La primera versión de esta decisión sacó la foto del local porque mostraba la cartelería de Vía Bariloche. Valentín la corrigió: la cartelería puede verse; el error sería vender a 787 Rumbos como la agencia de Vía Bariloche. El collage vuelve con un recorte leve.
 - **Rejected alternatives:**
-  - Tres columnas o cards por momento: repiten el patrón de ValueProposition y a 768 px quedan angostas.
+  - Tres columnas o cards por momento: repiten el patrón de ValueProposition y a 768 px quedan angostas. (ValueProposition salió de la home después, D-013.)
   - Repetir el split-flap en los rótulos: el tablero es el gesto del hero y no se duplica.
   - Una sola foto (la de Fer): fue la primera versión; deja la sección sin el mostrador que narra el «antes».
   - Recortar la foto hasta borrar la cartelería: pierde la entrada y no hace falta, porque el riesgo está en el copy.
@@ -177,6 +178,15 @@
   - Scroll horizontal con reduced motion: suma un scroller y foco; el wrap es más sobrio.
   - Un botón de pausa: no lo pide el brief y suma estado; queda como decisión abierta.
 - **Consequences:** Cambiar un logo exige dar su tamaño en px en `partnerLogos` y, si es raster, exportarlo al doble. `copa`, `arajet`, `viabariloche`, `assistcard` e `interassist` dejan de tener PNG y variantes `-w640/-w1280/-w1920`; quedan en la historia de git. `react-fast-marquee` sale de las dependencias. La animación es continua y no tiene control de pausa en touch ni en teclado (WCAG 2.2.2 pide un mecanismo para contenido que se mueve más de 5 s; hoy lo cubre `prefers-reduced-motion`).
+
+### D-013 — Sale de la home «Por qué viajar con 787 Rumbos»
+
+- **Status:** Accepted
+- **Date:** 2026-12-02
+- **Source:** Valentín, pt84u («Coincido, está de más, que vuele»)
+- **Decision:** Se elimina la sección `ValueProposition` («Por qué viajar con 787 Rumbos», tres cards: oficina en el aeropuerto, experiencia en transporte, aéreo y terrestre). La franja «Trabajamos con» pasa directo a RumboSelector («¿Qué rumbo estás buscando?»). El componente se borra; no queda detrás de un flag.
+- **Rationale:** Después de TrustBar e «Ida y vuelta» (D-011), la sección repetía el hall de arribos, la emisión en el momento y el equipo. Atrasaba RumboSelector, que es donde el usuario elige qué viaje busca, y no movía WhatsApp ni visitas al mostrador.
+- **Consequences:** La home tiene una sección menos entre el carrusel y RumboSelector. La costura entre la franja blanca del carrusel (con su borde inferior) y RumboSelector, sobre el fondo gris de la página, no necesita ajustes de borde ni padding. Las ideas de las cards siguen en TrustBar (hall de arribos, emisión), AboutUs (mostrador, momentos del viaje) y RumboSelector (vuelo, playa, bus, salida grupal, Caribe). Revertible con el commit que borra la sección.
 
 ## Open / needs human input
 
