@@ -31,6 +31,9 @@ guiar al usuario hacia ese canal; no reemplaza la atención comercial humana.
   se mantiene el logo de Vía Bariloche en el carrusel de marcas/proveedores y
   menciones cuando Vía Bariloche es explícitamente el operador del viaje
   (p. ej. salidas en bus).
+  Las fotos del mostrador en el hall pueden mostrar la cartelería de Vía Bariloche
+  (el local es de Vía Bariloche); ni el copy ni los alt asocian la agencia con esa
+  marca.
 - La jerarquía del mensaje debe partir de diferenciales verificables: presencia
   física en el aeropuerto, experiencia en transporte y oferta aérea + terrestre.
 - La atención humana y el acompañamiento deben explicarse con evidencia y un
@@ -98,6 +101,10 @@ con pocas reseñas auténticas y autorización basta para publicarlas (p. ej. 2�
 El crecimiento del volumen en GBP sigue en paralelo como señal de autoridad local.
 Cada testimonio en la web debe poder atribuirse a una reseña o cliente real
 (idealmente con enlace o mención de origen Google) para no leerse como fabricado.
+El copy público (secciones, FAQ, metadata, Open Graph, JSON-LD y el seed del
+catálogo) no menciona financiación, cuotas, medios de pago ni tarjetas, y no
+publica condiciones de pago. Lo que ya está cargado en el CMS lo corrige un
+encargado en `/admin`.
 El formato visible de precios sigue la convención comercial de la agencia
 (`USD`/`$` + monto, alineada a Instagram); no se impone un formateador monetario distinto.
 El feed social de la home funciona como prueba de actividad y acceso a Instagram,
@@ -158,8 +165,10 @@ CMS ni scraping solo para sostener esa sección.
   terrestre. La sección de Servicios precede al feed social (“Comunidad”).
 - La dirección visual aceptada prioriza la presencia en el Aeropuerto de Córdoba
   como firma diferencial. El hero es centrado: h1, lema y un tablero de partidas
-  a todo el ancho sobre la foto del ala al atardecer, oscurecida (D-010); la evidencia temprana del local y el equipo vive en TrustBar (franja de
-  presencia + credenciales) y AboutUs colocado antes del catálogo. FIT se
+  a todo el ancho sobre la foto del ala al atardecer, oscurecida (D-010); la evidencia temprana del local y el equipo vive en TrustBar (tres bloques:
+  hall de arribos con «Cómo llegar», «Emitimos en el momento» y
+  «Agencia habilitada · Legajo 20455» con el link a la Cámara de Turismo de la
+  Provincia de Córdoba) y AboutUs («Ida y vuelta», D-011) colocado antes del catálogo. FIT se
   presenta como feria/industria, no como aeropuerto. La experiencia debe seguir
   siendo reconocible aun sin animación.
 - La home debe distinguir de forma consistente dos caminos de conversión: una
@@ -190,8 +199,7 @@ CMS ni scraping solo para sostener esa sección.
   respondemos en menos de 2 horas”.
 - El motion de la home es mínimo y estratégico (sin librería de animación):
   el split-flap de las letras del tablero del hero (`.board-flap`, una vez al
-  cargar, solo `transform`, nada con `prefers-reduced-motion`), un gesto de asiento
-  del collage en AboutUs (`.motion-about-settle`, solo `transform`) y
+  cargar, solo `transform`, nada con `prefers-reduced-motion`) y
   microinteracciones de feedback (p. ej. `active:scale` en CTAs). En desktop,
   el Navbar oculta su par de CTAs mientras `#hero` está a la vista y los revela
   al scrollear fuera (y los vuelve a ocultar al regresar), para no duplicar el
@@ -216,7 +224,12 @@ CMS ni scraping solo para sostener esa sección.
   dinámico ni sumar infraestructura. La primera visita posterior al vencimiento
   puede recibir la versión en caché mientras Next regenera la siguiente.
 - La interfaz debe seguir siendo responsive, accesible por teclado y respetar
-  `prefers-reduced-motion`.
+  `prefers-reduced-motion`. En el cotizador del hero el foco no dibuja el
+  contorno ámbar del sitio: con click o toque el campo solo aclara su borde, y
+  con Tab campos y filas del tablero muestran una línea ámbar abajo y el submit
+  subraya su texto. Un campo con error que recibe el foco muestra la línea en el
+  color del error. Con `forced-colors` vuelve el contorno del sistema
+  (`.quote-board` en `globals.css`; `HeroActions` marca `data-input`).
 - Vercel Analytics es la medición disponible actualmente. GA4 y eventos
   detallados de WhatsApp solo se incorporan si existe una necesidad operativa de
   embudos, campañas o atribución más fina. El evento `wa_click` lleva

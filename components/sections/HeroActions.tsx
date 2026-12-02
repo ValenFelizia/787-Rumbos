@@ -79,7 +79,7 @@ function Flaps({ text, delay, className = "inline-flex" }: { text: string; delay
 const labelClass =
   "block font-mono text-[0.68rem] leading-4 font-semibold uppercase tracking-[0.16em] text-white/70";
 const inputClass =
-  "mt-1.5 block h-11 w-full min-w-0 rounded-[4px] border border-white/40 bg-[#021219] px-2.5 text-base sm:px-3 sm:font-mono sm:text-[0.95rem] text-[#f6f1e3] [color-scheme:dark] placeholder:text-white/50 hover:border-white/60 disabled:cursor-not-allowed disabled:opacity-45 aria-[invalid=true]:border-[#ff9d8a]";
+  "quote-field mt-1.5 block h-11 w-full min-w-0 rounded-[4px] border border-white/40 bg-[#021219] px-2.5 text-base sm:px-3 sm:font-mono sm:text-[0.95rem] text-[#f6f1e3] [color-scheme:dark] placeholder:text-white/50 hover:border-white/60 disabled:cursor-not-allowed disabled:opacity-45 aria-[invalid=true]:border-[#ff9d8a]";
 const errorClass = "mt-1.5 text-sm text-[#ffb3a3]";
 
 /**
@@ -89,6 +89,7 @@ const errorClass = "mt-1.5 text-sm text-[#ffb3a3]";
 export function HeroActions({ children }: { children: ReactNode }) {
   const id = useId();
   const fieldId = (field: string) => `${id}-${field}`;
+  const boardRef = useRef<HTMLDivElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const departRef = useRef<HTMLInputElement>(null);
   const returnRef = useRef<HTMLInputElement>(null);
@@ -116,6 +117,24 @@ export function HeroActions({ children }: { children: ReactNode }) {
   const originListOpen = originOpen && originSuggestions.length > 0;
 
   useEffect(() => setToday(localToday()), []);
+
+  // Los campos de texto cumplen :focus-visible también con mouse o dedo. La línea
+  // ámbar de foco (globals.css) se muestra solo si se llegó con Tab.
+  useEffect(() => {
+    const setInput = (input: "pointer" | "keyboard") => {
+      if (boardRef.current) boardRef.current.dataset.input = input;
+    };
+    const onPointerDown = () => setInput("pointer");
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key === "Tab") setInput("keyboard");
+    };
+    document.addEventListener("pointerdown", onPointerDown, true);
+    document.addEventListener("keydown", onKeyDown, true);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown, true);
+      document.removeEventListener("keydown", onKeyDown, true);
+    };
+  }, []);
 
   useEffect(() => {
     if (!originOpen) return;
@@ -238,7 +257,10 @@ export function HeroActions({ children }: { children: ReactNode }) {
     <div className="mx-auto flex w-full max-w-6xl flex-col items-center px-4 pt-7 pb-14 sm:px-6 md:pt-14 md:pb-20">
       <div className="max-w-3xl space-y-3 text-center md:space-y-4">{children}</div>
 
-      <div className="mt-6 w-full rounded-lg bg-[#041d29]/95 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.85)] ring-1 ring-white/10 md:mt-10">
+      <div
+        ref={boardRef}
+        className="quote-board mt-6 w-full rounded-lg bg-[#041d29]/95 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.85)] ring-1 ring-white/10 md:mt-10"
+      >
         <div className="flex items-baseline justify-between gap-4 border-b border-white/15 px-4 py-2.5 sm:px-6 sm:py-3">
           <h2 className="font-mono text-sm font-bold uppercase tracking-[0.24em] text-[#f7a92a]">
             Partidas
@@ -272,7 +294,7 @@ export function HeroActions({ children }: { children: ReactNode }) {
                       : `Cotizar ${route.city} (${route.iata}): carga el destino`
                   }
                   data-active={active || undefined}
-                  className="grid w-full cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 px-4 py-2.5 text-left transition-colors hover:bg-white/[0.06] focus-visible:outline-offset-[-3px] data-[active]:bg-white/[0.09] sm:grid-cols-[11rem_minmax(0,1fr)_auto] sm:gap-x-6 sm:px-6 sm:py-3"
+                  className="quote-row grid w-full cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 px-4 py-2.5 text-left transition-colors hover:bg-white/[0.06] data-[active]:bg-white/[0.09] sm:grid-cols-[11rem_minmax(0,1fr)_auto] sm:gap-x-6 sm:px-6 sm:py-3"
                 >
                   <span className="flex items-center gap-1.5 font-mono text-base font-bold text-[#f6f1e3] sm:text-lg">
                     <span className="hidden items-center gap-1.5 sm:flex">
@@ -313,7 +335,7 @@ export function HeroActions({ children }: { children: ReactNode }) {
           noValidate
           onSubmit={handleSubmit}
           aria-label="Cotizá tu pasaje"
-          className="grid grid-cols-2 gap-x-3 gap-y-3 border-t border-dashed border-white/30 px-4 pt-3.5 pb-4 sm:gap-x-4 sm:gap-y-4 sm:px-6 sm:pt-4 sm:pb-5 lg:grid-cols-4"
+          className="quote-form grid grid-cols-2 gap-x-3 gap-y-3 border-t border-dashed border-white/30 px-4 pt-3.5 pb-4 sm:gap-x-4 sm:gap-y-4 sm:px-6 sm:pt-4 sm:pb-5 lg:grid-cols-4"
         >
           <div className="col-span-2 min-w-0 sm:col-span-1">
             <label htmlFor={fieldId("origin")} className={labelClass}>
@@ -471,7 +493,7 @@ export function HeroActions({ children }: { children: ReactNode }) {
               aria-expanded={moreOpen}
               aria-controls={fieldId("more")}
               onClick={() => setMoreOpen((open) => !open)}
-              className="flex h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-[4px] border border-white/40 px-3 text-left hover:border-white/60"
+              className="quote-field flex h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-[4px] border border-white/40 px-3 text-left hover:border-white/60"
             >
               <span className="min-w-0">
                 <span className="block text-sm font-semibold text-white">Más opciones</span>
@@ -495,7 +517,7 @@ export function HeroActions({ children }: { children: ReactNode }) {
                 <label htmlFor={fieldId("returnDate")} className={labelClass}>
                   Vuelta
                 </label>
-                <label className="inline-flex cursor-pointer items-center gap-1.5 font-mono text-[0.68rem] leading-4 uppercase tracking-[0.12em] text-white/85">
+                <label className="quote-check inline-flex cursor-pointer items-center gap-1.5 font-mono text-[0.68rem] leading-4 uppercase tracking-[0.12em] text-white/85">
                   <input
                     type="checkbox"
                     name="solo-ida"
@@ -570,7 +592,7 @@ export function HeroActions({ children }: { children: ReactNode }) {
           <div className="col-span-2 flex items-end">
             <button
               type="submit"
-              className="font-[family-name:var(--font-elaine)] inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-[4px] bg-[#f7a92a] px-5 text-base font-bold whitespace-nowrap text-[#0b4058] transition-[background-color,transform] hover:bg-[#ffb840] active:scale-[0.98]"
+              className="quote-submit font-[family-name:var(--font-elaine)] inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-[4px] bg-[#f7a92a] px-5 text-base font-bold whitespace-nowrap text-[#0b4058] transition-[background-color,transform] hover:bg-[#ffb840] active:scale-[0.98]"
             >
               <WhatsAppIcon size={18} className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
               {CTA_MODAL_SUBMIT_LABEL}

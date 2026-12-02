@@ -36,7 +36,7 @@ export const destinationsData: DestinationPage[] = [
     country: "Argentina",
     region: "nacional",
     metaTitle: "Paquetes a Salta desde Córdoba en Aéreo | 787 Rumbos",
-    metaDescription: "Viajá a Salta con salida desde Córdoba. Incluye aéreos, alojamiento con desayuno, traslados y city tour. Salidas confirmadas y financiación.",
+    metaDescription: "Viajá a Salta con salida desde Córdoba. Incluye aéreos, alojamiento con desayuno, traslados y city tour. Salidas confirmadas.",
     heroImage: "/destinos/salta.png",
     description: "Conocida como 'La Linda', Salta ofrece una mezcla única de historia colonial, peñas folclóricas y paisajes andinos de ensueño. Podrás recorrer sus iglesias coloniales, subir al Cerro San Bernardo en teleférico y saborear las mejores empanadas del país en sus históricas peñas.",
     highlights: [
@@ -984,16 +984,6 @@ export const destinationsData: DestinationPage[] = [
         ]
       },
       {
-        id: "porto-pago",
-        question: "¿Cómo se paga el viaje a Porto de Galinhas?",
-        answer: [
-          {
-            type: "text",
-            value: "Las tarifas están en dólares y se abonan en dólar transferido o en efectivo: 30% al momento de la confirmación, refuerzo de seña 45 días antes de la salida y el saldo hasta 15 días antes."
-          }
-        ]
-      },
-      {
         id: "porto-cotizar",
         question: "¿Cómo consulto una salida a Porto de Galinhas?",
         answer: [
@@ -1366,7 +1356,7 @@ export const destinationsData: DestinationPage[] = [
         program: "Solo aéreo a Salvador",
         stayLabel: "Sin hotel",
         priceIsFinal: true,
-        note: `Vuelo directo con Aerolíneas Argentinas y carry on. Asistencia incluida. Precio final USD 850: seña USD 100 y 3 cuotas de USD 250. ${CIUDAD_DE_SALIDA}`
+        note: `Vuelo directo con Aerolíneas Argentinas y carry on. Asistencia incluida. Precio final USD 850. ${CIUDAD_DE_SALIDA}`
       })
     ],
     faq: [
