@@ -12,7 +12,11 @@ test.describe("quote modal", () => {
   }) => {
     await page.goto("/");
 
-    const cta = page.getByRole("button", { name: /armar viaje/i }).first();
+    const cta = page
+      .locator("section", {
+        has: page.getByRole("heading", { name: /ya sabés a dónde querés ir/i }),
+      })
+      .getByRole("button", { name: /armar viaje/i });
     await expect(cta).toBeVisible();
     await cta.click();
 
@@ -50,7 +54,12 @@ test.describe("quote modal", () => {
   }) => {
     await page.goto("/");
 
-    await page.getByRole("button", { name: /armar viaje/i }).first().click();
+    await page
+      .locator("section", {
+        has: page.getByRole("heading", { name: /ya sabés a dónde querés ir/i }),
+      })
+      .getByRole("button", { name: /armar viaje/i })
+      .click();
     const dialog = page.getByRole("dialog", { name: /armá tu viaje a medida/i });
     await expect(dialog).toBeVisible();
 

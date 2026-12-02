@@ -138,13 +138,11 @@ test.describe("rutas críticas", () => {
         name: /787 Rumbos: tu agencia en el Aeropuerto de Córdoba/i,
       }),
     ).toBeVisible();
-    await expect(
-      page
-        .getByRole("button", {
-          name: /abre el cotizador personalizado/i,
-        })
-        .first(),
-    ).toBeVisible();
+    const hero = page.locator("#hero");
+    await expect(hero.getByRole("form", { name: /tu fila/i })).toBeVisible();
+    await hero.getByRole("button", { name: /cotizar lima \(LIM\)/i }).click();
+    await expect(hero.getByLabel("Destino", { exact: true })).toHaveValue("Lima");
+    await expect(hero.getByRole("button", { name: /cotizar por whatsapp/i })).toBeVisible();
     const heroWa = page
       .locator("#hero")
       .getByRole("link", { name: /escribinos por whatsapp/i })
@@ -455,10 +453,10 @@ test.describe("cotizador", () => {
     );
 
     await page
-      .getByRole("button", {
-        name: /abre el cotizador personalizado/i,
+      .locator("section", {
+        has: page.getByRole("heading", { name: /ya sabés a dónde querés ir/i }),
       })
-      .first()
+      .getByRole("button", { name: /armar viaje/i })
       .click();
 
     const dialog = page.getByRole("dialog", { name: /armá tu viaje a medida/i });
