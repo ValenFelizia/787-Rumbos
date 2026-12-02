@@ -142,6 +142,8 @@ test.describe("rutas críticas", () => {
     await expect(hero.getByRole("form", { name: /tu fila/i })).toBeVisible();
     await hero.getByRole("button", { name: /cotizar lima \(LIM\)/i }).click();
     await expect(hero.getByLabel("Destino", { exact: true })).toHaveValue("Lima");
+    await expect(hero.getByRole("form", { name: /tu fila/i })).toBeFocused();
+    await expect(hero.getByRole("button", { name: /lima \(LIM\), en tu fila/i })).toBeVisible();
     await expect(hero.getByRole("button", { name: /cotizar por whatsapp/i })).toBeVisible();
     const heroWa = page
       .locator("#hero")
@@ -432,7 +434,7 @@ test.describe("admin", () => {
 });
 
 test.describe("cotizador", () => {
-  test("el CTA principal abre el modal de cotización", async ({ page }) => {
+  test("el CTA final abre el modal de cotización", async ({ page }) => {
     // Browsers report CSP violations through this event, not the console.
     await page.addInitScript(() => {
       const w = window as unknown as { __cspViolations: string[] };

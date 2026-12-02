@@ -9,6 +9,7 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react";
+import { flushSync } from "react-dom";
 import { SecondaryCta, CTA_MODAL_SUBMIT_LABEL, CTA_SLA_TEXT } from "@/components/conversion";
 import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 import {
@@ -30,6 +31,7 @@ import { waHref } from "@/lib/wa-recipe";
 const FIELD_ORDER: HeroQuoteField[] = ["origin", "destination", "departDate", "returnDate"];
 const ADULT_OPTIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 const MINOR_OPTIONS = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+const INCOMPLETE_DATE = "Completá la fecha: día, mes y año.";
 
 function localToday(): string {
   const now = new Date();
@@ -69,6 +71,8 @@ export function HeroActions({ children }: { children: ReactNode }) {
   const id = useId();
   const fieldId = (field: string) => `${id}-${field}`;
   const formRef = useRef<HTMLFormElement>(null);
+  const departRef = useRef<HTMLInputElement>(null);
+  const returnRef = useRef<HTMLInputElement>(null);
 
   const [origin, setOrigin] = useState(HERO_DEFAULT_ORIGIN);
   const [destination, setDestination] = useState("");
@@ -119,8 +123,15 @@ export function HeroActions({ children }: { children: ReactNode }) {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const found = validateHeroQuote(quote, localToday());
-    setErrors(found);
+    // Con noValidate, una fecha a medio tipear llega como "": hay que leer el input.
+    if (departRef.current?.validity.badInput) found.departDate = INCOMPLETE_DATE;
+    if (!oneWay && returnRef.current?.validity.badInput) found.returnDate = INCOMPLETE_DATE;
     const firstInvalid = FIELD_ORDER.find((field) => found[field]);
+    // El error tiene que estar en el DOM antes del foco para que el lector lo lea.
+    flushSync(() => {
+      setErrors(found);
+      setAnnouncement(firstInvalid ? `Revisá tu fila: ${found[firstInvalid]}` : "");
+    });
     if (firstInvalid) {
       document.getElementById(fieldId(firstInvalid))?.focus();
       return;
@@ -165,7 +176,11 @@ export function HeroActions({ children }: { children: ReactNode }) {
                 <button
                   type="button"
                   onClick={() => pickRoute(route)}
-                  aria-label={`Cotizar ${route.city} (${route.iata}): carga el destino en tu fila`}
+                  aria-label={
+                    active
+                      ? `${route.city} (${route.iata}), en tu fila`
+                      : `Cotizar ${route.city} (${route.iata}): carga el destino en tu fila`
+                  }
                   data-active={active || undefined}
                   className="grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-3 text-left transition-colors hover:bg-white/[0.06] focus-visible:outline-offset-[-3px] data-[active]:bg-white/[0.08] sm:grid-cols-[9.5rem_minmax(0,1fr)_auto] sm:gap-x-5 sm:px-5"
                 >
@@ -226,6 +241,7 @@ export function HeroActions({ children }: { children: ReactNode }) {
                   setOrigin(event.target.value);
                   clearError("origin");
                 }}
+                aria-required="true"
                 aria-invalid={errors.origin ? true : undefined}
                 aria-describedby={describedBy("origin")}
                 className={inputClass}
@@ -249,8 +265,13 @@ export function HeroActions({ children }: { children: ReactNode }) {
                 placeholder="Ciudad o país"
                 value={destination}
                 onChange={(event) => {
-                  setDestination(event.target.value);
+                  const next = event.target.value;
+                  setDestination(next);
                   clearError("destination");
+                  if (!activeHeroRoute({ destination: next, pickedRoute })) {
+                    setPickedRoute(null);
+                    setAnnouncement("");
+                  }
                 }}
                 aria-required="true"
                 aria-invalid={errors.destination ? true : undefined}
@@ -269,6 +290,7 @@ export function HeroActions({ children }: { children: ReactNode }) {
                 Ida
               </label>
               <input
+                ref={departRef}
                 id={fieldId("departDate")}
                 name="ida"
                 type="date"
@@ -296,6 +318,7 @@ export function HeroActions({ children }: { children: ReactNode }) {
                 Vuelta
               </label>
               <input
+                ref={returnRef}
                 id={fieldId("returnDate")}
                 name="vuelta"
                 type="date"
