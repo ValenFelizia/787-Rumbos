@@ -107,6 +107,8 @@ export function HeroActions({ children }: { children: ReactNode }) {
   const [today, setToday] = useState<string | undefined>(undefined);
   // Combobox de origen: `null` en el filtro lista todas las sugerencias.
   const originBoxRef = useRef<HTMLDivElement>(null);
+  const originInputRef = useRef<HTMLInputElement>(null);
+  const chevronPointer = useRef("");
   const [originOpen, setOriginOpen] = useState(false);
   const [originFilter, setOriginFilter] = useState<string | null>(null);
   const [originActive, setOriginActive] = useState(-1);
@@ -319,6 +321,7 @@ export function HeroActions({ children }: { children: ReactNode }) {
             </label>
             <div ref={originBoxRef} className="relative">
               <input
+                ref={originInputRef}
                 id={fieldId("origin")}
                 name="origen"
                 type="text"
@@ -334,7 +337,10 @@ export function HeroActions({ children }: { children: ReactNode }) {
                 }}
                 onKeyDown={handleOriginKeyDown}
                 onBlur={(event) => {
-                  if (!originBoxRef.current?.contains(event.relatedTarget)) closeOrigin();
+                  // Sin `relatedTarget` (teclado móvil que se cierra, lector de pantalla) la
+                  // lista sigue abierta; los toques afuera la cierran por `pointerdown`.
+                  const next = event.relatedTarget;
+                  if (next && !originBoxRef.current?.contains(next)) closeOrigin();
                 }}
                 aria-autocomplete="list"
                 aria-expanded={originListOpen}
@@ -347,7 +353,7 @@ export function HeroActions({ children }: { children: ReactNode }) {
                 aria-required="true"
                 aria-invalid={errors.origin ? true : undefined}
                 aria-describedby={describedBy("origin")}
-                className={`${inputClass} pr-11 sm:uppercase`}
+                className={`${inputClass} pr-11 sm:pr-11 sm:uppercase`}
               />
               <button
                 type="button"
@@ -355,8 +361,17 @@ export function HeroActions({ children }: { children: ReactNode }) {
                 aria-label="Orígenes sugeridos"
                 aria-expanded={originListOpen}
                 aria-controls={fieldId("origin-list")}
+                onPointerDown={(event) => {
+                  chevronPointer.current = event.pointerType;
+                }}
                 onMouseDown={(event) => event.preventDefault()}
-                onClick={() => (originListOpen ? closeOrigin() : showAllOrigins(-1))}
+                onClick={() => {
+                  if (originListOpen) return closeOrigin();
+                  showAllOrigins(-1);
+                  // Con mouse el foco va al input para seguir con las flechas; con el
+                  // dedo no, así el teclado del teléfono no tapa la lista.
+                  if (chevronPointer.current !== "touch") originInputRef.current?.focus();
+                }}
                 className="absolute right-0 bottom-0 flex h-11 w-11 cursor-pointer items-center justify-center text-white/70 hover:text-white"
               >
                 <ChevronDown
@@ -370,6 +385,9 @@ export function HeroActions({ children }: { children: ReactNode }) {
                 aria-label="Orígenes sugeridos"
                 hidden={!originListOpen}
                 onMouseDown={(event) => event.preventDefault()}
+                onPointerLeave={(event) => {
+                  if (event.pointerType === "mouse") setOriginActive(-1);
+                }}
                 className="absolute inset-x-0 top-full z-20 mt-1 overflow-hidden rounded-[4px] bg-[#021219] py-1 shadow-[0_16px_32px_-12px_rgb(0_0_0/0.8)] ring-1 ring-white/40"
               >
                 {originSuggestions.map((option, index) => (
@@ -379,7 +397,9 @@ export function HeroActions({ children }: { children: ReactNode }) {
                     role="option"
                     aria-selected={index === originActive}
                     onClick={() => chooseOrigin(option)}
-                    onPointerMove={() => setOriginActive(index)}
+                    onPointerMove={(event) => {
+                      if (event.pointerType === "mouse") setOriginActive(index);
+                    }}
                     className="flex h-10 cursor-pointer items-center justify-between gap-3 px-3 text-base text-[#f6f1e3] aria-selected:bg-white/10 sm:font-mono sm:text-[0.95rem] sm:uppercase"
                   >
                     {option}
