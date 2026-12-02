@@ -120,17 +120,20 @@
   - Dejar sin precarga solo Elaine: tiene la misma mediana y un LCP peor (4.1 s).
 - **Consequences:** En la primera visita con mala señal el texto se ve ~1-2 s en la fuente del sistema y después cambia a la de marca. Valen lo aceptó. Agregar una fuente o un peso nuevo no debe reactivar la precarga sin medir antes. Si alguna vez se usa `font-stretch`, hay que quitar el pin de `wdth` en `scripts/subset-fonts.mjs`.
 
-### D-010 — El hero es un tablero de partidas con el cotizador en línea
+### D-010 — El hero es un tablero de partidas con el cotizador como última fila
 
 - **Status:** Proposed
-- **Date:** 2026-12-01
-- **Source:** Valentín, brief del hero nuevo en la rama `overhaul` (PR en borrador)
-- **Decision:** El hero de la home deja la foto de fondo y el botón `Armar viaje` que abría el modal. Pasa a ser un tablero de partidas hecho con tipografía y CSS: tres filas (COR → LIM, GRU, GIG) que precargan el destino, y "tu fila", un formulario que arma el mensaje y abre WhatsApp. La línea «787 Rumbos: tu agencia en el Aeropuerto de Córdoba» sigue siendo el h1. El modal sigue en Navbar, CTA final y fichas.
-- **Rationale:** Valentín pidió el tablero para el hero nuevo. Un hero sin foto baja el peso de la primera vista, y el LCP pasa a ser el h1 renderizado en el servidor. Cotizar en el hero ahorra un paso: el visitante completa la consulta sin abrir un modal.
+- **Date:** 2026-12-02 (v2; la v1 es del 2026-12-01)
+- **Source:** Valentín, briefs v1 y v2 del hero nuevo en la rama `overhaul` (PR #124 en borrador)
+- **Decision:** El hero de la home deja el botón `Armar viaje` que abría el modal y el layout texto a la izquierda y formulario a la derecha. La composición es centrada: arriba el h1 «787 Rumbos: tu agencia en el Aeropuerto de Córdoba» (texto intacto), «El viaje empieza donde despegás.» y una línea de copy. Debajo, a todo el ancho, un tablero de partidas con tres filas (COR → LIM, GRU, GIG) que precargan el destino. La última fila del tablero es el cotizador: origen, destino, ida, vuelta o "Solo ida" y pasajeros, sin rótulos tipo "tu fila". El submit abre WhatsApp con el mensaje armado. De fondo va la foto del ala al atardecer (`/rumbos/vuelos.jpg`, en variantes WebP de 640/1280/1920) bajo un velo azul petróleo que asegura el contraste. La única animación es el split-flap (Solari) de las letras del tablero, una vez al cargar, solo con CSS (`transform` en pasos) y nada con `prefers-reduced-motion`. En mobile, vuelta y pasajeros quedan detrás de «Más opciones» para que «Cotizar por WhatsApp» se vea sin scroll a 390 px. El modal sigue en Navbar, CTA final y fichas.
+- **Rationale:** Valentín pidió el tablero como protagonista y el cotizador integrado, no como una tarjeta aparte. Cotizar en el hero ahorra un paso: el visitante completa la consulta sin abrir un modal. La foto devuelve el clima de aeropuerto que el tablero solo no daba; la variante de 1280 pesa 28.036 B, contra 200.568 B de `hero-bg-w1280.webp`, y el LCP mobile medido baja de ~3.8 s a ~2.6 s.
 - **Rejected alternatives:**
-  - Mantener la foto detrás del tablero: suma peso y le quita contraste al texto.
+  - Hero sin foto (v1): más liviano, pero el tablero solo sobre azul liso se leía plano.
+  - Volver a `hero-bg.jpg` detrás del tablero: pesa siete veces más que `vuelos`.
+  - Formulario en tarjeta aparte o con rótulos de fila: rompe la metáfora del tablero.
   - Abrir el modal desde las filas: es otra interrupción para la misma tarea.
-- **Consequences:** Reemplaza, solo para el hero, el techo de D-001 ("no convertir el primer viewport en boletería aérea") y la línea de D-008 "el cotizador del hero se queda". La justificación de D-009 (las fuentes sin precarga para no competir con la foto) se revisa: el LCP ahora es texto en Elaine, que sigue con `display: swap`. `public/hero-bg.jpg` queda en el repo porque lo usan la imagen OG y los tests del loader. `.motion-hero-enter` se elimina.
+  - Más animación (entradas, parallax): el brief pide una sola y liviana.
+- **Consequences:** Reemplaza, solo para el hero, el techo de D-001 ("no convertir el primer viewport en boletería aérea") y la línea de D-008 "el cotizador del hero se queda". El LCP vuelve a ser una imagen (`vuelos-w1280.webp`, con `priority` y `fetchPriority="high"`); la precarga de fuentes de D-009 sigue sin cambios. `vuelos.jpg` también lo usa RumboSelector. `public/hero-bg.jpg` queda en el repo porque lo usan la imagen OG y los tests del loader. `.motion-hero-enter` se elimina.
 
 ## Open / needs human input
 

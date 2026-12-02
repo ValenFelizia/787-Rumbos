@@ -1,6 +1,6 @@
 # 787 Rumbos — Especificaciones vigentes
 
-> **Última actualización:** 2026-12-01
+> **Última actualización:** 2026-12-02
 > **Estado:** la base del producto está implementada, incluido el cluster de
 > **pasajes aéreos** (hub + LATAM + GOL). El catálogo de destinos y la promo
 > destacada viven en Payload CMS en producción (T-008, D-006) y los editan los
@@ -157,8 +157,8 @@ CMS ni scraping solo para sostener esa sección.
   Aeropuerto de Córdoba, la experiencia en transporte y la oferta aérea +
   terrestre. La sección de Servicios precede al feed social (“Comunidad”).
 - La dirección visual aceptada prioriza la presencia en el Aeropuerto de Córdoba
-  como firma diferencial. El hero es un tablero de partidas hecho solo con
-  tipografía y CSS, sin foto de fondo (D-010); la evidencia temprana del local y el equipo vive en TrustBar (franja de
+  como firma diferencial. El hero es centrado: h1, lema y un tablero de partidas
+  a todo el ancho sobre la foto del ala al atardecer, oscurecida (D-010); la evidencia temprana del local y el equipo vive en TrustBar (franja de
   presencia + credenciales) y AboutUs colocado antes del catálogo. FIT se
   presenta como feria/industria, no como aeropuerto. La experiencia debe seguir
   siendo reconocible aun sin animación.
@@ -171,9 +171,10 @@ CMS ni scraping solo para sostener esa sección.
   Los chats de hero, cierre de grilla, pie y ficha llevan marcas distintas:
   `(Web - Inicio)`, `(Web - Inicio grilla)`, `(Web - Pie)` y
   `(Web - Ficha <nombre corto>)`.
-  En el hero, la acción primaria no abre el modal: es "tu fila", un formulario
-  con origen (Ciudad de Córdoba por defecto, editable), destino, ida, vuelta o
-  "Solo ida" y pasajeros. Las filas COR → LIM, COR → GRU y COR → GIG precargan
+  En el hero, la acción primaria no abre el modal: es la última fila del
+  tablero, un formulario con origen (Ciudad de Córdoba por defecto, editable), destino, ida, vuelta o
+  "Solo ida" y pasajeros; en mobile, vuelta y pasajeros van detrás de
+  «Más opciones» para que el submit se vea sin scroll a 390 px. Las filas COR → LIM, COR → GRU y COR → GIG precargan
   el destino y llevan el foco al formulario. Sin precios, horarios, números de
   vuelo ni puertas. El submit abre `wa.me` en otra pestaña con el mensaje
   armado en `lib/hero-quote.ts` y la marca `(Web - Cotizador Home)`, o
@@ -187,7 +188,8 @@ CMS ni scraping solo para sostener esa sección.
   El SLA visible junto a los CTAs de conversión es: “En horario de atención,
   respondemos en menos de 2 horas”.
 - El motion de la home es mínimo y estratégico (sin librería de animación):
-  el flip de las letras del tablero del hero (`.board-flap`, solo `transform`), un gesto de asiento
+  el split-flap de las letras del tablero del hero (`.board-flap`, una vez al
+  cargar, solo `transform`, nada con `prefers-reduced-motion`), un gesto de asiento
   del collage en AboutUs (`.motion-about-settle`, solo `transform`) y
   microinteracciones de feedback (p. ej. `active:scale` en CTAs). En desktop,
   el Navbar oculta su par de CTAs mientras `#hero` está a la vista y los revela
