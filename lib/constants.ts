@@ -172,24 +172,6 @@ export const faqItems: FaqItem[] = [
     ],
   },
   {
-    id: "medios-pago",
-    question: "¿Qué medios de pago y financiación ofrecen?",
-    answer: [
-      {
-        type: "text",
-        value:
-          "Aceptamos distintos medios de pago según el paquete y contamos con opciones de financiación vigentes. Las alternativas pueden variar según el destino y la fecha de salida. Consultá las opciones disponibles con un asesor por ",
-      },
-      {
-        type: "link",
-        label: "WhatsApp",
-        href: WHATSAPP_LINK,
-        external: true,
-      },
-      { type: "text", value: "." },
-    ],
-  },
-  {
     id: "asistencia-viajero",
     question: "¿Qué es la asistencia al viajero?",
     answer: [

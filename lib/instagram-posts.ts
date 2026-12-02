@@ -28,8 +28,8 @@ export const instagramPosts: InstagramPost[] = [
     id: 2,
     imageSrc: "/instagram/post2.png",
     caption:
-      "¿Planeando tu próximo viaje? Recordá que podés financiar tus pasajes en cuotas. Consultá las opciones de financiación vigentes con nuestros asesores. ✈️💳",
-    alt: "Vista aérea desde la ventana de un avión con nubes",
+      "Planificá tus próximas vacaciones de invierno. Contanos a dónde querés ir y armamos el viaje con vos. ❄️✈️",
+    alt: "Flyer de 787 Rumbos: planificá tus próximas vacaciones de invierno, sobre un centro de esquí nevado",
     permalink: "https://www.instagram.com/p/DYVkVO9DTf9/",
   },
   {

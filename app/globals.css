@@ -94,6 +94,48 @@
     0 0 16px 3px rgb(247 169 42 / 0.48);
 }
 
+/* Cotizador del hero: sin el contorno de marca. Al enfocar un campo se aclara su
+   borde. Con Tab se suma una línea ámbar abajo (contraste > 3:1 sobre el tablero).
+   HeroActions marca data-input="pointer" tras un click o toque. Un campo con error
+   enfocado (el submit lleva el foco ahí) muestra la línea en el color del error. */
+.quote-board :focus-visible {
+  outline: none;
+}
+
+.quote-field:focus:not([aria-invalid="true"]) {
+  border-color: rgb(255 255 255 / 0.85);
+}
+
+.quote-board:not([data-input="pointer"]) :is(.quote-field, .quote-row):focus-visible {
+  box-shadow: inset 0 -2px 0 var(--brand-dorado);
+}
+
+.quote-board .quote-field[aria-invalid="true"]:focus {
+  box-shadow: inset 0 -2px 0 #ff9d8a;
+}
+
+.quote-board:not([data-input="pointer"]) .quote-form:focus-visible {
+  border-top-style: solid;
+  border-top-color: var(--brand-dorado);
+  box-shadow: inset 0 1px 0 var(--brand-dorado);
+}
+
+.quote-board:not([data-input="pointer"]) .quote-check:has(:focus-visible) {
+  box-shadow: 0 2px 0 var(--brand-dorado);
+}
+
+.quote-board:not([data-input="pointer"]) .quote-submit:focus-visible {
+  text-decoration: underline 2px;
+  text-underline-offset: 4px;
+}
+
+@media (forced-colors: active) {
+  .quote-board :focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+
 /* ─────────────────────────────────────────
    4. Motion mínimo (T-024)
    Solo transform/opacity. Contenido legible sin depender de JS.

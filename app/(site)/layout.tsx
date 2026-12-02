@@ -22,9 +22,9 @@ import '../globals.css'
 
 const siteTitle = '787 Rumbos | Agencia de Viajes en Córdoba'
 const siteDescription =
-  'Agencia de viajes en el Aeropuerto de Córdoba. Pasajes aéreos, ómnibus y paquetes a medida. Financiación disponible y consulta por WhatsApp.'
+  'Agencia de viajes en el Aeropuerto de Córdoba. Pasajes aéreos, ómnibus y paquetes a medida. Consultá por WhatsApp o pasá por el hall de arribos.'
 const socialDescription =
-  'Viajá con el respaldo de 787 Rumbos. Atención personalizada, financiación disponible y paquetes a medida desde Córdoba.'
+  'Viajá con el respaldo de 787 Rumbos. Atención personalizada, pasajes emitidos en el momento y paquetes a medida desde Córdoba.'
 const ogImage = {
   url: '/og-image.jpg',
   width: 1200,
@@ -105,7 +105,7 @@ export default async function RootLayout({
     "@type": ["TravelAgency", "LocalBusiness"],
     name: "787 Rumbos",
     description:
-      "Agencia de viajes en Córdoba. Paquetes personalizados, atención humana y financiación disponible.",
+      "Agencia de viajes en el Aeropuerto de Córdoba. Pasajes aéreos, paquetes personalizados y atención humana.",
     url: siteUrl("/"),
     telephone: AGENCY_PHONE.tel,
     address: {
