@@ -186,7 +186,8 @@
 - **Source:** Valentín, pt84u («Coincido, está de más, que vuele»)
 - **Decision:** Se elimina la sección `ValueProposition` («Por qué viajar con 787 Rumbos», tres cards: oficina en el aeropuerto, experiencia en transporte, aéreo y terrestre). La franja «Trabajamos con» pasa directo a RumboSelector («¿Qué rumbo estás buscando?»). El componente se borra; no queda detrás de un flag.
 - **Rationale:** Después de TrustBar e «Ida y vuelta» (D-011), la sección repetía el hall de arribos, la emisión en el momento y el equipo. Atrasaba RumboSelector, que es donde el usuario elige qué viaje busca, y no movía WhatsApp ni visitas al mostrador.
-- **Consequences:** La home tiene una sección menos entre el carrusel y RumboSelector. La costura entre la franja blanca del carrusel (con su borde inferior) y RumboSelector, sobre el fondo gris de la página, no necesita ajustes de borde ni padding. Las ideas de las cards siguen en TrustBar (hall de arribos, emisión), AboutUs (mostrador, momentos del viaje) y RumboSelector (vuelo, playa, bus, salida grupal, Caribe). Revertible con el commit que borra la sección.
+- **Rejected alternatives:** No se evaluaron otras; la propuesta aprobada fue sacarla entera.
+- **Consequences:** La home tiene una sección menos entre el carrusel y RumboSelector. La costura entre la franja blanca del carrusel (con su borde inferior) y RumboSelector, sobre el fondo gris de la página, no necesita ajustes de borde ni padding. El hall de arribos y la emisión siguen en TrustBar, el mostrador en AboutUs y la oferta aérea y en bus en RumboSelector. «Experiencia en transporte» (años en el rubro) queda sin equivalente en la home. Revertible con el commit que borra la sección.
 
 ## Open / needs human input
 
