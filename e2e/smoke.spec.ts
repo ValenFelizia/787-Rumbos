@@ -145,6 +145,14 @@ test.describe("rutas críticas", () => {
     await expect(hero.getByLabel("Destino", { exact: true })).toHaveValue("Lima");
     await expect(quoteForm).toBeFocused();
     await expect(hero.getByRole("button", { name: /lima \(LIM\), elegido/i })).toBeVisible();
+    const origin = hero.getByRole("combobox", { name: "Origen" });
+    await expect(origin).toHaveValue("Ciudad de Córdoba");
+    await origin.focus();
+    await origin.press("ArrowDown");
+    await expect(hero.getByRole("listbox", { name: /orígenes sugeridos/i })).toBeVisible();
+    await hero.getByRole("option", { name: "Ezeiza" }).click();
+    await expect(origin).toHaveValue("Ezeiza");
+    await expect(hero.getByRole("listbox", { name: /orígenes sugeridos/i })).toBeHidden();
     await expect(hero.getByRole("button", { name: /cotizar por whatsapp/i })).toBeVisible();
     const heroWa = page
       .locator("#hero")

@@ -7,16 +7,18 @@ import {
   useState,
   type CSSProperties,
   type FormEvent,
+  type KeyboardEvent,
   type ReactNode,
 } from "react";
 import { flushSync } from "react-dom";
-import { ChevronDown } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import { SecondaryCta, CTA_MODAL_SUBMIT_LABEL, CTA_SLA_TEXT } from "@/components/conversion";
 import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 import {
   HERO_DEFAULT_ORIGIN,
   HERO_ROUTES,
   activeHeroRoute,
+  heroOriginSuggestions,
   heroQuoteHref,
   heroQuoteOrigin,
   validateHeroQuote,
@@ -91,7 +93,7 @@ export function HeroActions({ children }: { children: ReactNode }) {
   const departRef = useRef<HTMLInputElement>(null);
   const returnRef = useRef<HTMLInputElement>(null);
 
-  const [origin, setOrigin] = useState(HERO_DEFAULT_ORIGIN);
+  const [origin, setOrigin] = useState<string>(HERO_DEFAULT_ORIGIN);
   const [destination, setDestination] = useState("");
   const [departDate, setDepartDate] = useState("");
   const [returnDate, setReturnDate] = useState("");
@@ -103,8 +105,26 @@ export function HeroActions({ children }: { children: ReactNode }) {
   const [errors, setErrors] = useState<HeroQuoteErrors>({});
   const [announcement, setAnnouncement] = useState("");
   const [today, setToday] = useState<string | undefined>(undefined);
+  // Combobox de origen: `null` en el filtro lista todas las sugerencias.
+  const originBoxRef = useRef<HTMLDivElement>(null);
+  const [originOpen, setOriginOpen] = useState(false);
+  const [originFilter, setOriginFilter] = useState<string | null>(null);
+  const [originActive, setOriginActive] = useState(-1);
+  const originSuggestions = heroOriginSuggestions(originFilter);
+  const originListOpen = originOpen && originSuggestions.length > 0;
 
   useEffect(() => setToday(localToday()), []);
+
+  useEffect(() => {
+    if (!originOpen) return;
+    const closeOutside = (event: PointerEvent) => {
+      if (originBoxRef.current?.contains(event.target as Node)) return;
+      setOriginOpen(false);
+      setOriginActive(-1);
+    };
+    document.addEventListener("pointerdown", closeOutside);
+    return () => document.removeEventListener("pointerdown", closeOutside);
+  }, [originOpen]);
 
   const quote: HeroQuote = {
     origin,
@@ -131,6 +151,44 @@ export function HeroActions({ children }: { children: ReactNode }) {
       delete next[field];
       return next;
     });
+  }
+
+  function showAllOrigins(active: number) {
+    setOriginFilter(null);
+    setOriginOpen(true);
+    setOriginActive(active);
+  }
+
+  function closeOrigin() {
+    setOriginOpen(false);
+    setOriginActive(-1);
+  }
+
+  function chooseOrigin(value: string) {
+    setOrigin(value);
+    clearError("origin");
+    closeOrigin();
+  }
+
+  function handleOriginKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    const count = originSuggestions.length;
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      const down = event.key === "ArrowDown";
+      if (!originListOpen) {
+        showAllOrigins(down ? 0 : heroOriginSuggestions(null).length - 1);
+      } else {
+        setOriginActive((index) =>
+          down ? (index + 1) % count : index <= 0 ? count - 1 : index - 1,
+        );
+      }
+    } else if (event.key === "Enter" && originListOpen && originActive >= 0) {
+      event.preventDefault();
+      chooseOrigin(originSuggestions[originActive]);
+    } else if (event.key === "Escape" && originListOpen) {
+      event.preventDefault();
+      closeOrigin();
+    }
   }
 
   function pickRoute(route: HeroRoute) {
@@ -259,21 +317,79 @@ export function HeroActions({ children }: { children: ReactNode }) {
             <label htmlFor={fieldId("origin")} className={labelClass}>
               Origen
             </label>
-            <input
-              id={fieldId("origin")}
-              name="origen"
-              type="text"
-              autoComplete="off"
-              value={origin}
-              onChange={(event) => {
-                setOrigin(event.target.value);
-                clearError("origin");
-              }}
-              aria-required="true"
-              aria-invalid={errors.origin ? true : undefined}
-              aria-describedby={describedBy("origin")}
-              className={`${inputClass} sm:uppercase`}
-            />
+            <div ref={originBoxRef} className="relative">
+              <input
+                id={fieldId("origin")}
+                name="origen"
+                type="text"
+                role="combobox"
+                autoComplete="off"
+                value={origin}
+                onChange={(event) => {
+                  setOrigin(event.target.value);
+                  clearError("origin");
+                  setOriginFilter(event.target.value);
+                  setOriginOpen(true);
+                  setOriginActive(-1);
+                }}
+                onKeyDown={handleOriginKeyDown}
+                onBlur={(event) => {
+                  if (!originBoxRef.current?.contains(event.relatedTarget)) closeOrigin();
+                }}
+                aria-autocomplete="list"
+                aria-expanded={originListOpen}
+                aria-controls={fieldId("origin-list")}
+                aria-activedescendant={
+                  originListOpen && originActive >= 0
+                    ? fieldId(`origin-option-${originActive}`)
+                    : undefined
+                }
+                aria-required="true"
+                aria-invalid={errors.origin ? true : undefined}
+                aria-describedby={describedBy("origin")}
+                className={`${inputClass} pr-11 sm:uppercase`}
+              />
+              <button
+                type="button"
+                tabIndex={-1}
+                aria-label="Orígenes sugeridos"
+                aria-expanded={originListOpen}
+                aria-controls={fieldId("origin-list")}
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => (originListOpen ? closeOrigin() : showAllOrigins(-1))}
+                className="absolute right-0 bottom-0 flex h-11 w-11 cursor-pointer items-center justify-center text-white/70 hover:text-white"
+              >
+                <ChevronDown
+                  aria-hidden="true"
+                  className={`h-4 w-4 ${originListOpen ? "rotate-180" : ""}`}
+                />
+              </button>
+              <ul
+                id={fieldId("origin-list")}
+                role="listbox"
+                aria-label="Orígenes sugeridos"
+                hidden={!originListOpen}
+                onMouseDown={(event) => event.preventDefault()}
+                className="absolute inset-x-0 top-full z-20 mt-1 overflow-hidden rounded-[4px] bg-[#021219] py-1 shadow-[0_16px_32px_-12px_rgb(0_0_0/0.8)] ring-1 ring-white/40"
+              >
+                {originSuggestions.map((option, index) => (
+                  <li
+                    key={option}
+                    id={fieldId(`origin-option-${index}`)}
+                    role="option"
+                    aria-selected={index === originActive}
+                    onClick={() => chooseOrigin(option)}
+                    onPointerMove={() => setOriginActive(index)}
+                    className="flex h-10 cursor-pointer items-center justify-between gap-3 px-3 text-base text-[#f6f1e3] aria-selected:bg-white/10 sm:font-mono sm:text-[0.95rem] sm:uppercase"
+                  >
+                    {option}
+                    {option === origin.trim() ? (
+                      <Check aria-hidden="true" className="h-4 w-4 shrink-0 text-[#f7a92a]" />
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            </div>
             {fieldError("origin")}
           </div>
 

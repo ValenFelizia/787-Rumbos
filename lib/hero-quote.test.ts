@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  HERO_DEFAULT_ORIGIN,
+  HERO_ORIGIN_OPTIONS,
   buildHeroQuoteMessage,
+  heroOriginSuggestions,
   heroQuoteHref,
   validateHeroQuote,
   type HeroQuote,
@@ -90,6 +93,37 @@ describe("buildHeroQuoteMessage", () => {
       buildHeroQuoteMessage(quote({ adults: 3, minors: 2 })),
       /^Pasajeros: 3 adultos, 2 menores$/m,
     );
+  });
+});
+
+describe("hero origin", () => {
+  it("offers Córdoba first, then Ezeiza and Aeroparque", () => {
+    assert.deepEqual([...HERO_ORIGIN_OPTIONS], ["Ciudad de Córdoba", "Ezeiza", "Aeroparque"]);
+    assert.equal(HERO_DEFAULT_ORIGIN, HERO_ORIGIN_OPTIONS[0]);
+  });
+
+  it("writes the chosen or typed origin in the message and the wa.me link", () => {
+    for (const origin of ["Ciudad de Córdoba", "Ezeiza", "Aeroparque", "Mendoza"]) {
+      const url = new URL(heroQuoteHref(quote({ origin })));
+      assert.equal(url.origin + url.pathname, "https://wa.me/5493517688623");
+      assert.equal(url.searchParams.get("text")!.split("\n")[1], `Origen: ${origin}`);
+    }
+  });
+
+  it("trims a typed origin", () => {
+    assert.match(buildHeroQuoteMessage(quote({ origin: "  San Juan " })), /^Origen: San Juan$/m);
+  });
+
+  it("lists every suggestion when the list opens without a filter", () => {
+    assert.deepEqual(heroOriginSuggestions(null), [...HERO_ORIGIN_OPTIONS]);
+  });
+
+  it("filters suggestions by what the visitor types, ignoring case and accents", () => {
+    assert.deepEqual(heroOriginSuggestions("eze"), ["Ezeiza"]);
+    assert.deepEqual(heroOriginSuggestions("AERO"), ["Aeroparque"]);
+    assert.deepEqual(heroOriginSuggestions("cordoba"), ["Ciudad de Córdoba"]);
+    assert.deepEqual(heroOriginSuggestions("  "), [...HERO_ORIGIN_OPTIONS]);
+    assert.deepEqual(heroOriginSuggestions("Rosario"), []);
   });
 });
 

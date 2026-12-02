@@ -1,5 +1,5 @@
 /**
- * Cotizador del hero ("tu fila" del tablero de partidas).
+ * Cotizador del hero (la última fila del tablero de partidas).
  * Arma el mensaje y el enlace de WhatsApp sin tocar `waHref`, que sigue
  * sirviendo al resto de los CTAs.
  */
@@ -14,7 +14,19 @@ export const HERO_ROUTES = [
 export type HeroRoute = (typeof HERO_ROUTES)[number];
 export type HeroRouteIata = HeroRoute["iata"];
 
-export const HERO_DEFAULT_ORIGIN = "Ciudad de Córdoba";
+/** Orígenes sugeridos; el primero viene cargado. El visitante puede escribir cualquier otro. */
+export const HERO_ORIGIN_OPTIONS = ["Ciudad de Córdoba", "Ezeiza", "Aeroparque"] as const;
+export const HERO_DEFAULT_ORIGIN = HERO_ORIGIN_OPTIONS[0];
+
+function foldText(text: string): string {
+  return text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim();
+}
+
+/** Sugerencias de origen. `null` (lista abierta con la flecha) muestra todas. */
+export function heroOriginSuggestions(typed: string | null): string[] {
+  const needle = typed === null ? "" : foldText(typed);
+  return HERO_ORIGIN_OPTIONS.filter((option) => foldText(option).includes(needle));
+}
 
 export type HeroReturn =
   | { kind: "one-way" }
