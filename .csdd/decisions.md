@@ -151,6 +151,25 @@
   - Recortar la foto hasta borrar la cartelería: pierde la entrada y no hace falta, porque el riesgo está en el copy.
 - **Consequences:** Se elimina `.motion-about-settle`; el único motion de la home es el split-flap del hero. **Revertible por separado:** Valentín tiene dudas con este cambio, así que vive en commits propios: `1c3228d` (sección, estilos, esta decisión y `specs.md`) y el commit que devuelve el collage. Revertir los dos, el más nuevo primero, vuelve a «De la terminal al mundo» sin tocar el foco del cotizador, la TrustBar ni la limpieza de financiación.
 
+### D-012 — El carrusel de logos es un loop solo CSS con celdas de tamaño fijo
+
+- **Status:** Proposed
+- **Date:** 2026-12-02
+- **Source:** Valentín, GGM-5 («a veces se traba, se nota el reinicio o se cruzan las fotos»; un marquee solo CSS anterior también fallaba)
+- **Diagnosis:** medido con `npm run measure:marquee` (Playwright, posición de cada logo en cada frame) sobre el build de `overhaul` en 65b84a4, a 390, 1280 y 2560 px. En red rápida, con las imágenes ya cargadas, el loop viejo es estable: 0 saltos en estado quieto, con CPU 4x y 6x, con caché deshabilitada, con la tab en background y en un ciclo completo a velocidad real (67 s a 390, 86 s a 1280). Los síntomas aparecen en estas condiciones:
+
+  | Síntoma | Causa raíz | Evidencia | Mitigación |
+  | --- | --- | --- | --- |
+  | Salta («se nota el reinicio») | `react-fast-marquee` mide el ancho con JS y calcula `--duration = ancho / velocidad`. Cada logo que carga cambia el ancho (las props `width/height` de `partnerLogos` no respetan la proporción real), la librería recalcula la duración y la animación, que conserva el tiempo transcurrido, cambia de progreso de golpe. Pasa en la primera visita, cuando los logos llegan después de que el carrusel arrancó. | Con los logos retrasados 1–4 s: 6 duraciones distintas en 7 s (59,1–62,6 s a 390; 76,9–80,9 s a 1280), 20 logos que cambian de ancho y 12 saltos de más de 2 px por corrida, de hasta 97,9 px (390) y 110,1 px (1280 y 2560). | Cada logo tiene `width/height` fijos en px enteros y la duración se calcula en el servidor. Nada se mide en el cliente. |
+  | Salta al rotar el teléfono o achicar la ventana | El mismo `ResizeObserver` recalcula multiplicador y duración. | 9 s de muestreo continuo mientras la ventana pasa por 390, 1280 y 2560 px: 34 a 36 saltos de hasta 150,9 px y 40 logos que cambian de ancho. | La pista no depende del viewport. |
+  | Se traba (se queda quieto) | `pauseOnHover` pausa con `:hover`, y en touch el `:hover` queda pegado después de un tap. | Tap sobre la franja con touch emulado: 0 px recorridos en los 3 s siguientes, a 390 y a 1280. | La pausa vive solo en `@media (hover: hover) and (pointer: fine)`. |
+  | Aparece tarde y arranca después | La librería no renderiza nada en el servidor (`isMounted ? … : null`). Sin JS no hay logos, contra specs («el contenido permanece legible sin JavaScript»). | 0 `<img alt="Copa Airlines">` en el HTML del servidor. | Server component: los 10 logos legibles vienen en el HTML. |
+  | Se cruzan las fotos | No se reprodujo un solape geométrico: entre logos visibles consecutivos siempre hubo 48 px (390) u 80 px (1280) de aire, y las dos copias midieron lo mismo (diferencia ≤ 0,001 px), así que las keys repetidas y los clones de `autoFill` no desfasan nada. Inferido, sin medición directa: en los saltos de arriba la escena se corre 48–110 px en un frame, más que el aire entre logos, y eso se lee como logos que se cruzan. | Tablas `maxOverlapPx` y `copyWidthMismatchPx` del reporte. | Desaparece con los saltos. |
+
+  Hipótesis descartadas con datos: la costura por subpíxel o `translateX(-100%)` (barrido del 100 % al 0 % y ventana real de 6 s sobre la costura: 0 px de salto), la CPU lenta (en reposo la animación no hace layout ni recalcula estilos: 0 por segundo; corre en el compositor) y la tab en background (0 px de salto al volver). No se midió el costo de la transición de `filter` en hover, porque el muestreo es del hilo principal; el diseño nuevo no la tiene. A 2560 no hay hueco: la franja vieja vive en un contenedor de 1104 px y se corta en seco en el medio de la pantalla.
+
+- **Decision:** pendiente; el componente nuevo se diseña sobre este diagnóstico.
+
 ## Open / needs human input
 
 Landings publicadas y siguientes candidatas (alimenta T-042):
