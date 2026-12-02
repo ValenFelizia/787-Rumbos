@@ -138,13 +138,22 @@ test.describe("rutas críticas", () => {
         name: /787 Rumbos: tu agencia en el Aeropuerto de Córdoba/i,
       }),
     ).toBeVisible();
-    await expect(
-      page
-        .getByRole("button", {
-          name: /abre el cotizador personalizado/i,
-        })
-        .first(),
-    ).toBeVisible();
+    const hero = page.locator("#hero");
+    const quoteForm = hero.getByRole("form", { name: /cotizá tu pasaje/i });
+    await expect(quoteForm).toBeVisible();
+    await hero.getByRole("button", { name: /cotizar lima \(LIM\)/i }).click();
+    await expect(hero.getByLabel("Destino", { exact: true })).toHaveValue("Lima");
+    await expect(quoteForm).toBeFocused();
+    await expect(hero.getByRole("button", { name: /lima \(LIM\), elegido/i })).toBeVisible();
+    const origin = hero.getByRole("combobox", { name: "Origen" });
+    await expect(origin).toHaveValue("Ciudad de Córdoba");
+    await origin.focus();
+    await origin.press("ArrowDown");
+    await expect(hero.getByRole("listbox", { name: /orígenes sugeridos/i })).toBeVisible();
+    await hero.getByRole("option", { name: "Ezeiza" }).click();
+    await expect(origin).toHaveValue("Ezeiza");
+    await expect(hero.getByRole("listbox", { name: /orígenes sugeridos/i })).toBeHidden();
+    await expect(hero.getByRole("button", { name: /cotizar por whatsapp/i })).toBeVisible();
     const heroWa = page
       .locator("#hero")
       .getByRole("link", { name: /escribinos por whatsapp/i })
@@ -434,7 +443,7 @@ test.describe("admin", () => {
 });
 
 test.describe("cotizador", () => {
-  test("el CTA principal abre el modal de cotización", async ({ page }) => {
+  test("el CTA final abre el modal de cotización", async ({ page }) => {
     // Browsers report CSP violations through this event, not the console.
     await page.addInitScript(() => {
       const w = window as unknown as { __cspViolations: string[] };
@@ -455,10 +464,10 @@ test.describe("cotizador", () => {
     );
 
     await page
-      .getByRole("button", {
-        name: /abre el cotizador personalizado/i,
+      .locator("section", {
+        has: page.getByRole("heading", { name: /ya sabés a dónde querés ir/i }),
       })
-      .first()
+      .getByRole("button", { name: /armar viaje/i })
       .click();
 
     const dialog = page.getByRole("dialog", { name: /armá tu viaje a medida/i });

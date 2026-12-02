@@ -99,14 +99,46 @@
    Solo transform/opacity. Contenido legible sin depender de JS.
    prefers-reduced-motion → experiencia estática.
    ───────────────────────────────────────── */
-@keyframes hero-enter {
+/* Tablero del hero: cada letra es una paleta Solari. La tira tiene dos letras de
+   paso (data-flap) y la final; en reposo muestra la final, sin animación se lee. */
+.board-flap {
+  position: relative;
+  display: inline-block;
+  height: 1.3em;
+  min-width: 1.1em;
+  overflow: hidden;
+  border-radius: 3px;
+  background-color: #021219;
+  text-align: center;
+  line-height: 1.3em;
+}
+
+.board-flap::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: 1px;
+  background-color: rgb(0 0 0 / 0.7);
+}
+
+.board-flap-strip {
+  display: block;
+  padding-inline: 0.1em;
+  transform: translateY(-2.6em);
+}
+
+.board-flap-strip::before {
+  content: attr(data-flap) "\A";
+  white-space: pre;
+}
+
+@keyframes board-flap-turn {
   from {
-    opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(0);
   }
   to {
-    opacity: 1;
-    transform: translateY(0);
+    transform: translateY(-2.6em);
   }
 }
 
@@ -134,8 +166,9 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .motion-hero-enter {
-    animation: hero-enter 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  .board-flap-strip {
+    animation: board-flap-turn 0.24s steps(3, jump-none) both;
+    animation-delay: var(--flap-delay, 0ms);
   }
 
   .motion-about-settle {
@@ -205,7 +238,6 @@
     scroll-behavior: auto;
   }
 
-  .motion-hero-enter,
   .motion-about-settle {
     animation: none !important;
   }

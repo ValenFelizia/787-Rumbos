@@ -1,6 +1,7 @@
 /**
- * Hero full-bleed — Server Component para que el LCP (imagen) no dependa del bundle cliente.
- * CTAs e interacción viven en HeroActions (isla cliente).
+ * Hero "tablero de partidas" sobre la foto del ala al atardecer, oscurecida para
+ * que el tablero tenga contraste. El h1 y el copy se renderizan en el servidor;
+ * el tablero y la fila que cotiza viven en HeroActions (isla cliente).
  */
 import Image from "next/image";
 import { HeroActions } from "@/components/sections/HeroActions";
@@ -9,24 +10,36 @@ export function Hero() {
   return (
     <section
       id="hero"
-      className="relative flex min-h-[calc(100svh-73px)] items-center overflow-hidden"
+      aria-labelledby="hero-title"
+      className="relative isolate overflow-hidden bg-[#0b4058] text-white"
     >
       <Image
-        src="/hero-bg.jpg"
-        alt="Paisaje de viaje — 787 Rumbos agencia de viajes en Córdoba"
+        src="/rumbos/vuelos.jpg"
+        alt=""
         fill
         priority
         fetchPriority="high"
-        decoding="sync"
-        quality={70}
         sizes="100vw"
-        className="object-cover object-center"
+        className="-z-20 object-cover object-[65%_35%]"
       />
-      <div className="absolute inset-0 bg-gradient-to-t from-[#0b4058]/90 via-[#0b4058]/60 to-[#0b4058]/30 md:bg-gradient-to-r md:from-[#0b4058]/85 md:via-[#0b4058]/50 md:to-transparent" />
-
-      <div className="relative mx-auto w-full max-w-6xl px-6 py-20 text-white md:py-28">
-        <HeroActions />
-      </div>
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(8_48_67/0.9)_0%,rgb(6_38_53/0.88)_45%,rgb(4_29_41/0.95)_100%)]"
+      />
+      <HeroActions>
+        <h1
+          id="hero-title"
+          className="font-[family-name:var(--font-elaine)] text-[1.85rem] font-extrabold leading-[1.08] tracking-tight text-balance sm:text-[2.6rem] lg:text-[3.25rem]"
+        >
+          787 Rumbos: tu agencia en el Aeropuerto de Córdoba
+        </h1>
+        <p className="font-[family-name:var(--font-elaine)] text-xl font-semibold text-[#f7a92a] sm:text-2xl">
+          El viaje empieza donde despegás.
+        </p>
+        <p className="mx-auto max-w-2xl text-[0.95rem] leading-relaxed text-white/90 md:text-base">
+          Estamos en el hall de arribos, Planta Baja, y emitimos tu pasaje en el momento.
+        </p>
+      </HeroActions>
     </section>
   );
 }
