@@ -2,7 +2,7 @@
  * app/page.tsx — Compositor de la página de inicio (`/`).
  *
  * Ensambla las secciones en orden. Cada sección vive en `components/sections/`.
- * Motion estratégico vive en Hero / AboutUs (CSS), no en reveals por sección.
+ * Motion estratégico vive en el Hero (CSS), no en reveals por sección.
  */
 import { Navbar } from "@/components/sections/Navbar";
 import { Hero } from "@/components/sections/Hero";

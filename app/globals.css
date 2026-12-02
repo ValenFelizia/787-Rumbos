@@ -7,7 +7,7 @@
  *   1. Tipografías de marca → conecta las CSS vars de next/localFont con Tailwind
  *   2. Paleta de colores y gradientes de marca
  *   3. Estilos base
- *   4. Motion mínimo (hero, presencia humana, modal promo)
+ *   4. Motion mínimo (hero, modal promo)
  */
 
 /* ─────────────────────────────────────────
@@ -184,15 +184,6 @@
   }
 }
 
-@keyframes about-settle {
-  from {
-    transform: translateY(14px);
-  }
-  to {
-    transform: translateY(0);
-  }
-}
-
 #special-promo-dialog::backdrop {
   background-color: rgb(0 0 0 / 0.6);
   backdrop-filter: blur(var(--blur-sm, 8px));
@@ -211,10 +202,6 @@
   .board-flap-strip {
     animation: board-flap-turn 0.24s steps(3, jump-none) both;
     animation-delay: var(--flap-delay, 0ms);
-  }
-
-  .motion-about-settle {
-    animation: about-settle 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   #special-promo-dialog {
@@ -278,10 +265,6 @@
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-
-  .motion-about-settle {
-    animation: none !important;
   }
 }
 

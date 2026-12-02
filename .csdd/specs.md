@@ -165,7 +165,7 @@ CMS ni scraping solo para sostener esa sección.
   a todo el ancho sobre la foto del ala al atardecer, oscurecida (D-010); la evidencia temprana del local y el equipo vive en TrustBar (tres bloques:
   hall de arribos con «Cómo llegar», «Emitimos en el momento» y
   «Agencia habilitada · Legajo 20455» con el link a la Cámara de Turismo de la
-  Provincia de Córdoba) y AboutUs colocado antes del catálogo. FIT se
+  Provincia de Córdoba) y AboutUs («Ida y vuelta», D-011) colocado antes del catálogo. FIT se
   presenta como feria/industria, no como aeropuerto. La experiencia debe seguir
   siendo reconocible aun sin animación.
 - La home debe distinguir de forma consistente dos caminos de conversión: una
@@ -196,8 +196,7 @@ CMS ni scraping solo para sostener esa sección.
   respondemos en menos de 2 horas”.
 - El motion de la home es mínimo y estratégico (sin librería de animación):
   el split-flap de las letras del tablero del hero (`.board-flap`, una vez al
-  cargar, solo `transform`, nada con `prefers-reduced-motion`), un gesto de asiento
-  del collage en AboutUs (`.motion-about-settle`, solo `transform`) y
+  cargar, solo `transform`, nada con `prefers-reduced-motion`) y
   microinteracciones de feedback (p. ej. `active:scale` en CTAs). En desktop,
   el Navbar oculta su par de CTAs mientras `#hero` está a la vista y los revela
   al scrollear fuera (y los vuelve a ocultar al regresar), para no duplicar el

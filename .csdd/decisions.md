@@ -136,6 +136,19 @@
   - Origen con `<select>`: impide escribir otra ciudad. Con `<datalist>`, Chrome solo sugiere lo que coincide con el valor cargado (con «Ciudad de Córdoba» puesto no se ven Ezeiza ni Aeroparque) y la lista no se puede estilar.
 - **Consequences:** Reemplaza, solo para el hero, el techo de D-001 ("no convertir el primer viewport en boletería aérea") y la línea de D-008 "el cotizador del hero se queda". El LCP vuelve a ser una imagen (`vuelos-w1280.webp`, con `priority` y `fetchPriority="high"`); la precarga de fuentes de D-009 sigue sin cambios. `vuelos.jpg` también lo usa RumboSelector. `public/hero-bg.jpg` queda en el repo porque lo usan la imagen OG y los tests del loader. `.motion-hero-enter` se elimina.
 
+### D-011 — La sección de Fer pasa a «Ida y vuelta»
+
+- **Status:** Proposed
+- **Date:** 2026-12-02
+- **Source:** Valentín, GGM-4 (dirección C de la investigación de growth)
+- **Decision:** La sección `#nosotros` deja «De la terminal al mundo» y cuenta el mostrador en tres momentos, en este orden: antes (pasás por el mostrador del hall de arribos, Planta Baja), en el momento (cotizamos y, si te cierra, emitimos tu pasaje) y a la vuelta (como estamos en arribos, muchos clientes pasan a saludar y nos cuentan el viaje). Título «Ida y vuelta». Queda una sola foto: la de Fer en la FIT. Los tres momentos son una línea de tiempo con rótulos en mono, ámbar sobre petróleo, como el encabezado del tablero del hero; sin split-flap y sin animación. El copy habla en plural («nosotros»): ni el texto ni el alt prometen qué persona atiende. El botón «Cómo llegar al mostrador» abre Maps.
+- **Rationale:** La TrustBar ya muestra la foto del local y el link a Maps. La sección puede contar qué pasa en el mostrador en vez de repetir dónde está. Que la oficina esté en arribos explica por qué los clientes vuelven a pasar. Sacar la foto del local baja las imágenes de la sección de 130.436 B a 61.824 B.
+- **Rejected alternatives:**
+  - Tres columnas o cards por momento: repiten el patrón de ValueProposition y a 768 px quedan angostas.
+  - Repetir el split-flap en los rótulos: el tablero es el gesto del hero y no se duplica.
+  - Mantener el collage con la foto del local: la foto ya está en la TrustBar y muestra la cartelería de Vía Bariloche.
+- **Consequences:** Se elimina `.motion-about-settle`; el único motion de la home es el split-flap del hero. **Revertible por separado:** Valentín tiene dudas con este cambio, así que vive en su propio commit (sección, estilos, esta decisión y `specs.md`). `git revert` de ese commit vuelve a «De la terminal al mundo» sin tocar el foco del cotizador, la TrustBar ni la limpieza de financiación.
+
 ## Open / needs human input
 
 Landings publicadas y siguientes candidatas (alimenta T-042):
