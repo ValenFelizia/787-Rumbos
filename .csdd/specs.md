@@ -172,7 +172,8 @@ CMS ni scraping solo para sostener esa sección.
   `(Web - Inicio)`, `(Web - Inicio grilla)`, `(Web - Pie)` y
   `(Web - Ficha <nombre corto>)`.
   En el hero, la acción primaria no abre el modal: es la última fila del
-  tablero, un formulario con origen (Ciudad de Córdoba por defecto, editable), destino, ida, vuelta o
+  tablero, un formulario con origen (combobox: Ciudad de Córdoba por defecto,
+  sugerencias Ezeiza y Aeroparque, texto libre), destino, ida, vuelta o
   "Solo ida" y pasajeros; en mobile, vuelta y pasajeros van detrás de
   «Más opciones» para que el submit se vea sin scroll a 390 px. Las filas COR → LIM, COR → GRU y COR → GIG precargan
   el destino y llevan el foco al formulario. Sin precios, horarios, números de
