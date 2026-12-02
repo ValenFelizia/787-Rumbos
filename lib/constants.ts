@@ -259,6 +259,15 @@ export const services: Service[] = [
 
 // ─── Aerolíneas Aliadas ────────────────────────────────────────────────────────
 
+/**
+ * `width`/`height` son el tamaño en pantalla, en px enteros: el carrusel arma
+ * su pista con ellos sin esperar a que carguen las imágenes (D-012). Parten de
+ * igualar el área visible de cada marca (~3.400 px²) en vez del alto, para que
+ * un isotipo cuadrado y un logo apaisado pesen parecido, con dos correcciones a
+ * ojo: GOL más chico (es muy pesado) y Vía Bariloche más grande (es fino). Los
+ * WebP están recortados al dibujo, sobre blanco, y exportados al doble de este
+ * tamaño; en GOL y Avianca el SVG trae aire propio y la caja lo incluye.
+ */
 export interface Partner {
   name: string;
   imageSrc: string;
@@ -267,15 +276,15 @@ export interface Partner {
 }
 
 export const partnerLogos: Partner[] = [
-  { name: "Copa Airlines", imageSrc: "/partners/copa.png", width: 130, height: 40 },
-  { name: "JetSmart", imageSrc: "/partners/jetsmart.svg", width: 110, height: 40 },
-  { name: "GOL", imageSrc: "/partners/gol.svg", width: 100, height: 40 },
-  { name: "Avianca", imageSrc: "/partners/avianca.svg", width: 120, height: 40 },
-  { name: "Air Europa", imageSrc: "/partners/aireuropa.svg", width: 130, height: 40 },
-  { name: "LATAM Airlines", imageSrc: "/partners/latam.svg", width: 130, height: 40 },
-  { name: "Arajet", imageSrc: "/partners/arajet.png", width: 130, height: 40 },
-  { name: "Vía Bariloche", imageSrc: "/partners/viabariloche.png", width: 150, height: 40 },
-  { name: "AssistCard", imageSrc: "/partners/assistcard.png", width: 120, height: 40 },
-  { name: "InterAssist", imageSrc: "/partners/interassist.png", width: 130, height: 40 },
+  { name: "Copa Airlines", imageSrc: "/partners/copa.webp", width: 138, height: 24 },
+  { name: "JetSmart", imageSrc: "/partners/jetsmart.svg", width: 119, height: 28 },
+  { name: "GOL", imageSrc: "/partners/gol.svg", width: 70, height: 40 },
+  { name: "Avianca", imageSrc: "/partners/avianca.svg", width: 148, height: 26 },
+  { name: "Air Europa", imageSrc: "/partners/aireuropa.svg", width: 122, height: 28 },
+  { name: "LATAM Airlines", imageSrc: "/partners/latam.svg", width: 119, height: 28 },
+  { name: "Arajet", imageSrc: "/partners/arajet.webp", width: 88, height: 34 },
+  { name: "Vía Bariloche", imageSrc: "/partners/viabariloche.webp", width: 201, height: 22 },
+  { name: "AssistCard", imageSrc: "/partners/assistcard.webp", width: 32, height: 32 },
+  { name: "InterAssist", imageSrc: "/partners/interassist.webp", width: 95, height: 34 },
 ];
 

@@ -207,8 +207,12 @@ CMS ni scraping solo para sostener esa sección.
   (`inert`). No hay
   scroll-reveal uniforme por sección (`ScrollReveal` retirado): ese patrón
   oculta contenido y se siente genérico. El contenido permanece legible sin
-  JavaScript. El marquee de partners existe por overflow y corre más lento;
-  con `prefers-reduced-motion` se detiene. En cards de la home se evita el
+  JavaScript. La franja de partners («Trabajamos con») es un loop solo CSS,
+  sin JS en el cliente: cada logo tiene tamaño fijo en px, la pista lleva dos
+  copias idénticas y el keyframe corre exactamente una copia a ~25 px/s. Se
+  pausa con hover solo en punteros finos (en touch no). Con
+  `prefers-reduced-motion` no hay animación: una sola tanda de logos se
+  acomoda en filas (D-012). En cards de la home se evita el
   stack repetido lift + zoom + sombra; hovers quedan en color/borde u opacity.
   Entradas de modal (SpecialPromo) usan keyframes CSS de opacity/transform.
   La secuencia principal no supera ~600 ms; `prefers-reduced-motion` deja la
