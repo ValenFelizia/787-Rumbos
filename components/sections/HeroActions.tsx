@@ -1,6 +1,14 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type CSSProperties,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import { SecondaryCta, CTA_MODAL_SUBMIT_LABEL, CTA_SLA_TEXT } from "@/components/conversion";
 import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 import {
@@ -53,8 +61,11 @@ const inputClass =
   "mt-1.5 block h-11 w-full rounded-md border border-white/40 bg-[#05202d] px-3 text-base text-white [color-scheme:dark] placeholder:text-white/55 hover:border-white/60 disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-[#ff9d8a]";
 const errorClass = "mt-1.5 text-sm text-[#ffb3a3]";
 
-/** Tablero de partidas + "tu fila" (cotizador). La marca y el h1 viven en el RSC padre. */
-export function HeroActions() {
+/**
+ * Tablero de partidas + "tu fila" (cotizador). `children` es el h1 y el copy,
+ * que llegan renderizados desde el RSC padre.
+ */
+export function HeroActions({ children }: { children: ReactNode }) {
   const id = useId();
   const fieldId = (field: string) => `${id}-${field}`;
   const formRef = useRef<HTMLFormElement>(null);
@@ -124,8 +135,10 @@ export function HeroActions() {
   }
 
   return (
-    <div className="min-w-0 space-y-6">
-      <div className="rounded-xl bg-[#062a3a] shadow-[0_24px_48px_-24px_rgb(0_0_0/0.6)] ring-1 ring-white/10">
+    <div className="mx-auto grid w-full max-w-6xl gap-10 px-6 pt-12 pb-16 md:pt-16 md:pb-20 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:grid-rows-[auto_1fr] lg:gap-x-14">
+      <div className="max-w-xl space-y-5 lg:pt-4">{children}</div>
+
+      <div className="min-w-0 rounded-xl lg:col-start-2 lg:row-span-2 lg:row-start-1 bg-[#062a3a] shadow-[0_24px_48px_-24px_rgb(0_0_0/0.6)] ring-1 ring-white/10">
         <div className="flex items-baseline justify-between gap-4 border-b border-white/15 px-4 py-3 sm:px-5">
           <h2 className="font-mono text-sm font-bold uppercase tracking-[0.22em] text-[#f7a92a]">
             Partidas
@@ -370,17 +383,15 @@ export function HeroActions() {
         </form>
       </div>
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="space-y-3 lg:col-start-1 lg:row-start-2">
         <p className="text-sm text-white/85">¿Preferís contarnos con tus palabras?</p>
         <SecondaryCta
-          size="sm"
           href={waHref({ id: "home-hero" })}
           onClick={() => trackWaOrigin({ origin: "Inicio", route: window.location.pathname })}
           aria-label="Escribinos por WhatsApp — abre el chat directo"
-          className="self-start sm:self-auto"
         />
+        <p className="text-xs text-white/75">{CTA_SLA_TEXT}</p>
       </div>
-      <p className="text-xs text-white/75">{CTA_SLA_TEXT}</p>
 
       <p aria-live="polite" className="sr-only">
         {announcement}
