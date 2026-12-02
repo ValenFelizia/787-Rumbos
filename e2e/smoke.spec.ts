@@ -139,11 +139,12 @@ test.describe("rutas críticas", () => {
       }),
     ).toBeVisible();
     const hero = page.locator("#hero");
-    await expect(hero.getByRole("form", { name: /tu fila/i })).toBeVisible();
+    const quoteForm = hero.getByRole("form", { name: /cotizá tu pasaje/i });
+    await expect(quoteForm).toBeVisible();
     await hero.getByRole("button", { name: /cotizar lima \(LIM\)/i }).click();
     await expect(hero.getByLabel("Destino", { exact: true })).toHaveValue("Lima");
-    await expect(hero.getByRole("form", { name: /tu fila/i })).toBeFocused();
-    await expect(hero.getByRole("button", { name: /lima \(LIM\), en tu fila/i })).toBeVisible();
+    await expect(quoteForm).toBeFocused();
+    await expect(hero.getByRole("button", { name: /lima \(LIM\), elegido/i })).toBeVisible();
     await expect(hero.getByRole("button", { name: /cotizar por whatsapp/i })).toBeVisible();
     const heroWa = page
       .locator("#hero")

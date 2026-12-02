@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { flushSync } from "react-dom";
+import { ChevronDown } from "lucide-react";
 import { SecondaryCta, CTA_MODAL_SUBMIT_LABEL, CTA_SLA_TEXT } from "@/components/conversion";
 import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 import {
@@ -32,6 +33,7 @@ const FIELD_ORDER: HeroQuoteField[] = ["origin", "destination", "departDate", "r
 const ADULT_OPTIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 const MINOR_OPTIONS = [0, 1, 2, 3, 4, 5, 6, 7, 8];
 const INCOMPLETE_DATE = "Completá la fecha: día, mes y año.";
+const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
 function localToday(): string {
   const now = new Date();
@@ -40,32 +42,47 @@ function localToday(): string {
   return `${now.getFullYear()}-${month}-${day}`;
 }
 
-/** Celdas tipo split-flap. `start` escalona la animación entre filas. */
-function Flaps({ text, start }: { text: string; start: number }) {
+/** Dos letras de paso por paleta, fijas para que servidor y cliente rendericen igual. */
+function passingGlyphs(char: string, index: number): string {
+  const code = char.codePointAt(0) ?? 0;
+  return `${ALPHABET[(code * 7 + index * 3) % 26]}\n${ALPHABET[(code * 11 + index * 5) % 26]}`;
+}
+
+/**
+ * Paletas tipo Solari. Las letras de paso viven en CSS (`data-flap`), fuera del texto.
+ * `delay` en ms escalona la animación por fila y columna.
+ */
+function Flaps({ text, delay, className = "inline-flex" }: { text: string; delay: number; className?: string }) {
   return (
-    <span className="inline-flex gap-[3px]">
-      {Array.from(text).map((char, index) => (
-        <span
-          key={index}
-          className="board-flap"
-          style={{ "--flap-i": start + index } as CSSProperties}
-        >
-          {char}
-        </span>
-      ))}
+    <span aria-hidden="true" className={`gap-[2px] ${className}`}>
+      {Array.from(text).map((char, index) =>
+        char === " " ? (
+          <span key={index} className="w-[0.45em]" />
+        ) : (
+          <span
+            key={index}
+            className="board-flap"
+            style={{ "--flap-delay": `${delay + index * 12}ms` } as CSSProperties}
+          >
+            <span className="board-flap-strip" data-flap={passingGlyphs(char, index)}>
+              {char}
+            </span>
+          </span>
+        ),
+      )}
     </span>
   );
 }
 
 const labelClass =
-  "block font-mono text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-white/75";
+  "block font-mono text-[0.68rem] leading-4 font-semibold uppercase tracking-[0.16em] text-white/70";
 const inputClass =
-  "mt-1.5 block h-11 w-full rounded-md border border-white/40 bg-[#05202d] px-3 text-base text-white [color-scheme:dark] placeholder:text-white/55 hover:border-white/60 disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-[#ff9d8a]";
+  "mt-1.5 block h-11 w-full min-w-0 rounded-[4px] border border-white/40 bg-[#021219] px-3 text-base sm:font-mono sm:text-[0.95rem] text-[#f6f1e3] [color-scheme:dark] placeholder:text-white/50 hover:border-white/60 disabled:cursor-not-allowed disabled:opacity-45 aria-[invalid=true]:border-[#ff9d8a]";
 const errorClass = "mt-1.5 text-sm text-[#ffb3a3]";
 
 /**
- * Tablero de partidas + "tu fila" (cotizador). `children` es el h1 y el copy,
- * que llegan renderizados desde el RSC padre.
+ * Tablero de partidas. La última fila es el cotizador. `children` es el h1 y el
+ * copy, que llegan renderizados desde el RSC padre.
  */
 export function HeroActions({ children }: { children: ReactNode }) {
   const id = useId();
@@ -82,6 +99,7 @@ export function HeroActions({ children }: { children: ReactNode }) {
   const [adults, setAdults] = useState(1);
   const [minors, setMinors] = useState(0);
   const [pickedRoute, setPickedRoute] = useState<HeroRouteIata | null>(null);
+  const [moreOpen, setMoreOpen] = useState(false);
   const [errors, setErrors] = useState<HeroQuoteErrors>({});
   const [announcement, setAnnouncement] = useState("");
   const [today, setToday] = useState<string | undefined>(undefined);
@@ -102,6 +120,9 @@ export function HeroActions({ children }: { children: ReactNode }) {
     pickedRoute,
   };
   const activeIata = activeHeroRoute(quote)?.iata ?? null;
+  const moreSummary = `${oneWay ? "Solo ida" : "Ida y vuelta"} · ${adults} ${
+    adults === 1 ? "adulto" : "adultos"
+  }${minors > 0 ? ` · ${minors} ${minors === 1 ? "menor" : "menores"}` : ""}`;
 
   function clearError(field: HeroQuoteField) {
     setErrors((current) => {
@@ -116,7 +137,7 @@ export function HeroActions({ children }: { children: ReactNode }) {
     setDestination(route.city);
     setPickedRoute(route.iata);
     clearError("destination");
-    setAnnouncement(`${route.city} quedó como destino en tu fila.`);
+    setAnnouncement(`${route.city} quedó como destino.`);
     formRef.current?.focus();
   }
 
@@ -130,7 +151,8 @@ export function HeroActions({ children }: { children: ReactNode }) {
     // El error tiene que estar en el DOM antes del foco para que el lector lo lea.
     flushSync(() => {
       setErrors(found);
-      setAnnouncement(firstInvalid ? `Revisá tu fila: ${found[firstInvalid]}` : "");
+      setAnnouncement(firstInvalid ? `Revisá la cotización: ${found[firstInvalid]}` : "");
+      if (found.returnDate) setMoreOpen(true);
     });
     if (firstInvalid) {
       document.getElementById(fieldId(firstInvalid))?.focus();
@@ -140,28 +162,35 @@ export function HeroActions({ children }: { children: ReactNode }) {
     window.open(heroQuoteHref(quote), "_blank", "noopener,noreferrer");
   }
 
-  function describedBy(field: HeroQuoteField, extra?: string) {
-    const ids = [errors[field] ? fieldId(`${field}-error`) : null, extra].filter(Boolean);
-    return ids.length ? ids.join(" ") : undefined;
+  function describedBy(field: HeroQuoteField) {
+    return errors[field] ? fieldId(`${field}-error`) : undefined;
+  }
+
+  function fieldError(field: HeroQuoteField) {
+    return errors[field] ? (
+      <p id={fieldId(`${field}-error`)} className={errorClass}>
+        {errors[field]}
+      </p>
+    ) : null;
   }
 
   return (
-    <div className="mx-auto grid w-full max-w-6xl gap-10 px-6 pt-12 pb-16 md:pt-16 md:pb-20 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:grid-rows-[auto_1fr] lg:gap-x-14">
-      <div className="max-w-xl space-y-5 lg:pt-4">{children}</div>
+    <div className="mx-auto flex w-full max-w-6xl flex-col items-center px-4 pt-7 pb-14 sm:px-6 md:pt-14 md:pb-20">
+      <div className="max-w-3xl space-y-3 text-center md:space-y-4">{children}</div>
 
-      <div className="min-w-0 rounded-xl lg:col-start-2 lg:row-span-2 lg:row-start-1 bg-[#062a3a] shadow-[0_24px_48px_-24px_rgb(0_0_0/0.6)] ring-1 ring-white/10">
-        <div className="flex items-baseline justify-between gap-4 border-b border-white/15 px-4 py-3 sm:px-5">
-          <h2 className="font-mono text-sm font-bold uppercase tracking-[0.22em] text-[#f7a92a]">
+      <div className="mt-6 w-full rounded-lg bg-[#041d29]/95 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.85)] ring-1 ring-white/10 md:mt-10">
+        <div className="flex items-baseline justify-between gap-4 border-b border-white/15 px-4 py-2.5 sm:px-6 sm:py-3">
+          <h2 className="font-mono text-sm font-bold uppercase tracking-[0.24em] text-[#f7a92a]">
             Partidas
           </h2>
-          <p className="font-mono text-[0.7rem] uppercase tracking-[0.14em] text-white/70">
+          <p className="font-mono text-[0.68rem] uppercase tracking-[0.16em] text-white/70">
             Hall de arribos · PB
           </p>
         </div>
 
         <div
           aria-hidden="true"
-          className="hidden grid-cols-[9.5rem_minmax(0,1fr)_auto] gap-x-5 px-5 pt-3 pb-1 font-mono text-[0.65rem] uppercase tracking-[0.16em] text-white/60 sm:grid"
+          className="hidden grid-cols-[11rem_minmax(0,1fr)_auto] gap-x-6 px-6 pt-3 pb-1 font-mono text-[0.65rem] uppercase tracking-[0.18em] text-white/60 sm:grid"
         >
           <span>Ruta</span>
           <span>Destino</span>
@@ -171,6 +200,7 @@ export function HeroActions({ children }: { children: ReactNode }) {
         <ul className="divide-y divide-white/10">
           {HERO_ROUTES.map((route, row) => {
             const active = route.iata === activeIata;
+            const rowDelay = row * 70;
             return (
               <li key={route.iata}>
                 <button
@@ -178,28 +208,38 @@ export function HeroActions({ children }: { children: ReactNode }) {
                   onClick={() => pickRoute(route)}
                   aria-label={
                     active
-                      ? `${route.city} (${route.iata}), en tu fila`
-                      : `Cotizar ${route.city} (${route.iata}): carga el destino en tu fila`
+                      ? `${route.city} (${route.iata}), elegido`
+                      : `Cotizar ${route.city} (${route.iata}): carga el destino`
                   }
                   data-active={active || undefined}
-                  className="grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-3 text-left transition-colors hover:bg-white/[0.06] focus-visible:outline-offset-[-3px] data-[active]:bg-white/[0.08] sm:grid-cols-[9.5rem_minmax(0,1fr)_auto] sm:gap-x-5 sm:px-5"
+                  className="grid w-full cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 px-4 py-2.5 text-left transition-colors hover:bg-white/[0.06] focus-visible:outline-offset-[-3px] data-[active]:bg-white/[0.09] sm:grid-cols-[11rem_minmax(0,1fr)_auto] sm:gap-x-6 sm:px-6 sm:py-3"
                 >
-                  <span className="flex items-center gap-1.5 font-mono text-lg font-bold text-[#f6f1e3]">
-                    <Flaps text="COR" start={row * 6} />
-                    <span aria-hidden="true" className="text-white/60">
-                      →
+                  <span className="flex items-center gap-1.5 font-mono text-base font-bold text-[#f6f1e3] sm:text-lg">
+                    <span className="hidden items-center gap-1.5 sm:flex">
+                      <Flaps text="COR" delay={rowDelay} />
+                      <span aria-hidden="true" className="text-white/55">
+                        →
+                      </span>
                     </span>
-                    <Flaps text={route.iata} start={row * 6 + 3} />
+                    <Flaps text={route.iata} delay={rowDelay + 42} />
                   </span>
-                  <span className="col-start-1 row-start-2 font-mono text-sm uppercase tracking-[0.08em] text-white sm:col-start-2 sm:row-start-1 sm:text-base">
-                    {route.city}
+                  <span className="min-w-0 font-mono text-sm uppercase tracking-[0.08em] text-white sm:text-base">
+                    <span aria-hidden="true" className="sm:hidden">
+                      {route.city}
+                    </span>
+                    <Flaps
+                      text={route.city.toUpperCase()}
+                      delay={rowDelay + 84}
+                      className="hidden sm:inline-flex"
+                    />
                   </span>
                   <span
-                    className={`col-start-2 row-span-2 row-start-1 font-mono text-xs font-bold uppercase tracking-[0.16em] sm:col-start-3 sm:row-span-1 sm:text-sm ${
+                    aria-hidden="true"
+                    className={`font-mono text-xs font-bold uppercase tracking-[0.18em] sm:text-sm ${
                       active ? "text-[#dae553]" : "text-[#f7a92a]"
                     }`}
                   >
-                    {active ? "En tu fila" : "Cotizar"}
+                    {active ? "Elegido" : "Cotizar"}
                   </span>
                 </button>
               </li>
@@ -212,111 +252,127 @@ export function HeroActions({ children }: { children: ReactNode }) {
           tabIndex={-1}
           noValidate
           onSubmit={handleSubmit}
-          aria-labelledby={fieldId("title")}
-          aria-describedby={fieldId("intro")}
-          className="border-t border-dashed border-white/30 px-4 pt-4 pb-5 sm:px-5"
+          aria-label="Cotizá tu pasaje"
+          className="grid grid-cols-2 gap-x-3 gap-y-3 border-t border-dashed border-white/30 px-4 pt-3.5 pb-4 sm:gap-x-4 sm:gap-y-4 sm:px-6 sm:pt-4 sm:pb-5 lg:grid-cols-4"
         >
-          <h2
-            id={fieldId("title")}
-            className="font-mono text-sm font-bold uppercase tracking-[0.22em] text-[#dae553]"
+          <div className="col-span-2 min-w-0 sm:col-span-1">
+            <label htmlFor={fieldId("origin")} className={labelClass}>
+              Origen
+            </label>
+            <input
+              id={fieldId("origin")}
+              name="origen"
+              type="text"
+              autoComplete="off"
+              value={origin}
+              onChange={(event) => {
+                setOrigin(event.target.value);
+                clearError("origin");
+              }}
+              aria-required="true"
+              aria-invalid={errors.origin ? true : undefined}
+              aria-describedby={describedBy("origin")}
+              className={`${inputClass} sm:uppercase`}
+            />
+            {fieldError("origin")}
+          </div>
+
+          <div className="min-w-0">
+            <label htmlFor={fieldId("destination")} className={labelClass}>
+              Destino
+            </label>
+            <input
+              id={fieldId("destination")}
+              name="destino"
+              type="text"
+              autoComplete="off"
+              placeholder="¿A dónde?"
+              value={destination}
+              onChange={(event) => {
+                const next = event.target.value;
+                setDestination(next);
+                clearError("destination");
+                if (!activeHeroRoute({ destination: next, pickedRoute })) {
+                  setPickedRoute(null);
+                  setAnnouncement("");
+                }
+              }}
+              aria-required="true"
+              aria-invalid={errors.destination ? true : undefined}
+              aria-describedby={describedBy("destination")}
+              className={`${inputClass} sm:uppercase`}
+            />
+            {fieldError("destination")}
+          </div>
+
+          <div className="min-w-0">
+            <label htmlFor={fieldId("departDate")} className={labelClass}>
+              Ida
+            </label>
+            <input
+              ref={departRef}
+              id={fieldId("departDate")}
+              name="ida"
+              type="date"
+              min={today}
+              value={departDate}
+              onChange={(event) => {
+                setDepartDate(event.target.value);
+                clearError("departDate");
+                clearError("returnDate");
+              }}
+              aria-required="true"
+              aria-invalid={errors.departDate ? true : undefined}
+              aria-describedby={describedBy("departDate")}
+              className={inputClass}
+            />
+            {fieldError("departDate")}
+          </div>
+
+          <div className="col-span-2 min-w-0 sm:hidden">
+            <button
+              type="button"
+              aria-expanded={moreOpen}
+              aria-controls={fieldId("more")}
+              onClick={() => setMoreOpen((open) => !open)}
+              className="flex h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-[4px] border border-white/25 px-3 text-left hover:border-white/50"
+            >
+              <span className="min-w-0">
+                <span className="block text-sm font-semibold text-white">Más opciones</span>
+                <span className="block truncate font-mono text-[0.65rem] uppercase tracking-[0.08em] text-white/70">
+                  {moreSummary}
+                </span>
+              </span>
+              <ChevronDown
+                aria-hidden="true"
+                className={`h-4 w-4 shrink-0 text-white/80 ${moreOpen ? "rotate-180" : ""}`}
+              />
+            </button>
+          </div>
+
+          <div
+            id={fieldId("more")}
+            className={`${moreOpen ? "grid" : "hidden"} col-span-2 grid-cols-2 gap-x-3 gap-y-3 sm:contents`}
           >
-            Tu fila
-          </h2>
-          <p id={fieldId("intro")} className="mt-1 text-sm text-white/80">
-            La que falta en el tablero. Completala y te cotizamos por WhatsApp.
-          </p>
-
-          <div className="mt-4 grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor={fieldId("origin")} className={labelClass}>
-                Origen
-              </label>
-              <input
-                id={fieldId("origin")}
-                name="origen"
-                type="text"
-                autoComplete="off"
-                value={origin}
-                onChange={(event) => {
-                  setOrigin(event.target.value);
-                  clearError("origin");
-                }}
-                aria-required="true"
-                aria-invalid={errors.origin ? true : undefined}
-                aria-describedby={describedBy("origin")}
-                className={inputClass}
-              />
-              {errors.origin ? (
-                <p id={fieldId("origin-error")} className={errorClass}>
-                  {errors.origin}
-                </p>
-              ) : null}
-            </div>
-
-            <div>
-              <label htmlFor={fieldId("destination")} className={labelClass}>
-                Destino
-              </label>
-              <input
-                id={fieldId("destination")}
-                name="destino"
-                type="text"
-                autoComplete="off"
-                placeholder="Ciudad o país"
-                value={destination}
-                onChange={(event) => {
-                  const next = event.target.value;
-                  setDestination(next);
-                  clearError("destination");
-                  if (!activeHeroRoute({ destination: next, pickedRoute })) {
-                    setPickedRoute(null);
-                    setAnnouncement("");
-                  }
-                }}
-                aria-required="true"
-                aria-invalid={errors.destination ? true : undefined}
-                aria-describedby={describedBy("destination")}
-                className={inputClass}
-              />
-              {errors.destination ? (
-                <p id={fieldId("destination-error")} className={errorClass}>
-                  {errors.destination}
-                </p>
-              ) : null}
-            </div>
-
-            <div>
-              <label htmlFor={fieldId("departDate")} className={labelClass}>
-                Ida
-              </label>
-              <input
-                ref={departRef}
-                id={fieldId("departDate")}
-                name="ida"
-                type="date"
-                min={today}
-                value={departDate}
-                onChange={(event) => {
-                  setDepartDate(event.target.value);
-                  clearError("departDate");
-                  clearError("returnDate");
-                }}
-                aria-required="true"
-                aria-invalid={errors.departDate ? true : undefined}
-                aria-describedby={describedBy("departDate")}
-                className={inputClass}
-              />
-              {errors.departDate ? (
-                <p id={fieldId("departDate-error")} className={errorClass}>
-                  {errors.departDate}
-                </p>
-              ) : null}
-            </div>
-
-            <div>
-              <label htmlFor={fieldId("returnDate")} className={labelClass}>
-                Vuelta
-              </label>
+            <div className="col-span-2 min-w-0 sm:col-span-1">
+              <div className="flex h-4 items-center justify-between gap-2">
+                <label htmlFor={fieldId("returnDate")} className={labelClass}>
+                  Vuelta
+                </label>
+                <label className="inline-flex cursor-pointer items-center gap-1.5 font-mono text-[0.68rem] leading-4 uppercase tracking-[0.12em] text-white/85">
+                  <input
+                    type="checkbox"
+                    name="solo-ida"
+                    checked={oneWay}
+                    onChange={(event) => {
+                      setOneWay(event.target.checked);
+                      clearError("returnDate");
+                    }}
+                    className="h-3.5 w-3.5 cursor-pointer accent-[#f7a92a]"
+                  />
+                  Solo ida
+                </label>
+              </div>
               <input
                 ref={returnRef}
                 id={fieldId("returnDate")}
@@ -333,27 +389,10 @@ export function HeroActions({ children }: { children: ReactNode }) {
                 aria-describedby={describedBy("returnDate")}
                 className={inputClass}
               />
-              {errors.returnDate ? (
-                <p id={fieldId("returnDate-error")} className={errorClass}>
-                  {errors.returnDate}
-                </p>
-              ) : null}
-              <label className="mt-2 inline-flex cursor-pointer items-center gap-2 text-sm text-white/90">
-                <input
-                  type="checkbox"
-                  name="solo-ida"
-                  checked={oneWay}
-                  onChange={(event) => {
-                    setOneWay(event.target.checked);
-                    clearError("returnDate");
-                  }}
-                  className="h-4 w-4 cursor-pointer accent-[#f7a92a]"
-                />
-                Solo ida
-              </label>
+              {fieldError("returnDate")}
             </div>
 
-            <div>
+            <div className="min-w-0">
               <label htmlFor={fieldId("adults")} className={labelClass}>
                 Adultos
               </label>
@@ -372,7 +411,7 @@ export function HeroActions({ children }: { children: ReactNode }) {
               </select>
             </div>
 
-            <div>
+            <div className="min-w-0">
               <label htmlFor={fieldId("minors")} className={labelClass}>
                 Menores
               </label>
@@ -392,28 +431,26 @@ export function HeroActions({ children }: { children: ReactNode }) {
             </div>
           </div>
 
-          <button
-            type="submit"
-            aria-describedby={fieldId("submit-note")}
-            className="font-[family-name:var(--font-elaine)] mt-5 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#f7a92a] py-3.5 text-base font-bold text-[#0b4058] shadow-[0_8px_20px_-10px_rgb(247_169_42/0.7)] transition-[background-color,transform] hover:bg-[#ffb840] active:scale-[0.98]"
-          >
-            <WhatsAppIcon size={18} className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
-            {CTA_MODAL_SUBMIT_LABEL}
-          </button>
-          <p id={fieldId("submit-note")} className="mt-2 text-xs text-white/75">
-            Se abre WhatsApp con tu consulta escrita. La podés editar antes de enviarla.
-          </p>
+          <div className="col-span-2 flex items-end">
+            <button
+              type="submit"
+              className="font-[family-name:var(--font-elaine)] inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-[4px] bg-[#f7a92a] px-5 text-base font-bold whitespace-nowrap text-[#0b4058] transition-[background-color,transform] hover:bg-[#ffb840] active:scale-[0.98]"
+            >
+              <WhatsAppIcon size={18} className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+              {CTA_MODAL_SUBMIT_LABEL}
+            </button>
+          </div>
         </form>
       </div>
 
-      <div className="space-y-3 lg:col-start-1 lg:row-start-2">
-        <p className="text-sm text-white/85">¿Preferís contarnos con tus palabras?</p>
+      <div className="mt-6 flex flex-col items-center gap-3 text-center sm:flex-row sm:gap-5">
         <SecondaryCta
+          size="sm"
           href={waHref({ id: "home-hero" })}
           onClick={() => trackWaOrigin({ origin: "Inicio", route: window.location.pathname })}
           aria-label="Escribinos por WhatsApp — abre el chat directo"
         />
-        <p className="text-xs text-white/75">{CTA_SLA_TEXT}</p>
+        <p className="text-xs text-white/80">{CTA_SLA_TEXT}</p>
       </div>
 
       <p aria-live="polite" className="sr-only">

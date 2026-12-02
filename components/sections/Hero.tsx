@@ -1,26 +1,43 @@
 /**
- * Hero "tablero de partidas": solo tipografía y CSS, sin foto de fondo, para que
- * el LCP sea el h1 renderizado en el servidor. El tablero y "tu fila" (el
- * cotizador) viven en HeroActions (isla cliente), que ubica este copy en su grilla.
+ * Hero "tablero de partidas" sobre la foto del ala al atardecer, oscurecida para
+ * que el tablero tenga contraste. El h1 y el copy se renderizan en el servidor;
+ * el tablero y la fila que cotiza viven en HeroActions (isla cliente).
  */
+import Image from "next/image";
 import { HeroActions } from "@/components/sections/HeroActions";
 
 export function Hero() {
   return (
-    <section id="hero" aria-labelledby="hero-title" className="bg-[#0b4058] text-white">
+    <section
+      id="hero"
+      aria-labelledby="hero-title"
+      className="relative isolate overflow-hidden bg-[#0b4058] text-white"
+    >
+      <Image
+        src="/rumbos/vuelos.jpg"
+        alt=""
+        fill
+        priority
+        fetchPriority="high"
+        sizes="100vw"
+        className="-z-20 object-cover object-[65%_35%]"
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(11_64_88/0.86)_0%,rgb(8_48_67/0.84)_45%,rgb(4_29_41/0.95)_100%)]"
+      />
       <HeroActions>
         <h1
           id="hero-title"
-          className="font-[family-name:var(--font-elaine)] text-[2rem] font-extrabold leading-[1.08] tracking-tight text-balance sm:text-[2.6rem] lg:text-[3.25rem]"
+          className="font-[family-name:var(--font-elaine)] text-[1.85rem] font-extrabold leading-[1.08] tracking-tight text-balance sm:text-[2.6rem] lg:text-[3.25rem]"
         >
           787 Rumbos: tu agencia en el Aeropuerto de Córdoba
         </h1>
-        <p className="text-lg leading-snug text-[#f7a92a] md:text-xl">
+        <p className="font-[family-name:var(--font-elaine)] text-xl font-semibold text-[#f7a92a] sm:text-2xl">
           El viaje empieza donde despegás.
         </p>
-        <p className="text-base leading-relaxed text-white/90 md:text-[1.05rem]">
+        <p className="mx-auto max-w-2xl text-[0.95rem] leading-relaxed text-white/90 md:text-base">
           Estamos en el hall de arribos, Planta Baja, y emitimos tu pasaje en el momento.
-          Pasajes aéreos, paquetes y pasajes terrestres, con nuestro respaldo de principio a fin.
         </p>
       </HeroActions>
     </section>
