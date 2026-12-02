@@ -27,6 +27,7 @@
     "test:parity": "payload run scripts/catalog-parity.ts",
     "snapshot:html": "node scripts/html-snapshot.mjs",
     "snapshot:compare": "node scripts/html-snapshot.mjs --compare",
+    "measure:marquee": "node scripts/measure-partners-marquee.mjs",
     "start": "next start"
   },
   "dependencies": {
@@ -46,7 +47,6 @@
     "payload": "3.75.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "react-fast-marquee": "^1.6.5",
     "sanitize-filename": "1.6.3",
     "server-only": "0.0.1",
     "sharp": "0.34.2",
