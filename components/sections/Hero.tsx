@@ -1,30 +1,29 @@
 /**
- * Hero full-bleed — Server Component para que el LCP (imagen) no dependa del bundle cliente.
- * CTAs e interacción viven en HeroActions (isla cliente).
+ * Hero "tablero de partidas": solo tipografía y CSS, sin foto de fondo, para que
+ * el LCP sea el h1 renderizado en el servidor. El tablero y "tu fila" (el
+ * cotizador) viven en HeroActions (isla cliente).
  */
-import Image from "next/image";
 import { HeroActions } from "@/components/sections/HeroActions";
 
 export function Hero() {
   return (
-    <section
-      id="hero"
-      className="relative flex min-h-[calc(100svh-73px)] items-center overflow-hidden"
-    >
-      <Image
-        src="/hero-bg.jpg"
-        alt="Paisaje de viaje — 787 Rumbos agencia de viajes en Córdoba"
-        fill
-        priority
-        fetchPriority="high"
-        decoding="sync"
-        quality={70}
-        sizes="100vw"
-        className="object-cover object-center"
-      />
-      <div className="absolute inset-0 bg-gradient-to-t from-[#0b4058]/90 via-[#0b4058]/60 to-[#0b4058]/30 md:bg-gradient-to-r md:from-[#0b4058]/85 md:via-[#0b4058]/50 md:to-transparent" />
-
-      <div className="relative mx-auto w-full max-w-6xl px-6 py-20 text-white md:py-28">
+    <section id="hero" aria-labelledby="hero-title" className="bg-[#0b4058] text-white">
+      <div className="mx-auto grid w-full max-w-6xl gap-10 px-6 pt-12 pb-16 md:pt-16 md:pb-20 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
+        <div className="max-w-xl space-y-5 lg:pt-4">
+          <h1
+            id="hero-title"
+            className="font-[family-name:var(--font-elaine)] text-[2rem] font-extrabold leading-[1.08] tracking-tight text-balance sm:text-[2.6rem] lg:text-[3.25rem]"
+          >
+            787 Rumbos: tu agencia en el Aeropuerto de Córdoba
+          </h1>
+          <p className="text-lg leading-snug text-[#f7a92a] md:text-xl">
+            El viaje empieza donde despegás.
+          </p>
+          <p className="text-base leading-relaxed text-white/90 md:text-[1.05rem]">
+            Estamos en el hall de arribos, Planta Baja, y emitimos tu pasaje en el momento.
+            Pasajes aéreos, paquetes y pasajes terrestres, con nuestro respaldo de principio a fin.
+          </p>
+        </div>
         <HeroActions />
       </div>
     </section>
