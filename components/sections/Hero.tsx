@@ -24,7 +24,7 @@ export function Hero() {
       />
       <div
         aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(11_64_88/0.86)_0%,rgb(8_48_67/0.84)_45%,rgb(4_29_41/0.95)_100%)]"
+        className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(8_48_67/0.9)_0%,rgb(6_38_53/0.88)_45%,rgb(4_29_41/0.95)_100%)]"
       />
       <HeroActions>
         <h1

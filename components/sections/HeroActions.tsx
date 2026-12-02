@@ -77,7 +77,7 @@ function Flaps({ text, delay, className = "inline-flex" }: { text: string; delay
 const labelClass =
   "block font-mono text-[0.68rem] leading-4 font-semibold uppercase tracking-[0.16em] text-white/70";
 const inputClass =
-  "mt-1.5 block h-11 w-full min-w-0 rounded-[4px] border border-white/40 bg-[#021219] px-3 text-base sm:font-mono sm:text-[0.95rem] text-[#f6f1e3] [color-scheme:dark] placeholder:text-white/50 hover:border-white/60 disabled:cursor-not-allowed disabled:opacity-45 aria-[invalid=true]:border-[#ff9d8a]";
+  "mt-1.5 block h-11 w-full min-w-0 rounded-[4px] border border-white/40 bg-[#021219] px-2.5 text-base sm:px-3 sm:font-mono sm:text-[0.95rem] text-[#f6f1e3] [color-scheme:dark] placeholder:text-white/50 hover:border-white/60 disabled:cursor-not-allowed disabled:opacity-45 aria-[invalid=true]:border-[#ff9d8a]";
 const errorClass = "mt-1.5 text-sm text-[#ffb3a3]";
 
 /**
@@ -224,13 +224,13 @@ export function HeroActions({ children }: { children: ReactNode }) {
                     <Flaps text={route.iata} delay={rowDelay + 42} />
                   </span>
                   <span className="min-w-0 font-mono text-sm uppercase tracking-[0.08em] text-white sm:text-base">
-                    <span aria-hidden="true" className="sm:hidden">
+                    <span aria-hidden="true" className="md:hidden">
                       {route.city}
                     </span>
                     <Flaps
                       text={route.city.toUpperCase()}
                       delay={rowDelay + 84}
-                      className="hidden sm:inline-flex"
+                      className="hidden md:inline-flex"
                     />
                   </span>
                   <span
@@ -335,7 +335,7 @@ export function HeroActions({ children }: { children: ReactNode }) {
               aria-expanded={moreOpen}
               aria-controls={fieldId("more")}
               onClick={() => setMoreOpen((open) => !open)}
-              className="flex h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-[4px] border border-white/25 px-3 text-left hover:border-white/50"
+              className="flex h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-[4px] border border-white/40 px-3 text-left hover:border-white/60"
             >
               <span className="min-w-0">
                 <span className="block text-sm font-semibold text-white">Más opciones</span>

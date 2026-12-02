@@ -167,7 +167,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .board-flap-strip {
-    animation: board-flap-turn 0.24s steps(2, jump-none) both;
+    animation: board-flap-turn 0.24s steps(3, jump-none) both;
     animation-delay: var(--flap-delay, 0ms);
   }
 
