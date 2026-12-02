@@ -28,18 +28,30 @@ export function AboutUs() {
   return (
     <section id="nosotros" aria-labelledby="ida-y-vuelta-title" className="bg-[#f9f9f9]">
       <div className="mx-auto grid w-full max-w-6xl gap-10 px-6 py-14 md:grid-cols-12 md:items-center md:gap-12 md:py-16">
-        <div className="md:col-span-5 lg:col-span-4 lg:col-start-2">
-          <Image
-            src="/nosotros.jpg"
-            alt="Fer, del equipo de 787 Rumbos, en la feria FIT América Latina"
-            width={640}
-            height={615}
-            sizes="(max-width: 767px) calc(100vw - 48px), (max-width: 1151px) 36vw, 352px"
-            className="aspect-[5/4] w-full rounded-lg object-cover object-[45%_100%] ring-1 ring-[#0b4058]/10 md:aspect-[4/5]"
-          />
+        <div className="relative pr-10 pb-10 md:col-span-5 md:pr-12 md:pb-12">
+          <div className="overflow-hidden rounded-3xl border border-[#0b4058]/10 shadow-lg shadow-[#0b4058]/5">
+            <Image
+              src="/nosotros-local.jpg"
+              alt="Mostrador de 787 Rumbos en el hall de arribos del Aeropuerto de Córdoba"
+              width={768}
+              height={1024}
+              sizes="(max-width: 767px) calc(100vw - 88px), (max-width: 1151px) calc(41.67vw - 96px), 384px"
+              className="h-[260px] w-full object-cover object-[center_70%] md:h-[380px]"
+            />
+          </div>
+          <div className="absolute right-0 bottom-0 w-[55%] overflow-hidden rounded-2xl border-4 border-white shadow-2xl md:w-[60%] md:border-[6px]">
+            <Image
+              src="/nosotros.jpg"
+              alt="Fer, del equipo de 787 Rumbos, en la feria FIT América Latina"
+              width={640}
+              height={615}
+              sizes="(max-width: 767px) 50vw, 267px"
+              className="h-[150px] w-full object-cover object-[45%_top] md:h-[220px]"
+            />
+          </div>
         </div>
 
-        <div className="md:col-span-7 lg:col-span-6">
+        <div className="md:col-span-7 md:pl-4">
           <h2
             id="ida-y-vuelta-title"
             className="font-[family-name:var(--font-elaine)] text-3xl font-bold tracking-tight text-balance md:text-4xl"

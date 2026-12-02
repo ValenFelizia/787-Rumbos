@@ -31,6 +31,9 @@ guiar al usuario hacia ese canal; no reemplaza la atención comercial humana.
   se mantiene el logo de Vía Bariloche en el carrusel de marcas/proveedores y
   menciones cuando Vía Bariloche es explícitamente el operador del viaje
   (p. ej. salidas en bus).
+  Las fotos del mostrador en el hall pueden mostrar la cartelería de Vía Bariloche
+  (el local es de Vía Bariloche); ni el copy ni los alt asocian la agencia con esa
+  marca.
 - La jerarquía del mensaje debe partir de diferenciales verificables: presencia
   física en el aeropuerto, experiencia en transporte y oferta aérea + terrestre.
 - La atención humana y el acompañamiento deben explicarse con evidencia y un
