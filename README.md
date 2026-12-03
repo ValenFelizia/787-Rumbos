@@ -20,7 +20,7 @@ La web refuerza confianza y guía consultas calificadas a WhatsApp. No reemplaza
 
 ## Qué incluye el producto
 
-- Home con hero, propuesta de valor (aeropuerto + aéreo/terrestre), catálogo destacado, testimonios (reseñas Google autorizadas), servicios, feed de Instagram, FAQ y CTAs a WhatsApp
+- Home con hero, presencia en el aeropuerto (TrustBar + «Ida y vuelta»), selector de rumbo, catálogo destacado, testimonios (reseñas Google autorizadas), servicios, feed de Instagram, FAQ y CTAs a WhatsApp
 - Cotizador de 3 pasos en modal (arma el mensaje de WhatsApp en el cliente; sin backend propio)
 - Catálogo de destinos con rutas dinámicas (`/destinos/[slug]`), SEO por destino y hubs temáticos (Brasil, Caribe, Argentina en bus, salidas grupales)
 - Cluster de pasajes aéreos: hub `/aereos` y landings `/aereos/{aerolinea}-cordoba`

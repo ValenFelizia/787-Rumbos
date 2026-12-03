@@ -50,8 +50,8 @@ guiar al usuario hacia ese canal; no reemplaza la atención comercial humana.
   vinculado a la reserva (más orientación general); no se promete resolver el 100%
   de cualquier problema. Copy preferido: “acompañamiento cercano de punta a punta”,
   “respaldo de principio a fin” (arco temporal, no cobertura absoluta), “mismo equipo
-  de punta a punta” (no “la misma persona”). Home: no bloque dedicado de acompañamiento
-  en propuesta de valor; detalle en FAQ + AboutUs; casos extraordinarios vía testimonios.
+  de punta a punta” (no “la misma persona”). Home: sin bloque dedicado de
+  acompañamiento; detalle en FAQ + AboutUs; casos extraordinarios vía testimonios.
 - Límites públicos (FAQ): no guardia médica 24/7, no reemplazo de AssistCard/aerolínea,
   no garantía de reubicación ni reembolso. Política formal de reclamos/reembolsos:
   aplazada hasta definición operativa de la agencia.
@@ -160,9 +160,12 @@ CMS ni scraping solo para sostener esa sección.
   autorizadas. El pedido sostenido de reseñas en Google sigue en paralelo
   (autoridad local), sin incentivos ni texto dictado. No se usan widgets de
   terceros ni embeds no oficiales de reseñas Google.
-- En la home, el hero y la propuesta de valor priorizan la oficina en el
-  Aeropuerto de Córdoba, la experiencia en transporte y la oferta aérea +
-  terrestre. La sección de Servicios precede al feed social (“Comunidad”).
+- En la home, la presencia en el Aeropuerto de Córdoba y la emisión en el
+  momento viven en TrustBar y AboutUs («Ida y vuelta»); la elección del tipo
+  de viaje (vuelo, playa, Argentina en bus, salida grupal, Caribe o a medida)
+  vive en RumboSelector, que sigue directo a la franja «Trabajamos con». No
+  hay una sección aparte de propuesta de valor con tres cards (D-013). La
+  sección de Servicios precede al feed social (“Comunidad”).
 - La dirección visual aceptada prioriza la presencia en el Aeropuerto de Córdoba
   como firma diferencial. El hero es centrado: h1, lema y un tablero de partidas
   a todo el ancho sobre la foto del ala al atardecer, oscurecida (D-010); la evidencia temprana del local y el equipo vive en TrustBar (tres bloques:
@@ -219,8 +222,7 @@ CMS ni scraping solo para sostener esa sección.
   experiencia estática.
 - El pulido visual de la home reduce la repetición de cards, radios, bordes y
   sombras: FAQ e Instagram van más planos; el banner intermedio de destinos es
-  una franja quieta (el closer petroleum queda en CTASection); ValueProposition
-  conserva tres cards sin side-tab dorado ni sombra pesada; Services conserva
+  una franja quieta (el closer petroleum queda en CTASection); Services conserva
   tiles de catálogo. Se preservan identidad petróleo/dorado/lima, tipografías y
   el contenido comercial verificable.
 - Las rutas estáticas se revalidan como máximo cada 24 horas mediante ISR para

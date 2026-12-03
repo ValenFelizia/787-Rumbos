@@ -8,7 +8,6 @@ import { Navbar } from "@/components/sections/Navbar";
 import { Hero } from "@/components/sections/Hero";
 import { TrustBar } from "@/components/sections/TrustBar";
 import { PartnersMarquee } from "@/components/sections/PartnersMarquee";
-import { ValueProposition } from "@/components/sections/ValueProposition";
 import { AboutUs } from "@/components/sections/AboutUs";
 import { InstagramFeed } from "@/components/sections/InstagramFeed";
 import { RumboSelector } from "@/components/sections/RumboSelector";
@@ -41,7 +40,6 @@ export default async function Home() {
       <TrustBar />
       <AboutUs />
       <PartnersMarquee />
-      <ValueProposition />
       <RumboSelector />
       <FeaturedDestinations destinations={featuredListings} />
       <Testimonials />
