@@ -1,5 +1,3 @@
-"use client";
-
 /**
  * Selector de intención en la home: el usuario elige qué tipo de viaje busca
  * y entra al hub correspondiente (o al cotizador, en “a medida”).
@@ -7,8 +5,7 @@
  * No reemplaza el catálogo de destinos con precio: lo precede.
  */
 import Image from "next/image";
-import Link from "next/link";
-import { useModal } from "@/lib/context/ModalContext";
+import { RumboLink, RumboQuoteButton } from "./RumboTileActions";
 
 type RumboMedia = {
   title: string;
@@ -70,8 +67,6 @@ function RumboCardFace({
 }
 
 export function RumboSelector() {
-  const { openModal } = useModal();
-
   return (
     <section aria-labelledby="rumbo-selector-heading">
       <div className="mx-auto w-full max-w-6xl px-6 py-14 md:py-16">
@@ -87,7 +82,8 @@ export function RumboSelector() {
         <nav aria-label="Elegí tu rumbo">
           <div className="flex flex-col gap-3 md:gap-4">
             <div className="flex flex-col gap-3 md:flex-row md:items-stretch md:gap-4">
-              <Link
+              <RumboLink
+                tile="vuelos"
                 href="/aereos"
                 className={`${CARD_SHELL} min-h-[240px] md:min-h-[420px] md:w-[58%]`}
               >
@@ -99,10 +95,11 @@ export function RumboSelector() {
                   sizes="(max-width: 767px) calc(100vw - 48px), (max-width: 1151px) calc(58vw - 37px), 631px"
                   titleSize="hero"
                 />
-              </Link>
+              </RumboLink>
 
               <div className="flex min-h-0 flex-col gap-3 md:w-[42%] md:gap-4">
-                <Link
+                <RumboLink
+                  tile="playa"
                   href="/destinos/brasil-desde-cordoba"
                   className={`${CARD_SHELL} min-h-[200px] md:min-h-0 md:flex-1`}
                 >
@@ -114,8 +111,9 @@ export function RumboSelector() {
                     sizes={COLUMN_SIZES}
                     titleSize="tile"
                   />
-                </Link>
-                <Link
+                </RumboLink>
+                <RumboLink
+                  tile="caribe"
                   href="/destinos/caribe-desde-cordoba"
                   className={`${CARD_SHELL} min-h-[200px] md:min-h-0 md:flex-1`}
                 >
@@ -127,12 +125,13 @@ export function RumboSelector() {
                     sizes={COLUMN_SIZES}
                     titleSize="tile"
                   />
-                </Link>
+                </RumboLink>
               </div>
             </div>
 
             <div className="flex flex-col gap-3 sm:flex-row sm:items-stretch md:gap-4">
-              <Link
+              <RumboLink
+                tile="grupal"
                 href="/destinos/salidas-grupales-desde-cordoba"
                 className={`${CARD_SHELL} min-h-[200px] sm:flex-1 md:min-h-[248px]`}
               >
@@ -144,8 +143,9 @@ export function RumboSelector() {
                   sizes={ROW_SIZES}
                   titleSize="tile"
                 />
-              </Link>
-              <Link
+              </RumboLink>
+              <RumboLink
+                tile="bus"
                 href="/destinos/argentina-en-bus-desde-cordoba"
                 className={`${CARD_SHELL} min-h-[200px] sm:flex-1 md:min-h-[248px]`}
               >
@@ -157,12 +157,9 @@ export function RumboSelector() {
                   sizes={ROW_SIZES}
                   titleSize="tile"
                 />
-              </Link>
-              <button
-                type="button"
-                onClick={() => openModal()}
+              </RumboLink>
+              <RumboQuoteButton
                 className={`${CARD_SHELL} min-h-[200px] sm:flex-1 md:min-h-[248px]`}
-                aria-label="Lo armamos con vos — abre el cotizador personalizado"
               >
                 <RumboCardFace
                   title="Lo armamos con vos"
@@ -173,7 +170,7 @@ export function RumboSelector() {
                   sizes={ROW_SIZES}
                   titleSize="tile"
                 />
-              </button>
+              </RumboQuoteButton>
             </div>
           </div>
         </nav>

@@ -1,8 +1,10 @@
 /**
- * Eventos cortos de WhatsApp para Vercel Analytics.
+ * Eventos cortos para Vercel Analytics: clics a WhatsApp y tiles de la home.
  * Props: strings/numbers/booleans únicamente (límite del SDK).
  */
 import { track } from "@vercel/analytics";
+
+export type AnalyticsEvent = readonly [name: string, props: Record<string, string>];
 
 export type WaSurface =
   | "nav"
@@ -16,12 +18,12 @@ export type WaClickProps = {
   airline?: string;
 };
 
-export function trackWaClick({ surface, airline }: WaClickProps): void {
-  if (airline) {
-    track("wa_click", { surface, airline });
-    return;
-  }
-  track("wa_click", { surface });
+export function waClickEvent({ surface, airline }: WaClickProps): AnalyticsEvent {
+  return ["wa_click", airline ? { surface, airline } : { surface }];
+}
+
+export function trackWaClick(props: WaClickProps): void {
+  track(...waClickEvent(props));
 }
 
 export type WaOriginClickProps = {
@@ -31,6 +33,20 @@ export type WaOriginClickProps = {
   route: string;
 };
 
-export function trackWaOrigin({ origin, route }: WaOriginClickProps): void {
-  track("wa_click", { origin, route });
+export function waOriginEvent({ origin, route }: WaOriginClickProps): AnalyticsEvent {
+  return ["wa_click", { origin, route }];
+}
+
+export function trackWaOrigin(props: WaOriginClickProps): void {
+  track(...waOriginEvent(props));
+}
+
+export type RumboTile = "vuelos" | "playa" | "caribe" | "grupal" | "bus" | "a-medida";
+
+export function rumboClickEvent(tile: RumboTile): AnalyticsEvent {
+  return ["rumbo_click", { tile }];
+}
+
+export function trackRumboClick(tile: RumboTile): void {
+  track(...rumboClickEvent(tile));
 }
