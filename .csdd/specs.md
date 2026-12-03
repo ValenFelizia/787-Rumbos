@@ -200,7 +200,8 @@ CMS ni scraping solo para sostener esa sección.
   `(Web - Cotizador Rio)` si el destino vino de una fila y no cambió. Si el
   origen no es Córdoba, ningún texto dice "desde Córdoba". El WhatsApp libre
   del hero sigue con `(Web - Inicio)`. El modal del cotizador se abre desde
-  el Navbar, «Lo armamos con vos» en RumboSelector, el CTA final y las fichas. El submit del cotizador
+  el Navbar, «Lo armamos con vos» en RumboSelector, el cierre de la grilla de
+  la home, el CTA final y las cards de `/destinos`. El submit del cotizador
   es `Cotizar por WhatsApp` (sí termina en WA). La misma intención conserva el
   mismo nombre y cada CTA debe anticipar correctamente su resultado.
   El SLA visible junto a los CTAs de conversión es: “En horario de atención,
