@@ -189,6 +189,20 @@
 - **Rejected alternatives:** No se evaluaron otras; la propuesta aprobada fue sacarla entera.
 - **Consequences:** La home tiene una sección menos entre el carrusel y RumboSelector. La costura entre la franja blanca del carrusel (con su borde inferior) y RumboSelector, sobre el fondo gris de la página, no necesita ajustes de borde ni padding. El hall de arribos y la emisión siguen en TrustBar, el mostrador en AboutUs y la oferta aérea y en bus en RumboSelector. «Experiencia en transporte» (años en el rubro) queda sin equivalente en la home. Revertible con el commit que borra la sección.
 
+### D-014 — RumboSelector pone el vuelo al frente y el bus pasa a servicio
+
+- **Status:** Accepted
+- **Date:** 2026-12-02
+- **Source:** Valentín, pt86u («vamos con la primera… sacaría esta card genérica de aéreos, que queda rara y encima repetitiva, y en el resto no ponemos cards»)
+- **Decision:** RumboSelector conserva el título «¿Qué rumbo estás buscando?» y la tile grande de vuelos primera, sin el chip amarillo «Aéreos». Al lado van «Quiero playa» y «Quiero el Caribe», apiladas. Debajo, en tiles más chicas: «Quiero una salida grupal», «Quiero viajar en bus» y «Lo armamos con vos». En mobile el orden es vuelo, playa, Caribe, grupal, bus, a medida. La tile de bus deja «Quiero recorrer Argentina» y la mención a Vía Bariloche: es un servicio («Salidas y pasajes de ómnibus desde Córdoba.»), no un co-protagonista del vuelo. Sale la banda petróleo «¿Ya tenés fechas o destino?» con «Armar viaje» y «Escribinos por WhatsApp». Cada tile emite `rumbo_click` con su `tile`. «Lo armamos con vos» abre el cotizador con origen «Rumbos Home»: el mensaje termina en `(Web - Rumbos Home)` y el envío emite `wa_click` con ese origen. La grilla es server component; solo los links con tracking y el botón del modal son islas cliente.
+- **Rationale:** Vuelos es el core del negocio y casi todos salen de Córdoba. El Caribe es uno de los pedidos más fuertes (hub Caribe) y gana lugar en la fila principal; el bus queda abajo como servicio. El chip repetía lo que dice el título de la tile, y ninguna otra tile lo tenía. La banda repetía «Lo armamos con vos» y los CTA que ya están en el Navbar y en el cierre de la home. Con `rumbo_click` y la marca del modal se puede ver qué tile elige la gente y cuántos chats salen de la sección.
+- **Rejected alternatives:**
+  - Mantener el chip «Aéreos» o ponerle chip a cada tile: Valentín lo descartó («en el resto no ponemos cards»).
+  - Dejar el bus en la fila principal junto a playa: le da peso de co-protagonista a un servicio.
+  - Mantener la banda de cierre: duplica la tile «Lo armamos con vos» y los CTA de la home.
+  - Sumar `rumbo_selector` a `WaSurface`: la sección ya no tiene un link directo a WhatsApp, así que ese valor nunca se emitiría. El chat que sale de la sección se cuenta por `origin`, como en el hero.
+- **Consequences:** RumboSelector deja de ser client component. `openModal` acepta un origen opcional; sin origen, el mensaje del cotizador es idéntico al anterior (test de regresión en `lib/quote-message.test.ts`). La prop `chip` de `RumboCardFace` se elimina. La foto de Caribe pasa a la columna del 42 % y su `sizes` cambia con ella; la de bus pasa a la fila de tres. Revertible por commits.
+
 ## Open / needs human input
 
 Landings publicadas y siguientes candidatas (alimenta T-042):

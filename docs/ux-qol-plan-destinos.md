@@ -52,7 +52,7 @@
 | Entrada | Destino |
 | --- | --- |
 | Chips en `/destinos` | `/destinos/{cluster.slug}` |
-| `RumboSelector` (home) | Brasil → hub playa (Brasil); Argentina bus → hub bus; salidas grupales → hub grupales. **Caribe no tiene tile propio** (queda mezclado en “Quiero playa” → Brasil). |
+| `RumboSelector` (home) | Brasil → hub playa (Brasil); Caribe → hub Caribe (QOL-12, hecho); bus → hub bus; salidas grupales → hub grupales. |
 | Breadcrumb / link “Ver más” en detalle | `getPrimaryClusterForDestination` |
 | SEO / sitemap | hubs indexables |
 
