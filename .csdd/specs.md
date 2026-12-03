@@ -162,8 +162,11 @@ CMS ni scraping solo para sostener esa sección.
   terceros ni embeds no oficiales de reseñas Google.
 - En la home, la presencia en el Aeropuerto de Córdoba y la emisión en el
   momento viven en TrustBar y AboutUs («Ida y vuelta»); la elección del tipo
-  de viaje (vuelo, playa, Argentina en bus, salida grupal, Caribe o a medida)
-  vive en RumboSelector, que sigue directo a la franja «Trabajamos con». No
+  de viaje vive en RumboSelector, que sigue directo a la franja «Trabajamos
+  con». El vuelo es la tile grande, sin chip, y a su lado van playa y Caribe;
+  debajo, en tiles más chicas, salida grupal, bus (como servicio) y «Lo
+  armamos con vos», que abre el cotizador. En mobile ese es el orden. La
+  sección termina en la grilla, sin banda de cierre propia (D-014). No
   hay una sección aparte de propuesta de valor con tres cards (D-013). La
   sección de Servicios precede al feed social (“Comunidad”).
 - La dirección visual aceptada prioriza la presencia en el Aeropuerto de Córdoba
@@ -182,7 +185,9 @@ CMS ni scraping solo para sostener esa sección.
   En `/destinos`, `Armar viaje` abre el cotizador con preselección.
   Los chats de hero, cierre de grilla, pie y ficha llevan marcas distintas:
   `(Web - Inicio)`, `(Web - Inicio grilla)`, `(Web - Pie)` y
-  `(Web - Ficha <nombre corto>)`.
+  `(Web - Ficha <nombre corto>)`. El cotizador abierto desde «Lo armamos con
+  vos» en RumboSelector termina su mensaje con `(Web - Rumbos Home)`; abierto
+  desde otro lugar, no lleva marca.
   En el hero, la acción primaria no abre el modal: es la última fila del
   tablero, un formulario con origen (combobox: Ciudad de Córdoba por defecto,
   sugerencias Ezeiza y Aeroparque, texto libre), destino, ida, vuelta o
@@ -195,7 +200,8 @@ CMS ni scraping solo para sostener esa sección.
   `(Web - Cotizador Rio)` si el destino vino de una fila y no cambió. Si el
   origen no es Córdoba, ningún texto dice "desde Córdoba". El WhatsApp libre
   del hero sigue con `(Web - Inicio)`. El modal del cotizador se abre desde
-  el Navbar, el CTA final y las fichas. El submit del cotizador
+  el Navbar, «Lo armamos con vos» en RumboSelector, el cierre de la grilla de
+  la home, el CTA final y las cards de `/destinos`. El submit del cotizador
   es `Cotizar por WhatsApp` (sí termina en WA). La misma intención conserva el
   mismo nombre y cada CTA debe anticipar correctamente su resultado.
   El SLA visible junto a los CTAs de conversión es: “En horario de atención,
@@ -241,7 +247,10 @@ CMS ni scraping solo para sostener esa sección.
   embudos, campañas o atribución más fina. El evento `wa_click` lleva
   `surface` en Navbar, footer y aéreos. En el hero lleva `origin` (la misma
   marca del mensaje sin `(Web - …)`, p. ej. `Cotizador Lima` o `Inicio`) y
-  `route` (`window.location.pathname`).
+  `route` (`window.location.pathname`). El envío del cotizador abierto desde
+  RumboSelector emite `wa_click` con `origin: "Rumbos Home"`. Cada tile de
+  RumboSelector emite `rumbo_click` con `tile` (`vuelos`, `playa`, `caribe`,
+  `grupal`, `bus` o `a-medida`).
 
 ## Gestión de contenido (CMS)
 

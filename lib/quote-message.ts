@@ -3,6 +3,9 @@
  * El prefijo identifica la superficie para conteo manual de chats (growth).
  */
 
+/** Superficie que abrió el modal; sin origen, el mensaje no lleva marca. */
+export type QuoteModalOrigin = "Rumbos Home";
+
 export type QuoteMessageInput = {
   destino: string;
   fecha: string;
@@ -10,6 +13,7 @@ export type QuoteMessageInput = {
   adultos: number;
   menores: number;
   aerolinea: string;
+  origin?: QuoteModalOrigin | null;
 };
 
 export function buildQuoteWhatsAppMessage({
@@ -19,12 +23,13 @@ export function buildQuoteWhatsAppMessage({
   adultos,
   menores,
   aerolinea,
+  origin,
 }: QuoteMessageInput): string {
   const passengerText = `${adultos} ${adultos === 1 ? "adulto" : "adultos"}${
     menores > 0 ? ` y ${menores} ${menores === 1 ? "menor" : "menores"}` : ""
   }`;
 
-  return [
+  const lines = [
     "Hola, armé mi viaje en el cotizador de la web:",
     "",
     `📍 *Destino:* ${destino}`,
@@ -32,5 +37,7 @@ export function buildQuoteWhatsAppMessage({
     `🗓️ *Duración estimada:* ${duracion}`,
     `👥 *Pasajeros:* ${passengerText}`,
     `✈️ *Aerolínea:* ${aerolinea}`,
-  ].join("\n");
+  ];
+  if (origin) lines.push(`(Web - ${origin})`);
+  return lines.join("\n");
 }

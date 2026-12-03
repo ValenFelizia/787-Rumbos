@@ -6,6 +6,7 @@ import { DIALOG_CLOSEDBY_ANY, setAutofocus, useModalDialog } from "@/lib/use-mod
 import { whatsappLink, AGENCY_PHONE } from "@/lib/constants";
 import { waHref } from "@/lib/wa-recipe";
 import { buildQuoteWhatsAppMessage } from "@/lib/quote-message";
+import { trackWaOrigin } from "@/lib/wa-analytics";
 import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 import { CTA_MODAL_SUBMIT_LABEL, CTA_SECONDARY_LABEL } from "@/components/conversion";
 
@@ -42,7 +43,7 @@ const getNext12Months = () => {
 };
 
 export function QuoteModal() {
-  const { isOpen, destination, suggestionDestinations, closeModal } = useModal();
+  const { isOpen, destination, origin, suggestionDestinations, closeModal } = useModal();
   const [step, setStep] = useState(1);
   const dialogRef = useModalDialog(isOpen, closeModal);
   // Close the dialog itself so the browser returns focus before React unmounts the form.
@@ -98,7 +99,9 @@ export function QuoteModal() {
       adultos,
       menores,
       aerolinea,
+      origin,
     });
+    if (origin) trackWaOrigin({ origin, route: window.location.pathname });
     window.open(whatsappLink(AGENCY_PHONE.whatsapp, text), "_blank");
     closeDialog();
   };

@@ -1,12 +1,14 @@
 "use client";
 import React, { createContext, useContext, useState } from "react";
+import type { QuoteModalOrigin } from "@/lib/quote-message";
 
 interface ModalContextType {
   isOpen: boolean;
   destination: string;
+  origin: QuoteModalOrigin | null;
   /** Nombres de destinos CMS para chips del cotizador (SSR → client). */
   suggestionDestinations: string[];
-  openModal: (dest?: string) => void;
+  openModal: (dest?: string, origin?: QuoteModalOrigin) => void;
   closeModal: () => void;
 }
 
@@ -21,20 +23,23 @@ export function ModalProvider({
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [destination, setDestination] = useState("");
+  const [origin, setOrigin] = useState<QuoteModalOrigin | null>(null);
 
-  const openModal = (dest = "") => {
+  const openModal = (dest = "", from?: QuoteModalOrigin) => {
     setDestination(dest);
+    setOrigin(from ?? null);
     setIsOpen(true);
   };
 
   const closeModal = () => {
     setIsOpen(false);
     setDestination("");
+    setOrigin(null);
   };
 
   return (
     <ModalContext.Provider
-      value={{ isOpen, destination, suggestionDestinations, openModal, closeModal }}
+      value={{ isOpen, destination, origin, suggestionDestinations, openModal, closeModal }}
     >
       {children}
     </ModalContext.Provider>
