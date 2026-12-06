@@ -232,6 +232,66 @@ test.describe("rutas críticas", () => {
     expect(Math.max(...footerTops) - Math.min(...footerTops)).toBeLessThanOrEqual(1);
   });
 
+  test("servicios usa sentence case y comunidad reemplaza el flyer de Brasil sin precios", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    const servicios = page.locator("#servicios");
+    await expect(servicios.locator("h3")).toHaveText([
+      "Pasajes aéreos",
+      "Alojamiento",
+      "Traslados",
+      "Asistencia médica",
+      "Pasajes de ómnibus",
+    ]);
+    await expect(
+      servicios.getByText(
+        "Vuelos nacionales e internacionales, la mayoría con salida desde Córdoba.",
+        { exact: true },
+      ),
+    ).toBeVisible();
+    await expect(
+      servicios.getByRole("link", { name: /Pasajes aéreos/ }),
+    ).toHaveAttribute("href", "/aereos");
+
+    await expect(page.locator("body")).not.toContainText(/USD|Junio 2026/i);
+
+    const comunidad = page.locator("section", {
+      has: page.getByRole("heading", { name: "Comunidad 787 Rumbos", exact: true }),
+    });
+    const tiles = comunidad.locator("div.grid > a");
+    await expect(tiles).toHaveCount(6);
+    await expect(tiles.nth(3)).toHaveAttribute(
+      "href",
+      "https://www.instagram.com/p/DchTvXII--Y/",
+    );
+    await expect(
+      comunidad.locator('a[href="https://www.instagram.com/p/DXIXc_yjbu2/"]'),
+    ).toHaveCount(0);
+
+    const brasilImg = tiles.nth(3).locator("img");
+    await expect(brasilImg).toBeVisible();
+    const srcset = await brasilImg.getAttribute("srcset");
+    expect(srcset).toContain("/instagram/brasil-directo-w640.webp");
+    const imgResponse = await page.request.get("/instagram/brasil-directo-w640.webp");
+    expect(imgResponse.status()).toBe(200);
+    expect(imgResponse.headers()["content-type"]).toContain("image/webp");
+
+    for (const width of [1280, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      const rows = await tiles.evaluateAll((nodes) => {
+        const byRow = new Map<number, number>();
+        for (const node of nodes) {
+          const top = Math.round(node.getBoundingClientRect().top);
+          byRow.set(top, (byRow.get(top) ?? 0) + 1);
+        }
+        return [...byRow.values()];
+      });
+      expect(new Set(rows).size).toBe(1);
+    }
+  });
+
   test("cataratas inquire no se etiqueta Salida Confirmada", async ({ page }) => {
     await page.goto("/destinos/cataratas-del-iguazu");
     const salidas = page.locator("#salidas");
