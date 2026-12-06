@@ -131,8 +131,11 @@ async function main() {
   await scenario("1 agente publica una salida sin tocar precios", async () => {
     const salvador = await findBySlug(agente, "salvador-de-bahia");
     const data = editable(salvador);
-    const index = (data.departures ?? []).findIndex((row) => row.status === "confirmed");
-    if (index < 0) fail("salvador no tiene salidas confirmadas");
+    const today = new Date().toISOString().slice(0, 10);
+    const index = (data.departures ?? []).findIndex(
+      (row) => row.status === "confirmed" && row.date >= today,
+    );
+    if (index < 0) fail("salvador no tiene salidas confirmadas futuras");
     data.departures = data.departures.map((row, i) => (i === index ? { ...row, status: "inquire" } : row));
     data._status = "published";
     const saved = await patchDestination(agente, salvador.id, data);
@@ -140,8 +143,8 @@ async function main() {
       fail(`PATCH ${saved.status} ${saved.text.slice(0, 400)}`);
     }
     const page = await pageText("/destinos/salvador-de-bahia");
-    const visible = page.html.replace(/<!--.*?-->/g, "");
-    if (page.status !== 200 || /USD|Consultá precio/.test(visible)) {
+    // El «USD 850» de la nota de salida es texto del CMS: se busca lo que arma el código.
+    if (page.status !== 200 || /Tarifa base|Desde USD|Consultá precio|"offers"/.test(page.html)) {
       fail(`página ${page.status}; muestra precio`);
     }
     return `PATCH ${saved.status}; página ${page.status} sin precio`;
