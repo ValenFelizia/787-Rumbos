@@ -91,7 +91,7 @@ export function FeaturedDestinations({ cards }: { cards: HomeDepartureCard[] }) 
                 </ProximasLink>
 
                 <div className="p-5 flex-1 flex flex-col justify-between gap-5">
-                  <div className="space-y-2">
+                  <div className="space-y-2.5">
                     <h3 className="font-[family-name:var(--font-brand-heading)] text-xl font-bold tracking-tight text-[#0b4058] group-hover:text-[#006183] transition-colors duration-200">
                       <ProximasLink
                         {...track}
@@ -100,17 +100,16 @@ export function FeaturedDestinations({ cards }: { cards: HomeDepartureCard[] }) 
                         {card.name}
                       </ProximasLink>
                     </h3>
-                    <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm text-[#0b4058]/80">
-                      <TransportIcon className="h-3.5 w-3.5 shrink-0 text-[#006183]" aria-hidden />
-                      <span className="font-bold text-[#0b4058]">{dateFact}</span>
-                      {details.map((fact) => (
-                        <span key={fact}>
-                          <span aria-hidden>· </span>
-                          {fact}
-                        </span>
-                      ))}
-                    </p>
-                    {originLine ? <p className="text-xs text-[#0b4058]/70">{originLine}</p> : null}
+                    <div className="space-y-0.5">
+                      <p className="flex items-center gap-1.5 text-sm font-bold text-[#0b4058]">
+                        <TransportIcon className="h-3.5 w-3.5 shrink-0 text-[#006183]" aria-hidden />
+                        {dateFact}
+                      </p>
+                      <p className="pl-5 text-sm text-[#0b4058]/80">{details.join(" · ")}</p>
+                      {originLine ? (
+                        <p className="pl-5 text-xs text-[#0b4058]/70">{originLine}</p>
+                      ) : null}
+                    </div>
                   </div>
 
                   <div className="space-y-3 pt-4 border-t border-[#0b4058]/5">
