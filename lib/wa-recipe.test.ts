@@ -34,10 +34,6 @@ describe("waHref", () => {
       "Hola 787 Rumbos! Quería hacer una consulta general... (Web - Inicio)",
     );
     assert.equal(
-      textOf({ id: "home-grid" }),
-      "Hola 787 Rumbos! Quería hacer una consulta general... (Web - Inicio grilla)",
-    );
-    assert.equal(
       textOf({ id: "footer" }),
       "Hola 787 Rumbos! Quería hacer una consulta general... (Web - Pie)",
     );
@@ -165,7 +161,6 @@ describe("waHref", () => {
   it("names each origin exactly as the tag at the end of its message", () => {
     const recipes: WaRecipe[] = [
       { id: "home-hero" },
-      { id: "home-grid" },
       { id: "footer" },
       { id: "home-card", destinationName: "Porto de Galinhas", displayDate: "8 de enero" },
       { id: "ficha", destinationName: "Cancún", displayDate: null },
@@ -176,7 +171,7 @@ describe("waHref", () => {
     for (const recipe of recipes) {
       assert.ok(textOf(recipe).endsWith(` (Web - ${waOrigin(recipe)})`));
     }
-    assert.equal(waOrigin(recipes[3]), "Inicio Porto");
-    assert.equal(waOrigin({ id: "home-grid" }), "Inicio grilla");
+    assert.equal(waOrigin(recipes[2]), "Inicio Porto");
+    assert.equal(waOrigin({ id: "footer" }), "Pie");
   });
 });

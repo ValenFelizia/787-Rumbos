@@ -58,18 +58,3 @@ export function SalidasQuoteButton() {
     />
   );
 }
-
-const GRID_RECIPE: WaRecipe = { id: "home-grid" };
-
-export function SalidasGridWaCta() {
-  return (
-    <SecondaryCta
-      href={waHref(GRID_RECIPE)}
-      aria-label="Escribinos por WhatsApp — abre el chat directo"
-      className="font-bold"
-      onClick={() =>
-        trackWaOrigin({ origin: waOrigin(GRID_RECIPE), route: window.location.pathname })
-      }
-    />
-  );
-}

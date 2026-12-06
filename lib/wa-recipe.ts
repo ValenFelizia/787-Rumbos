@@ -7,7 +7,6 @@ import { AGENCY_PHONE, whatsappLink } from "@/lib/constants";
 
 export type WaRecipe =
   | { id: "home-hero" }
-  | { id: "home-grid" }
   | { id: "footer" }
   | {
       id: "home-card";
@@ -31,7 +30,6 @@ export type WaRecipe =
 
 type WebTag =
   | { kind: "inicio" }
-  | { kind: "inicio-grilla" }
   | { kind: "inicio-departure"; destination: string }
   | { kind: "pie" }
   | { kind: "ficha"; destination: string }
@@ -61,8 +59,6 @@ function tagLabel(tag: WebTag): string {
   switch (tag.kind) {
     case "inicio":
       return "Inicio";
-    case "inicio-grilla":
-      return "Inicio grilla";
     case "inicio-departure":
       return `Inicio ${tag.destination}`;
     case "pie":
@@ -104,8 +100,6 @@ function messageFor(recipe: WaRecipe): [body: string, tag: WebTag] {
   switch (recipe.id) {
     case "home-hero":
       return [GENERAL_BODY, { kind: "inicio" }];
-    case "home-grid":
-      return [GENERAL_BODY, { kind: "inicio-grilla" }];
     case "footer":
       return [GENERAL_BODY, { kind: "pie" }];
     case "home-card": {
@@ -159,7 +153,7 @@ export function waHref(recipe: WaRecipe): string {
   return whatsappLink(AGENCY_PHONE.whatsapp, `${body} (Web - ${tagLabel(tag)})`);
 }
 
-/** The recipe's tag as `trackWaOrigin` expects it: `Inicio Porto`, `Inicio grilla`. */
+/** The recipe's tag as `trackWaOrigin` expects it: `Inicio Porto`, `Pie`. */
 export function waOrigin(recipe: WaRecipe): string {
   return tagLabel(messageFor(recipe)[1]);
 }

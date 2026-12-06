@@ -10,7 +10,6 @@ import {
 import {
   ProximasLink,
   ProximasWaCta,
-  SalidasGridWaCta,
   SalidasQuoteButton,
 } from "./ProximasActions";
 
@@ -139,21 +138,20 @@ export function FeaturedDestinations({ cards }: { cards: HomeDepartureCard[] }) 
           <h3 className="font-[family-name:var(--font-brand-heading)] text-xl font-bold tracking-tight text-[#0b4058] md:text-2xl text-balance">
             ¿Buscás otro destino?
           </h3>
-          <p className="text-sm leading-relaxed text-[#0b4058]/75 text-pretty">
-            Tenemos más salidas y armamos itinerarios a medida, nacionales e internacionales. También podés consultarnos por cualquier otro destino.
+          <p className="text-sm leading-relaxed text-[#0b4058]/80 text-pretty">
+            Armamos viajes a medida, nacionales e internacionales.
           </p>
         </div>
-        <div className="mt-6 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
+        <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-6">
           <SalidasQuoteButton />
-          <SalidasGridWaCta />
+          <Link
+            href="/destinos"
+            className="font-[family-name:var(--font-brand-heading)] inline-flex min-h-[40px] items-center gap-2 whitespace-nowrap py-2 text-sm font-bold text-[#006183] transition-colors hover:text-[#0b4058] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b4058]"
+          >
+            <span>Explorar todos los destinos</span>
+            <ArrowRight className="h-4 w-4 shrink-0" aria-hidden />
+          </Link>
         </div>
-        <Link
-          href="/destinos"
-          className="font-[family-name:var(--font-brand-heading)] mt-5 inline-flex items-center gap-2 text-sm font-bold text-[#006183] transition-colors hover:text-[#0b4058]"
-        >
-          <span>Explorar todos los destinos</span>
-          <ArrowRight className="h-4 w-4 shrink-0" />
-        </Link>
       </div>
     </section>
   );
