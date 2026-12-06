@@ -232,6 +232,83 @@ test.describe("rutas críticas", () => {
     expect(Math.max(...footerTops) - Math.min(...footerTops)).toBeLessThanOrEqual(1);
   });
 
+  test("servicios usa sentence case y comunidad reemplaza el flyer de Brasil sin precios", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    const servicios = page.locator("#servicios");
+    await expect(servicios.locator("h3")).toHaveText([
+      "Pasajes aéreos",
+      "Alojamiento",
+      "Traslados",
+      "Asistencia médica",
+      "Pasajes de ómnibus",
+    ]);
+    await expect(
+      servicios.getByText(
+        "Vuelos nacionales e internacionales, la mayoría con salida desde Córdoba.",
+        { exact: true },
+      ),
+    ).toBeVisible();
+    await expect(
+      servicios.getByRole("link", { name: /Pasajes aéreos/ }),
+    ).toHaveAttribute("href", "/aereos");
+
+    await expect(page.locator("body")).not.toContainText(/USD|Junio 2026/i);
+
+    const comunidad = page.locator("section", {
+      has: page.getByRole("heading", { name: "Comunidad 787 Rumbos", exact: true }),
+    });
+    const tiles = comunidad.locator("div.grid > a");
+    await expect(tiles).toHaveCount(6);
+    const brasilTile = tiles.nth(3);
+    await expect(brasilTile).toHaveAttribute(
+      "href",
+      "https://www.instagram.com/p/DchTvXII--Y/",
+    );
+    await expect(brasilTile).toContainText("Volá directo a Brasil desde Córdoba");
+    await expect(brasilTile).not.toContainText(/USD|Junio 2026/i);
+    await expect(
+      comunidad.locator('a[href="https://www.instagram.com/p/DXIXc_yjbu2/"]'),
+    ).toHaveCount(0);
+
+    const brasilImg = brasilTile.locator("img");
+    await brasilImg.scrollIntoViewIfNeeded();
+    await expect(brasilImg).toBeVisible();
+    await expect
+      .poll(() =>
+        brasilImg.evaluate((el) => {
+          const img = el as HTMLImageElement;
+          return img.complete && img.naturalWidth > 0;
+        }),
+      )
+      .toBe(true);
+    const currentSrc = await brasilImg.evaluate(
+      (el) => (el as HTMLImageElement).currentSrc,
+    );
+    expect(currentSrc).toContain("/instagram/brasil-directo-w");
+    const imgResponse = await page.request.get(currentSrc);
+    expect(imgResponse.status()).toBe(200);
+    expect(imgResponse.headers()["content-type"]).toContain("image/webp");
+
+    for (const { width, expectedRows } of [
+      { width: 1280, expectedRows: [6] },
+      { width: 390, expectedRows: [2, 2, 2] },
+    ]) {
+      await page.setViewportSize({ width, height: 900 });
+      const rows = await tiles.evaluateAll((nodes) => {
+        const byRow = new Map<number, number>();
+        for (const node of nodes) {
+          const top = Math.round(node.getBoundingClientRect().top);
+          byRow.set(top, (byRow.get(top) ?? 0) + 1);
+        }
+        return [...byRow.values()];
+      });
+      expect(rows).toEqual(expectedRows);
+    }
+  });
+
   test("cataratas inquire no se etiqueta Salida Confirmada", async ({ page }) => {
     await page.goto("/destinos/cataratas-del-iguazu");
     const salidas = page.locator("#salidas");
