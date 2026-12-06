@@ -162,15 +162,21 @@ CMS ni scraping solo para sostener esa sección.
   ola: solo enlaces y retoques menores de copy (ver D-001). Hub y landings
   `published` están en el sitemap (`app/sitemap.ts`). Interlinking desde
   nav, footer y tile de Pasajes Aéreos hacia `/aereos` (T-035).
-- La home publica una sección de prueba social cerca del catálogo destacado.
-  Los testimonios curados viven en `lib/testimonials-data.ts` (hoy: 3 reseñas
-  Google autorizadas). Cada cita con `source: "google"` muestra atribución
-  “Reseña en Google” hacia la ficha Maps, más CTAs “Dejar reseña” y “Ver en Maps”.
-  Si el array queda vacío, la sección vuelve al estado solo-CTA sin ejemplos
-  ficticios. No hay umbral mínimo de volumen en Maps para publicar citas
-  autorizadas. El pedido sostenido de reseñas en Google sigue en paralelo
-  (autoridad local), sin incentivos ni texto dictado. No se usan widgets de
-  terceros ni embeds no oficiales de reseñas Google.
+- La home publica una sección de prueba social cerca del catálogo destacado
+  (D-017). Los testimonios curados viven en `lib/testimonials-data.ts` (hoy: 3
+  reseñas Google autorizadas), presentados en tres tarjetas con citas,
+  divisores y pies alineados en la misma línea base. Debajo del título muestra
+  el resumen verificado de Google (`GOOGLE_RATING` en `lib/constants.ts`: 5,0 y
+  9 reseñas al 2026-12-06, formateado en es-AR por `lib/google-rating.ts`,
+  actualización manual sin API en vivo ni JSON-LD `aggregateRating`). Cada cita
+  con `source: "google"` muestra atribución “Reseña en Google” hacia la ficha
+  Maps; el CTA primario es «Ver todas en Google» (`GOOGLE_REVIEWS_LINK`) y
+  «Dejar reseña en Google» (`GOOGLE_WRITE_REVIEW_LINK`) va como link secundario
+  de texto, sin botón «Ver en Maps». Si el array queda vacío, la sección vuelve
+  al estado solo-CTA sin ejemplos ficticios. No hay umbral mínimo de volumen en
+  Maps para publicar citas autorizadas. El pedido sostenido de reseñas en Google
+  sigue en paralelo (autoridad local), sin incentivos ni texto dictado. No se
+  usan widgets de terceros ni embeds no oficiales de reseñas Google.
 - En la home, la presencia en el Aeropuerto de Córdoba y la emisión en el
   momento viven en TrustBar y AboutUs («Ida y vuelta»); la elección del tipo
   de viaje vive en RumboSelector, que sigue directo a la franja «Trabajamos
@@ -194,12 +200,15 @@ CMS ni scraping solo para sostener esa sección.
   `Escribinos por WhatsApp`. En la grilla de la home, “Consultar esta salida”
   abre WhatsApp de esa salida y “Ver fechas y detalles” sigue a la ficha.
   En `/destinos`, `Armar viaje` abre el cotizador con preselección.
-  Los chats de hero, cierre de grilla, pie y ficha llevan marcas distintas:
-  `(Web - Inicio)`, `(Web - Inicio grilla)`, `(Web - Pie)` y
-  `(Web - Ficha <nombre corto>)`. El cotizador abierto desde «Lo armamos con
-  vos» en RumboSelector termina su mensaje con `(Web - Rumbos Home)`, y desde
-  «Armar viaje» del cierre de Próximas salidas con `(Web - Salidas Home)`;
-  abierto desde otro lugar, no lleva marca.
+  Los chats de hero, pie y ficha llevan marcas distintas:
+  `(Web - Inicio)`, `(Web - Pie)` y `(Web - Ficha <nombre corto>)`. El cierre
+  bajo Próximas salidas («¿Buscás otro destino?») muestra el copy «Armamos
+  viajes a medida, nacionales e internacionales.», un solo CTA («Armar viaje») y
+  el link «Explorar todos los destinos», sin botón directo de WhatsApp (D-017).
+  El cotizador abierto desde «Lo armamos con vos» en RumboSelector termina su
+  mensaje con `(Web - Rumbos Home)`, y desde «Armar viaje» del cierre de
+  Próximas salidas con `(Web - Salidas Home)`; abierto desde otro lugar, no
+  lleva marca.
   En el hero, la acción primaria no abre el modal: es la última fila del
   tablero, un formulario con origen (combobox: Ciudad de Córdoba por defecto,
   sugerencias Ezeiza y Aeroparque, texto libre), destino, ida, vuelta o
@@ -266,9 +275,9 @@ CMS ni scraping solo para sostener esa sección.
   «Ver fechas y detalles» emiten `proximas_click` con `destino` (slug), `slot`
   (posición 1..N) y `accion: "ficha"`; «Consultar esta salida» lo emite con
   `accion: "wa"` y además `wa_click` con `origin` igual a su marca
-  (`Inicio <nombre corto>`). «Escribinos por WhatsApp» del cierre emite
-  `wa_click` con `origin: "Inicio grilla"`, y el cotizador abierto desde su
-  «Armar viaje» emite `origin: "Salidas Home"` al enviar.
+  (`Inicio <nombre corto>`). En el cierre de Próximas salidas no hay botón
+  directo de WhatsApp (D-017); el cotizador abierto desde su «Armar viaje»
+  emite `origin: "Salidas Home"` al enviar.
 
 ## Gestión de contenido (CMS)
 
