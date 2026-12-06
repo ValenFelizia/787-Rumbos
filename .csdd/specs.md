@@ -121,16 +121,18 @@ CMS ni scraping solo para sostener esa sección.
   sitemap actualizado.
 - Los hubs de Brasil, Caribe, Argentina en bus y salidas grupales desde Córdoba
   están publicados y enlazados con el catálogo y las fichas de destino.
-- En la home, “Próximas salidas” muestra cuatro destinos con
-  salidas vigentes. El orden es cantidad de fechas distintas consultables y, ante empate,
-  la salida más próxima. Varios programas el mismo día cuentan como una fecha.
-  No hay una lista fija de slugs. Cada tarjeta usa la salida más cercana (D-004)
-  para la fecha, el precio publicado de esa salida y el origen. Si esa salida no
-  tiene precio vigente, la tarjeta dice “Consultá precio”. El origen se imprime
-  solo cuando la nota de esa salida trae “Córdoba o Ezeiza”, o cuando el transporte
-  es bus o bus cama (“Bus”). Si no hay ese dato, la tarjeta no afirma ciudad.
-  El botón de la tarjeta es “Consultar esta salida” y abre WhatsApp con destino,
-  fecha, el precio mostrado y la marca `(Web - Inicio <nombre corto>)`.
+- En la home, “Próximas salidas” muestra hasta cuatro destinos, sin precios
+  (D-015). Por destino usa la salida abierta más cercana con fecha igual o
+  posterior a hoy + 7 días (día de Buenos Aires), ordena por esa fecha (el
+  catálogo desempata) y toma como máximo 2 por hub fijo o, fuera de los hubs,
+  por región y país. Si quedan menos de cuatro, muestra menos; sin ninguna,
+  oculta la grilla y deja el cierre. No hay una lista fija de slugs. La tarjeta
+  dice «Sale el <día> de <mes>», debajo el transporte y las noches, y «Desde
+  Córdoba o Ezeiza» solo cuando la nota de esa salida trae esa frase. Si no hay
+  ese dato, la tarjeta no afirma ciudad. Bajo el subtítulo: «Valores y cupos en
+  la ficha o por WhatsApp.». Los botones son «Ver fechas y valores» (ficha) y
+  «Consultar esta salida», que abre WhatsApp con destino, fecha y la marca
+  `(Web - Inicio <nombre corto>)`, sin precio.
   El hero cotiza con su propio formulario (D-010).
 - Los cupos confirmados de enero 2027 (Salvador, Morro de São Paulo, Praia do Forte
   e Imbassaí), fin de año 2026 (Salvador, Río y Punta Cana) y octubre 2026
@@ -181,13 +183,14 @@ CMS ni scraping solo para sostener esa sección.
   acción primaria que abre el cotizador y una acción secundaria explícita para
   WhatsApp directo. Labels canónicos: primaria `Armar viaje`, secundaria
   `Escribinos por WhatsApp`. En la grilla de la home, “Consultar esta salida”
-  abre WhatsApp de esa salida y “Ver detalles y salidas” sigue a la ficha.
+  abre WhatsApp de esa salida y “Ver fechas y valores” sigue a la ficha.
   En `/destinos`, `Armar viaje` abre el cotizador con preselección.
   Los chats de hero, cierre de grilla, pie y ficha llevan marcas distintas:
   `(Web - Inicio)`, `(Web - Inicio grilla)`, `(Web - Pie)` y
   `(Web - Ficha <nombre corto>)`. El cotizador abierto desde «Lo armamos con
-  vos» en RumboSelector termina su mensaje con `(Web - Rumbos Home)`; abierto
-  desde otro lugar, no lleva marca.
+  vos» en RumboSelector termina su mensaje con `(Web - Rumbos Home)`, y desde
+  «Armar viaje» del cierre de Próximas salidas con `(Web - Salidas Home)`;
+  abierto desde otro lugar, no lleva marca.
   En el hero, la acción primaria no abre el modal: es la última fila del
   tablero, un formulario con origen (combobox: Ciudad de Córdoba por defecto,
   sugerencias Ezeiza y Aeroparque, texto libre), destino, ida, vuelta o
@@ -250,7 +253,13 @@ CMS ni scraping solo para sostener esa sección.
   `route` (`window.location.pathname`). El envío del cotizador abierto desde
   RumboSelector emite `wa_click` con `origin: "Rumbos Home"`. Cada tile de
   RumboSelector emite `rumbo_click` con `tile` (`vuelos`, `playa`, `caribe`,
-  `grupal`, `bus` o `a-medida`).
+  `grupal`, `bus` o `a-medida`). En Próximas salidas, la imagen, el título y
+  «Ver fechas y valores» emiten `proximas_click` con `destino` (slug), `slot`
+  (posición 1..N) y `accion: "ficha"`; «Consultar esta salida» lo emite con
+  `accion: "wa"` y además `wa_click` con `origin` igual a su marca
+  (`Inicio <nombre corto>`). «Escribinos por WhatsApp» del cierre emite
+  `wa_click` con `origin: "Inicio grilla"`, y el cotizador abierto desde su
+  «Armar viaje» emite `origin: "Salidas Home"` al enviar.
 
 ## Gestión de contenido (CMS)
 

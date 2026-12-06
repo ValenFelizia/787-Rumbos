@@ -56,6 +56,7 @@
   - Seguir con Salta, Bariloche, Río y Cataratas hardcodeados.
   - Ordenar únicamente por la salida más próxima.
 - **Consequences:** la grilla cambia cuando cambian las fechas del catálogo. Varios programas el mismo día cuentan como una sola fecha, para que un destino no suba en la home por repetir la misma salida.
+- **Note (2026-12-06):** D-015 reemplaza el orden por cantidad de fechas: la grilla toma la salida más cercana con 7 días de anticipación y corta en 2 por hub o zona.
 
 ### D-005 — No publicar el crucero de fin de año ni fijar la ciudad de salida
 
@@ -107,6 +108,7 @@
   - Seguir con el H2 “desde Córdoba” y un precio “desde” calculado entre otras salidas.
   - Una tabla de tags por slug.
   - Un botón de WhatsApp en cada card del hub.
+- **Note (2026-12-06):** D-015 saca el precio de la card y del chat; la fecha, el origen y la marca `(Web - Inicio <nombre>)` siguen.
 - **Consequences:** D-004 sigue ordenando las cuatro cards. Cambia el título y el precio que ve el usuario. D-005 sigue impidiendo afirmar Córdoba cuando la salida no lo fija. Los chats de hero, cierre de grilla, pie y ficha quedan separables por la marca del mensaje.
 
 ### D-009 — Las fuentes de marca no se precargan; la foto del hero va primero
@@ -202,6 +204,19 @@
   - Mantener la banda de cierre: duplica la tile «Lo armamos con vos» y los CTA de la home.
   - Sumar `rumbo_selector` a `WaSurface`: la sección ya no tiene un link directo a WhatsApp, así que ese valor nunca se emitiría. El chat que sale de la sección se cuenta por `origin`, como en el hero.
 - **Consequences:** RumboSelector deja de ser client component. `openModal` acepta un origen opcional; sin origen, el mensaje del cotizador es idéntico al anterior (test de regresión en `lib/quote-message.test.ts`). La prop `chip` de `RumboCardFace` se elimina. La foto de Caribe pasa a la columna del 42 % y su `sizes` cambia con ella; la de bus pasa a la fila de tres. Revertible por commits.
+
+### D-015 — Próximas salidas sin precios y con 7 días de anticipación
+
+- **Status:** Accepted
+- **Date:** 2026-12-06
+- **Source:** Valentín, pt88u (propuesta aprobada, PR A del audit del 2026-12-02)
+- **Decision:** «Próximas salidas» sigue en la home como franja de fechas, sin precios. Por destino se muestra la salida abierta (no agotada) más cercana con fecha igual o posterior a hoy + 7 días; «hoy» es el día calendario de Buenos Aires. Las cards se ordenan por esa fecha y el orden del catálogo desempata. Entran como máximo 2 por hub fijo (Brasil, Caribe, Argentina en bus; salidas grupales no cuenta) o, fuera de los hubs, por región y país. Máximo 4; si quedan menos, se muestran menos y el tope no se relaja. Sin cards, se oculta la grilla y la línea de valores; quedan el título, «Explorar todos» y el cierre. La card dice «Sale el 26 de diciembre», debajo «Aéreo · 8 noches» y «Desde Córdoba o Ezeiza» solo si la nota de esa salida lo dice. Los CTA son «Ver fechas y valores» (ficha) y «Consultar esta salida» (WhatsApp, sin precio, con la marca `(Web - Inicio <corto>)`). Bajo el subtítulo: «Valores y cupos en la ficha o por WhatsApp.». «Armar viaje» del cierre abre el cotizador con origen «Salidas Home». Los clics de la card emiten `proximas_click` (`destino`, `slot`, `accion`).
+- **Rationale:** La sección mostraba cuatro cards de Brasil nordeste, todas en USD; los montos envejecían mal (la home decía USD 1.545 en Salvador y `/destinos` USD 1.284). Los valores quedan en la ficha y los hubs, que tienen vigencia y JSON-LD. Siete días de anticipación evitan ofrecer una salida que ya no se puede vender, y absorben hasta un día de HTML cacheado. El tope por zona muestra variedad sin inventar datos. No hay datos de clics para decidir quitarla, y mantenerla no deja links huérfanos.
+- **Rejected alternatives:**
+  - Quitar la sección: sin datos de clics no hay evidencia de que sobre, y se pierde la única franja con fechas en la home.
+  - Reemplazarla por una línea de texto bajo el tile grupal de RumboSelector: esconde las fechas, que son lo que la sección aporta.
+  - Mantener los precios: siguen desincronizándose de la ficha y de `/destinos`.
+- **Consequences:** La selección es una función pura (`selectHomeDepartures`) con `today` inyectado y se resuelve en el servidor: la sección es server component y solo los links con tracking y el botón del modal son islas cliente. El cliente ya no recibe todas las salidas ni recalcula la fecha con su reloj. La home ya regenera cada 24 h: `revalidate = 86_400` en `app/(site)/layout.tsx` aplica a `/` (el build la lista con Revalidate 1d), coherente con el `unstable_cache` del catálogo; no hizo falta agregar `revalidate` a la página. El primer pedido después del vencimiento todavía recibe el HTML viejo mientras se regenera; los 7 días de anticipación cubren ese margen. El seed tiene fechas viejas: con el seed al 2026-12-06 se ven 3 cards (Salvador, Punta Cana y Río). Revertible por commits.
 
 ## Open / needs human input
 
