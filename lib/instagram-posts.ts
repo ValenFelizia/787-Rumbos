@@ -1,10 +1,7 @@
 /**
- * lib/instagram-posts.ts
- *
  * Piezas curadas del feed social de la home, en orden de visualización.
  * Para cambiar o sumar una publicación: guardar la imagen en `public/instagram/`,
  * editar `instagramPosts` en el orden deseado y ejecutar `npm run images:public`.
- * `permalink` apunta a la publicación; si falta, el CTA cae al perfil.
  */
 export const INSTAGRAM_PROFILE_URL = "https://www.instagram.com/787rumbos/";
 
@@ -12,7 +9,6 @@ export interface InstagramPost {
   readonly imageSrc: string;
   readonly alt: string;
   readonly caption: string;
-  /** URL de la publicación; omitir si aún no está disponible. */
   readonly permalink?: string;
 }
 
@@ -35,13 +31,13 @@ export const instagramPosts: readonly InstagramPost[] = [
     imageSrc: "/instagram/post3.png",
     alt: "Pareja de viajeros frente al agua con la ciudad de fondo",
     caption: "¡Un descanso bien merecido!🌴🍹",
-    // Permalink pendiente: Valen aún no encontró el post original.
+    // Permalink pendiente.
   },
   {
     imageSrc: "/instagram/brasil-directo.jpg",
     alt: "Playa tropical con palmeras y el texto Volá directo a Brasil, por 787 Rumbos",
     caption:
-      "🌴☀️ ¡Las vacaciones ya se empiezan a vivir! Salidas directas a Brasil desde Córdoba: 7 noches de alojamiento, traslados y asistencia al viajero. Vos elegí el destino, nosotros te llevamos. ✨",
+      "Volá directo a Brasil desde Córdoba: 7 noches de alojamiento, traslados y asistencia al viajero.",
     permalink: "https://www.instagram.com/p/DchTvXII--Y/",
   },
   {
