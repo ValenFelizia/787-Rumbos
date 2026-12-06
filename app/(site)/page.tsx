@@ -18,19 +18,14 @@ import { Testimonials } from "@/components/sections/Testimonials";
 import { FAQ } from "@/components/sections/FAQ";
 import { CTASection } from "@/components/sections/CTASection";
 import { Footer } from "@/components/sections/Footer";
-import { toDestinationListings } from "@/lib/catalog/listing";
 import { getFeaturedPromo } from "@/lib/catalog/promo";
-import { getHomeFeaturedDestinations } from "@/lib/catalog/repository";
+import { getHomeDepartureCards } from "@/lib/catalog/repository";
 
 export default async function Home() {
-  const [featured, promo] = await Promise.all([
-    getHomeFeaturedDestinations(),
+  const [departureCards, promo] = await Promise.all([
+    getHomeDepartureCards(),
     getFeaturedPromo(),
   ]);
-  // Slim DTO before client boundary (no description / detail-only fields).
-  const featuredListings = toDestinationListings(featured, {
-    includeDescription: false,
-  });
 
   return (
     <main className="min-h-screen bg-[#f9f9f9] text-[#0b4058]">
@@ -41,7 +36,7 @@ export default async function Home() {
       <AboutUs />
       <PartnersMarquee />
       <RumboSelector />
-      <FeaturedDestinations destinations={featuredListings} />
+      <FeaturedDestinations cards={departureCards} />
       <Testimonials />
       <Services />
       <InstagramFeed />

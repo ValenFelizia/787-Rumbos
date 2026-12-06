@@ -202,16 +202,28 @@ export function getPrimaryClusterForDestination(
   const dest = destinations.find((d) => d.slug === slug);
   if (!dest) return undefined;
 
-  for (const cluster of clustersData) {
-    if (cluster.id === "salidas-grupales") continue;
-    if (cluster.destinationSlugs?.includes(slug)) return cluster;
-  }
+  const fixed = getFixedCluster(slug);
+  if (fixed) return fixed;
 
   if (getActiveUpcomingDepartures(dest).length > 0) {
     return getClusterById("salidas-grupales");
   }
 
   return undefined;
+}
+
+/** First hub that lists the slug. Never `salidas-grupales`. */
+function getFixedCluster(slug: string): ClusterPage | undefined {
+  return clustersData.find(
+    (cluster) => cluster.id !== "salidas-grupales" && cluster.destinationSlugs?.includes(slug),
+  );
+}
+
+/** Próximas salidas cap key: the fixed hub, else region and country. */
+export function homeDepartureZone(
+  dest: Pick<DestinationListing, "slug" | "region" | "country">,
+): string {
+  return getFixedCluster(dest.slug)?.id ?? `${dest.region}:${dest.country}`;
 }
 
 export function getAllClusterSlugs(): string[] {

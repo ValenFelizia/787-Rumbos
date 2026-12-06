@@ -216,34 +216,6 @@ export function getNearestActiveDeparture<T extends DestinationListing>(
     .sort((a, b) => a.date.localeCompare(b.date))[0];
 }
 
-/**
- * Destinos de “Próximas salidas” en la home.
- * Más fechas vigentes primero; si empatan, gana la salida más próxima.
- * Un empate restante conserva el orden del catálogo (el array que entra).
- */
-export function getHomeFeaturedDestinations(
-  destinations: DestinationPage[],
-  limit = 4,
-): DestinationPage[] {
-  return destinations
-    .map((dest) => {
-      const upcoming = getActiveUpcomingDepartures(dest);
-      const nearest = upcoming.reduce<string | null>(
-        (min, dep) => (min === null || dep.date < min ? dep.date : min),
-        null,
-      );
-      const dates = new Set(upcoming.map((dep) => dep.date));
-      return { dest, count: dates.size, nearest };
-    })
-    .filter((item) => item.count > 0)
-    .sort((a, b) => {
-      if (b.count !== a.count) return b.count - a.count;
-      return (a.nearest ?? "").localeCompare(b.nearest ?? "");
-    })
-    .slice(0, limit)
-    .map((item) => item.dest);
-}
-
 /** Tope de chips de sugerencia en el cotizador (paso 1). */
 export const QUOTE_SUGGESTION_LIMIT = 6;
 
@@ -682,44 +654,6 @@ export function formatShownPrice(price: ShownPrice): string {
   return `${prefix} ${formatShownMoney(price.currency, price.amount)}`;
 }
 
-export function formatHomeCardPriceClause(price: ShownPrice): string {
-  if (price.kind === "ask") return "precio a consultar";
-  const prefix = price.quotedAs === "final" ? "final" : "desde";
-  return `${prefix} ${formatShownMoney(price.currency, price.amount)}`;
-}
-
-export type FormattedShownPriceParts =
-  | {
-      kind: "amount";
-      prefix: string;
-      amount: string;
-    }
-  | {
-      kind: "ask";
-      label: "Consultá precio";
-    };
-
-/**
- * Partes estructuradas del precio para tarjetas donde el calificador
- * ('desde USD' / 'desde') se maqueta con jerarquía visual distinta del importe.
- */
-export function formatShownPriceParts(
-  price?: ShownPrice | null,
-): FormattedShownPriceParts {
-  if (!price || price.kind === "ask") {
-    return { kind: "ask", label: "Consultá precio" };
-  }
-  const prefixWord = price.quotedAs === "final" ? "final" : "desde";
-  const isUsd = price.currency === "USD";
-  return {
-    kind: "amount",
-    prefix: isUsd ? `${prefixWord} USD` : prefixWord,
-    amount: isUsd
-      ? price.amount.toLocaleString("es-AR")
-      : `$${price.amount.toLocaleString("es-AR")}`,
-  };
-}
-
 /**
  * First match wins. today is already midnight.
  * A status outside the known set is inquire, never Salida Confirmada.
@@ -740,4 +674,107 @@ export function getDepartureBadge(
 
 export function departureBadgeSelectable(badge: DepartureBadge): boolean {
   return badge.kind !== "past" && badge.kind !== "sold-out";
+}
+
+/** Próximas salidas (D-015). */
+export const HOME_DEPARTURE_LEAD_DAYS = 7;
+export const HOME_DEPARTURE_LIMIT = 4;
+export const HOME_DEPARTURE_ZONE_CAP = 2;
+
+/** Calendar day (`YYYY-MM-DD`) in Buenos Aires, whatever the server timezone. */
+export function getTodayIsoInBuenosAires(now = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Argentina/Buenos_Aires",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
+}
+
+const MONTH_NAME =
+  /(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)/gi;
+
+/** `8 de Enero` → `8 de enero`. The CMS keeps its capitalized month. */
+export function formatDepartureDay(displayDate: string): string {
+  return displayDate.trim().replace(MONTH_NAME, (month) => month.toLowerCase());
+}
+
+/** `Sale el 8 de enero`, transport, nights. Joined with ` · ` in the card. */
+export function formatHomeDepartureFacts(
+  dep: Pick<HomeDepartureCard["departure"], "displayDate" | "transport" | "nights">,
+): string[] {
+  const facts = [`Sale el ${formatDepartureDay(dep.displayDate)}`, getTransportLabel(dep.transport)];
+  if (dep.nights > 0) facts.push(`${dep.nights} ${dep.nights === 1 ? "noche" : "noches"}`);
+  return facts;
+}
+
+/** Only the note phrase earns a city line. Bus already says Bus. */
+export function formatHomeDepartureOrigin(origin: CardOrigin): string | null {
+  return origin === "cordoba-or-ezeiza" ? `Desde ${formatCardOriginLine(origin)}` : null;
+}
+
+export function addDaysIso(isoDay: string, days: number): string {
+  const date = new Date(`${isoDay}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+export type HomeDepartureCard = {
+  slug: string;
+  name: string;
+  region: DestinationListing["region"];
+  heroImage: string;
+  departure: {
+    date: string;
+    displayDate: string;
+    transport: TransportType;
+    nights: number;
+    origin: CardOrigin;
+  };
+};
+
+/**
+ * One card per destination: its nearest open departure at least
+ * HOME_DEPARTURE_LEAD_DAYS away. Nearest first, catalog order breaks ties.
+ * At most HOME_DEPARTURE_ZONE_CAP per zone; the cap never relaxes to fill.
+ */
+export function selectHomeDepartures<T extends DestinationListing>(
+  destinations: readonly T[],
+  { today, zoneOf }: { today: string; zoneOf: (dest: T) => string },
+): HomeDepartureCard[] {
+  const earliest = addDaysIso(today, HOME_DEPARTURE_LEAD_DAYS);
+  const candidates = destinations.flatMap((dest) => {
+    const eligible = dest.departures.filter(
+      (dep) => dep.status !== "sold-out" && dep.date >= earliest,
+    );
+    if (eligible.length === 0) return [];
+    const date = eligible.reduce((min, dep) => (dep.date < min ? dep.date : min), eligible[0].date);
+    const dep = eligible.filter((d) => d.date === date).sort(compareHotelBeforeSoloAir)[0];
+    return [{ dest, dep }];
+  });
+  candidates.sort((a, b) => a.dep.date.localeCompare(b.dep.date));
+
+  const perZone = new Map<string, number>();
+  const cards: HomeDepartureCard[] = [];
+  for (const { dest, dep } of candidates) {
+    if (cards.length === HOME_DEPARTURE_LIMIT) break;
+    const zone = zoneOf(dest);
+    const taken = perZone.get(zone) ?? 0;
+    if (taken === HOME_DEPARTURE_ZONE_CAP) continue;
+    perZone.set(zone, taken + 1);
+    cards.push({
+      slug: dest.slug,
+      name: dest.name,
+      region: dest.region,
+      heroImage: dest.heroImage,
+      departure: {
+        date: dep.date,
+        displayDate: dep.displayDate,
+        transport: dep.transport,
+        nights: dep.nights,
+        origin: getCardOrigin(dep),
+      },
+    });
+  }
+  return cards;
 }
