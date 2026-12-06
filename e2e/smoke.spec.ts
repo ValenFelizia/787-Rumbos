@@ -1,6 +1,9 @@
 import { expect, test } from "@playwright/test";
 import {
+  CONSULT_DATES_LABEL,
   getActiveUpcomingDepartures,
+  getDestinationAvailability,
+  getTodayInBuenosAires,
   getTodayIsoInBuenosAires,
   selectHomeDepartures,
 } from "@/lib/catalog/logic";
@@ -435,6 +438,69 @@ test.describe("rutas críticas", () => {
     await page.goto("/destinos/salta");
     await expect(page).toHaveURL(/\/destinos\/salta\/?$/);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  });
+
+  test("destinos sin fechas vigentes siguen visibles con Fechas a consultar", async ({
+    page,
+  }) => {
+    const today = getTodayInBuenosAires();
+    const pastOnlyGroup = destinationsData.filter(
+      (dest) =>
+        dest.departures.length > 0 &&
+        getDestinationAvailability(dest, today).kind === "consult",
+    );
+    const upcomingGroup = destinationsData.filter(
+      (dest) => getDestinationAvailability(dest, today).kind === "upcoming",
+    );
+
+    await page.goto("/destinos");
+    for (const name of ["Cancún", "Riviera Maya", "Punta Cana", "Salta"]) {
+      await expect(page.getByRole("heading", { name, level: 2 })).toBeVisible();
+    }
+    await expect(page.getByText("Consultar fechas", { exact: true })).toHaveCount(0);
+    if (pastOnlyGroup.length > 0) {
+      await expect(page.getByText(CONSULT_DATES_LABEL, { exact: true }).first()).toBeVisible();
+      if (upcomingGroup.length > 0) {
+        const titles = await page.locator("article h2").allTextContents();
+        const lastUpcomingIdx = Math.max(...upcomingGroup.map((d) => titles.indexOf(d.name)));
+        const firstPastOnlyIdx = Math.min(...pastOnlyGroup.map((d) => titles.indexOf(d.name)));
+        expect(firstPastOnlyIdx).toBeGreaterThan(lastUpcomingIdx);
+      }
+    }
+
+    await page.goto("/destinos/salidas-grupales-desde-cordoba");
+    await expect(page.getByText("A medida", { exact: true })).toHaveCount(0);
+    for (const dest of pastOnlyGroup.slice(0, 2)) {
+      await expect(page.getByRole("heading", { name: dest.name, level: 3 })).toBeVisible();
+    }
+    if (pastOnlyGroup.length > 0) {
+      await expect(page.getByText(CONSULT_DATES_LABEL, { exact: true }).first()).toBeVisible();
+    }
+
+    const consultSample = pastOnlyGroup[0];
+    if (consultSample) {
+      const response = await page.goto(`/destinos/${consultSample.slug}`);
+      expect(response?.status()).toBe(200);
+      const salidas = page.locator("#salidas");
+      await expect(
+        salidas.getByRole("heading", { name: CONSULT_DATES_LABEL, level: 3 }),
+      ).toBeVisible();
+      await expect(salidas.getByText("Viaje Realizado")).toHaveCount(0);
+      for (const pastDep of consultSample.departures) {
+        await expect(salidas.getByText(pastDep.displayDate, { exact: true })).toHaveCount(0);
+      }
+      const waLink = salidas.getByRole("link", { name: /consultar fechas por whatsapp/i });
+      await expect(waLink).toBeVisible();
+      const waText = new URL((await waLink.getAttribute("href"))!).searchParams.get("text") ?? "";
+      expect(waText).toContain("(Web - Ficha ");
+
+      const jsonLdScripts = await page
+        .locator('script[type="application/ld+json"]')
+        .allTextContents();
+      for (const raw of jsonLdScripts) {
+        expect(raw).not.toContain("startDate");
+      }
+    }
   });
 
   test("página legal responde", async ({ page }) => {
