@@ -6,11 +6,12 @@ import {
   filterDestinationsByCurrency,
   filterDestinationsByDepartureMonth,
   formatCardOriginLine,
+  formatDepartureDay,
   formatDepartureMonthLabel,
-  formatHomeCardPriceClause,
+  formatHomeDepartureFacts,
+  formatHomeDepartureOrigin,
   formatShownMoney,
   formatShownPrice,
-  formatShownPriceParts,
   getCardOrigin,
   getDepartureBadge,
   addDaysIso,
@@ -758,9 +759,8 @@ describe("formatShownPrice", () => {
     assert.equal(formatShownMoney("ARS", 620000), "$620.000");
   });
 
-  it("prints the card string and the chat clause from the same amount", () => {
+  it("prints the ficha price string", () => {
     assert.equal(formatShownPrice({ kind: "ask" }), "Consultá precio");
-    assert.equal(formatHomeCardPriceClause({ kind: "ask" }), "precio a consultar");
     const usd = {
       kind: "amount" as const,
       currency: "USD" as const,
@@ -780,55 +780,8 @@ describe("formatShownPrice", () => {
       quotedAs: "final" as const,
     };
     assert.equal(formatShownPrice(usd), "Desde USD 1.545");
-    assert.equal(formatHomeCardPriceClause(usd), "desde USD 1.545");
     assert.equal(formatShownPrice(ars), "Desde $620.000");
-    assert.equal(formatHomeCardPriceClause(ars), "desde $620.000");
     assert.equal(formatShownPrice(finalFare), "Final USD 1.670");
-    assert.equal(formatHomeCardPriceClause(finalFare), "final USD 1.670");
-  });
-
-  it("decomposes price into structured qualifier and amount for cards", () => {
-    assert.deepEqual(formatShownPriceParts({ kind: "ask" }), {
-      kind: "ask",
-      label: "Consultá precio",
-    });
-    assert.deepEqual(formatShownPriceParts(null), {
-      kind: "ask",
-      label: "Consultá precio",
-    });
-    const usd = {
-      kind: "amount" as const,
-      currency: "USD" as const,
-      amount: 1545,
-      quotedAs: "desde" as const,
-    };
-    assert.deepEqual(formatShownPriceParts(usd), {
-      kind: "amount",
-      prefix: "desde USD",
-      amount: "1.545",
-    });
-    const ars = {
-      kind: "amount" as const,
-      currency: "ARS" as const,
-      amount: 620000,
-      quotedAs: "desde" as const,
-    };
-    assert.deepEqual(formatShownPriceParts(ars), {
-      kind: "amount",
-      prefix: "desde",
-      amount: "$620.000",
-    });
-    const finalFare = {
-      kind: "amount" as const,
-      currency: "USD" as const,
-      amount: 1670,
-      quotedAs: "final" as const,
-    };
-    assert.deepEqual(formatShownPriceParts(finalFare), {
-      kind: "amount",
-      prefix: "final USD",
-      amount: "1.670",
-    });
   });
 });
 
@@ -1011,5 +964,40 @@ describe("selectHomeDepartures", () => {
         ["rio-de-janeiro", "2026-12-30", "cordoba-or-ezeiza"],
       ],
     );
+  });
+});
+
+describe("Próximas salidas card copy", () => {
+  it("lowercases the month and leaves the rest of the date alone", () => {
+    assert.equal(formatDepartureDay("8 de Enero"), "8 de enero");
+    assert.equal(formatDepartureDay(" 26 de DICIEMBRE "), "26 de diciembre");
+    assert.equal(formatDepartureDay("2 de enero"), "2 de enero");
+  });
+
+  it("joins the date, the real transport and the nights", () => {
+    const line = (dep: Parameters<typeof formatHomeDepartureFacts>[0]) =>
+      formatHomeDepartureFacts(dep).join(" · ");
+    assert.equal(
+      line({ displayDate: "26 de Diciembre", transport: "aereo", nights: 8 }),
+      "Sale el 26 de diciembre · Aéreo · 8 noches",
+    );
+    assert.equal(
+      line({ displayDate: "18 de Noviembre", transport: "bus-cama", nights: 3 }),
+      "Sale el 18 de noviembre · Bus Coche Cama · 3 noches",
+    );
+    assert.equal(
+      line({ displayDate: "2 de Enero", transport: "aereo", nights: 1 }),
+      "Sale el 2 de enero · Aéreo · 1 noche",
+    );
+    assert.equal(
+      line({ displayDate: "2 de Enero", transport: "aereo", nights: 0 }),
+      "Sale el 2 de enero · Aéreo",
+    );
+  });
+
+  it("prints Desde Córdoba o Ezeiza only when the departure note says so", () => {
+    assert.equal(formatHomeDepartureOrigin("cordoba-or-ezeiza"), "Desde Córdoba o Ezeiza");
+    assert.equal(formatHomeDepartureOrigin("bus"), null);
+    assert.equal(formatHomeDepartureOrigin("omit"), null);
   });
 });

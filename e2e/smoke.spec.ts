@@ -1,5 +1,11 @@
 import { expect, test } from "@playwright/test";
-import { getActiveUpcomingDepartures, getTodayLocal } from "@/lib/catalog/logic";
+import {
+  getActiveUpcomingDepartures,
+  getTodayIsoInBuenosAires,
+  getTodayLocal,
+  selectHomeDepartures,
+} from "@/lib/catalog/logic";
+import { homeDepartureZone } from "@/lib/clusters-data";
 import { destinationsData } from "@/scripts/seed-data/destinations";
 import { promoSeed } from "@/scripts/seed-data/promo";
 
@@ -65,16 +71,37 @@ test.describe("rutas críticas", () => {
     ).toBeVisible();
   });
 
-  test("la home destaca las salidas con más fechas vigentes", async ({ page }) => {
+  test("la home muestra las próximas salidas sin precios", async ({ page }) => {
+    const expected = selectHomeDepartures(destinationsData, {
+      today: getTodayIsoInBuenosAires(),
+      zoneOf: homeDepartureZone,
+    });
     await page.goto("/");
     const section = page.locator("#destinos");
     await expect(
       section.getByRole("heading", { name: "Próximas salidas", exact: true }),
     ).toBeVisible();
-    await expect(
-      section.getByRole("heading", { name: "Porto de Galinhas", level: 3 }),
-    ).toBeVisible();
-    await expect(section.getByRole("link", { name: "Ver detalles y salidas" })).toHaveCount(4);
+    await expect(section.locator("article")).toHaveCount(expected.length);
+    await expect(section.getByText(/Tarifa base|USD/)).toHaveCount(0);
+    await expect(section.getByRole("link", { name: "Ver fechas y valores" })).toHaveCount(
+      expected.length,
+    );
+    for (const card of expected) {
+      await expect(
+        section.getByRole("heading", { name: card.name, level: 3 }),
+      ).toBeVisible();
+    }
+    const consult = section.getByRole("link", { name: /Consultar esta salida/ });
+    await expect(consult).toHaveCount(expected.length);
+    const hrefs = await consult.evaluateAll((links) =>
+      links.map((link) => link.getAttribute("href") ?? ""),
+    );
+    for (const href of hrefs) {
+      expect(href).toContain("api.whatsapp.com");
+      const text = new URL(href).searchParams.get("text") ?? "";
+      expect(text).toMatch(/^Hola, vi .+ Salida del [^,]+\. \(Web - Inicio [^)]+\)$/);
+    }
+    if (expected.length === 0) return;
     const cardImage = section.locator("article img").first();
     await expect(cardImage).toBeVisible();
     const srcset = await cardImage.getAttribute("srcset");
@@ -87,17 +114,6 @@ test.describe("rutas críticas", () => {
     const imageResponse = await page.request.get(w640Url!);
     expect(imageResponse.status()).toBe(200);
     expect(imageResponse.headers()["content-type"]).toContain("image/webp");
-    const consult = section.getByRole("link", { name: /Consultar esta salida/ });
-    await expect(consult).toHaveCount(4);
-    const hrefs = await consult.evaluateAll((links) =>
-      links.map((link) => link.getAttribute("href") ?? ""),
-    );
-    for (const href of hrefs) {
-      expect(href).toContain("api.whatsapp.com");
-      const text = new URL(href).searchParams.get("text") ?? "";
-      expect(text).toMatch(/\(Web - Inicio [^)]+\)$/);
-      expect(text).toContain("Hola, vi ");
-    }
   });
 
   test("salvador publica enero, morro y el solo aéreo", async ({ page }) => {

@@ -6,13 +6,16 @@ import config from "@payload-config";
 import {
   getAllDestinationSlugs as slugsOf,
   getDestinationBySlug as findBySlug,
-  getHomeFeaturedDestinations as featuredOf,
   getQuoteSuggestionNames as quoteSuggestionsOf,
+  getTodayIsoInBuenosAires,
   QUOTE_SUGGESTION_LIMIT,
+  selectHomeDepartures,
+  type HomeDepartureCard,
 } from "@/lib/catalog/logic";
 import { getRelatedDestinations as relatedOf } from "@/lib/catalog/related";
 import { mapDestination, type DestinationDoc } from "@/lib/catalog/map";
 import type { DestinationPage } from "@/lib/catalog/types";
+import { homeDepartureZone } from "@/lib/clusters-data";
 
 async function loadPublishedDestinations(): Promise<DestinationPage[]> {
   const payload = await getPayload({ config });
@@ -42,8 +45,12 @@ export async function getDestinationBySlug(slug: string): Promise<DestinationPag
   return findBySlug(await getAllDestinations(), slug);
 }
 
-export async function getHomeFeaturedDestinations(limit = 4): Promise<DestinationPage[]> {
-  return featuredOf(await getAllDestinations(), limit);
+/** Próximas salidas as of today in Buenos Aires (D-015). */
+export async function getHomeDepartureCards(): Promise<HomeDepartureCard[]> {
+  return selectHomeDepartures(await getAllDestinations(), {
+    today: getTodayIsoInBuenosAires(),
+    zoneOf: homeDepartureZone,
+  });
 }
 
 export async function getQuoteSuggestionNames(

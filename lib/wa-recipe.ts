@@ -13,8 +13,6 @@ export type WaRecipe =
       id: "home-card";
       destinationName: string;
       displayDate: string;
-      /** Chat clause. Copied, not parsed. */
-      priceClause: string;
     }
   | {
       id: "ficha";
@@ -58,29 +56,26 @@ const CLUSTER_BODY = {
 
 const GENERAL_BODY = "Hola 787 Rumbos! Quería hacer una consulta general...";
 
-function renderTag(tag: WebTag): string {
+/** Tag text without `(Web - …)`. Analytics `origin` uses the same string. */
+function tagLabel(tag: WebTag): string {
   switch (tag.kind) {
     case "inicio":
-      return "(Web - Inicio)";
+      return "Inicio";
     case "inicio-grilla":
-      return "(Web - Inicio grilla)";
+      return "Inicio grilla";
     case "inicio-departure":
-      return `(Web - Inicio ${tag.destination})`;
+      return `Inicio ${tag.destination}`;
     case "pie":
-      return "(Web - Pie)";
+      return "Pie";
     case "ficha":
-      return `(Web - Ficha ${tag.destination})`;
+      return `Ficha ${tag.destination}`;
     case "detalle-destino":
-      return "(Web - Detalle Destino)";
+      return "Detalle Destino";
     case "cluster":
-      return `(Web - Cluster ${CLUSTER_LABEL[tag.clusterId]})`;
+      return `Cluster ${CLUSTER_LABEL[tag.clusterId]}`;
     case "cotizador-directo":
-      return "(Web - Cotizador Directo)";
+      return "Cotizador Directo";
   }
-}
-
-function withTag(body: string, tag: WebTag): string {
-  return `${body} ${renderTag(tag)}`;
 }
 
 function present(value: string | null | undefined): string | null {
@@ -105,24 +100,22 @@ export function destinationShortName(name: string): string {
   return trimmed.split(/\s+/)[0] ?? trimmed;
 }
 
-function messageFor(recipe: WaRecipe): string {
+function messageFor(recipe: WaRecipe): [body: string, tag: WebTag] {
   switch (recipe.id) {
     case "home-hero":
-      return withTag(GENERAL_BODY, { kind: "inicio" });
+      return [GENERAL_BODY, { kind: "inicio" }];
     case "home-grid":
-      return withTag(GENERAL_BODY, { kind: "inicio-grilla" });
+      return [GENERAL_BODY, { kind: "inicio-grilla" }];
     case "footer":
-      return withTag(GENERAL_BODY, { kind: "pie" });
+      return [GENERAL_BODY, { kind: "pie" }];
     case "home-card": {
       const name = requireName(recipe.destinationName);
       const date = present(recipe.displayDate);
-      const priceClause = present(recipe.priceClause);
       if (!date) throw new Error("home-card date is empty");
-      if (!priceClause) throw new Error("home-card price clause is empty");
-      return withTag(
-        `Hola, vi ${name} en la web. Salida del ${date}, ${priceClause}.`,
+      return [
+        `Hola, vi ${name} en la web. Salida del ${date}.`,
         { kind: "inicio-departure", destination: destinationShortName(name) },
-      );
+      ];
     }
     case "ficha": {
       const name = requireName(recipe.destinationName);
@@ -130,7 +123,7 @@ function messageFor(recipe: WaRecipe): string {
       const body = date
         ? `Hola, vi ${name} en la web y quiero consultar por la salida del ${date}`
         : `Hola, vi ${name} en la web y quiero consultar fechas`;
-      return withTag(body, { kind: "ficha", destination: destinationShortName(name) });
+      return [body, { kind: "ficha", destination: destinationShortName(name) }];
     }
     case "detail-date": {
       const name = requireName(recipe.destinationName);
@@ -138,32 +131,35 @@ function messageFor(recipe: WaRecipe): string {
       if (!date) throw new Error("detail-date date is empty");
       const program = present(recipe.program);
       const programSuffix = program ? ` (${program})` : "";
-      return withTag(
+      return [
         `Hola, quiero consultar disponibilidad para la salida a ${name} del ${date}${programSuffix}.`,
         { kind: "detalle-destino" },
-      );
+      ];
     }
     case "detail-bespoke": {
       const name = requireName(recipe.destinationName);
-      return withTag(
+      return [
         `Hola, quiero consultar para armar un viaje a medida a ${name}.`,
         { kind: "detalle-destino" },
-      );
+      ];
     }
     case "cluster":
-      return withTag(CLUSTER_BODY[recipe.clusterId], {
-        kind: "cluster",
-        clusterId: recipe.clusterId,
-      });
+      return [CLUSTER_BODY[recipe.clusterId], { kind: "cluster", clusterId: recipe.clusterId }];
     case "quote-bypass":
-      return withTag(
+      return [
         "Hola 787 Rumbos! Quería consultar directamente con un asesor...",
         { kind: "cotizador-directo" },
-      );
+      ];
   }
 }
 
 /** Agency WhatsApp URL for one recipe. Same recipe, same string. */
 export function waHref(recipe: WaRecipe): string {
-  return whatsappLink(AGENCY_PHONE.whatsapp, messageFor(recipe));
+  const [body, tag] = messageFor(recipe);
+  return whatsappLink(AGENCY_PHONE.whatsapp, `${body} (Web - ${tagLabel(tag)})`);
+}
+
+/** The recipe's tag as `trackWaOrigin` expects it: `Inicio Porto`, `Inicio grilla`. */
+export function waOrigin(recipe: WaRecipe): string {
+  return tagLabel(messageFor(recipe)[1]);
 }

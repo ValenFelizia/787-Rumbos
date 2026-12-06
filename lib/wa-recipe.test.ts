@@ -2,9 +2,10 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { ClusterId } from "./clusters-data";
 import { AGENCY_PHONE } from "./constants";
-import { formatHomeCardPriceClause, readHomeDeparture } from "./catalog/logic";
+import { formatDepartureDay, selectHomeDepartures } from "./catalog/logic";
+import { homeDepartureZone } from "./clusters-data";
 import { destinationsData } from "../scripts/seed-data/destinations";
-import { destinationShortName, waHref, type WaRecipe } from "./wa-recipe";
+import { destinationShortName, waHref, waOrigin, type WaRecipe } from "./wa-recipe";
 
 function textOf(recipe: WaRecipe): string {
   const url = waHref(recipe);
@@ -46,50 +47,37 @@ describe("waHref", () => {
     );
   });
 
-  it("copies the home-card clause and shortens the tag", () => {
+  it("sends the home-card date without a price and shortens the tag", () => {
     assert.equal(
       textOf({
         id: "home-card",
         destinationName: " Porto de Galinhas ",
-        displayDate: " 8 de Enero ",
-        priceClause: " desde USD 1.545 ",
+        displayDate: " 8 de enero ",
       }),
-      "Hola, vi Porto de Galinhas en la web. Salida del 8 de Enero, desde USD 1.545. (Web - Inicio Porto)",
+      "Hola, vi Porto de Galinhas en la web. Salida del 8 de enero. (Web - Inicio Porto)",
     );
     assert.equal(
-      textOf({
-        id: "home-card",
-        destinationName: "Cataratas del Iguazú",
-        displayDate: "18 de Noviembre",
-        priceClause: "precio a consultar",
-      }),
-      "Hola, vi Cataratas del Iguazú en la web. Salida del 18 de Noviembre, precio a consultar. (Web - Inicio Cataratas)",
-    );
-    assert.equal(
-      textOf({
-        id: "home-card",
-        destinationName: "Imbassaí",
-        displayDate: "2 de Enero",
-        priceClause: "desde $620.000",
-      }),
-      "Hola, vi Imbassaí en la web. Salida del 2 de Enero, desde $620.000. (Web - Inicio Imbassaí)",
+      textOf({ id: "home-card", destinationName: "Imbassaí", displayDate: "2 de enero" }),
+      "Hola, vi Imbassaí en la web. Salida del 2 de enero. (Web - Inicio Imbassaí)",
     );
   });
 
   it("builds the Salvador home card from the departure the card shows", () => {
-    const salvador = destinationsData.find((dest) => dest.slug === "salvador-de-bahia");
-    assert.ok(salvador);
-    const view = readHomeDeparture(salvador, new Date(2026, 9, 18));
-    assert.ok(view);
+    const [card] = selectHomeDepartures(destinationsData, {
+      today: "2026-12-06",
+      zoneOf: homeDepartureZone,
+    });
+    assert.equal(card.slug, "salvador-de-bahia");
+    const text = textOf({
+      id: "home-card",
+      destinationName: card.name,
+      displayDate: formatDepartureDay(card.departure.displayDate),
+    });
     assert.equal(
-      textOf({
-        id: "home-card",
-        destinationName: salvador.name,
-        displayDate: view.displayDate,
-        priceClause: formatHomeCardPriceClause(view.price),
-      }),
-      "Hola, vi Salvador de Bahía en la web. Salida del 26 de Diciembre, desde USD 1.545. (Web - Inicio Salvador)",
+      text,
+      "Hola, vi Salvador de Bahía en la web. Salida del 26 de diciembre. (Web - Inicio Salvador)",
     );
+    assert.doesNotMatch(text, /USD|\$/);
   });
 
   it("tags the ficha with the short name and drops a blank date", () => {
@@ -159,30 +147,12 @@ describe("waHref", () => {
     assert.equal(waHref(recipe), waHref(recipe));
   });
 
-  it("rejects an empty destination, date, or price clause", () => {
+  it("rejects an empty destination or date", () => {
     assert.throws(() =>
-      waHref({
-        id: "home-card",
-        destinationName: "  ",
-        displayDate: "8 de Enero",
-        priceClause: "desde USD 1.545",
-      }),
+      waHref({ id: "home-card", destinationName: "  ", displayDate: "8 de enero" }),
     );
     assert.throws(() =>
-      waHref({
-        id: "home-card",
-        destinationName: "Porto de Galinhas",
-        displayDate: " ",
-        priceClause: "desde USD 1.545",
-      }),
-    );
-    assert.throws(() =>
-      waHref({
-        id: "home-card",
-        destinationName: "Porto de Galinhas",
-        displayDate: "8 de Enero",
-        priceClause: " ",
-      }),
+      waHref({ id: "home-card", destinationName: "Porto de Galinhas", displayDate: " " }),
     );
     assert.throws(() =>
       waHref({ id: "ficha", destinationName: "", displayDate: null }),
@@ -190,5 +160,23 @@ describe("waHref", () => {
     assert.throws(() =>
       waHref({ id: "detail-bespoke", destinationName: "   " }),
     );
+  });
+
+  it("names each origin exactly as the tag at the end of its message", () => {
+    const recipes: WaRecipe[] = [
+      { id: "home-hero" },
+      { id: "home-grid" },
+      { id: "footer" },
+      { id: "home-card", destinationName: "Porto de Galinhas", displayDate: "8 de enero" },
+      { id: "ficha", destinationName: "Cancún", displayDate: null },
+      { id: "detail-bespoke", destinationName: "Imbassaí" },
+      { id: "cluster", clusterId: "caribe" },
+      { id: "quote-bypass" },
+    ];
+    for (const recipe of recipes) {
+      assert.ok(textOf(recipe).endsWith(` (Web - ${waOrigin(recipe)})`));
+    }
+    assert.equal(waOrigin(recipes[3]), "Inicio Porto");
+    assert.equal(waOrigin({ id: "home-grid" }), "Inicio grilla");
   });
 });
