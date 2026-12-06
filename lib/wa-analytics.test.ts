@@ -50,14 +50,10 @@ describe("proximasClickEvent", () => {
 });
 
 describe("waOriginEvent for Próximas salidas", () => {
-  it("counts the card chat and the closing chats under their tag names", () => {
+  it("counts the card chat and the closing quote modal under their tag names", () => {
     assert.deepEqual(waOriginEvent({ origin: "Inicio Salvador", route: "/" }), [
       "wa_click",
       { origin: "Inicio Salvador", route: "/" },
-    ]);
-    assert.deepEqual(waOriginEvent({ origin: "Inicio grilla", route: "/" }), [
-      "wa_click",
-      { origin: "Inicio grilla", route: "/" },
     ]);
     assert.deepEqual(waOriginEvent({ origin: "Salidas Home", route: "/" }), [
       "wa_click",

@@ -79,6 +79,26 @@ export const GOOGLE_REVIEWS_LINK = GOOGLE_MAPS_LINK;
 export const GOOGLE_WRITE_REVIEW_LINK =
   "https://g.page/r/CZ_gdDN4llrIEBI/review";
 
+export interface GoogleRatingSummary {
+  readonly value: number;
+  readonly count: number;
+  readonly asOf: string;
+  readonly source: string;
+}
+
+/**
+ * Puntaje y cantidad de reseñas verificados manualmente el 2026-12-06 en la
+ * ficha pública de Google Maps de 787 Rumbos (GOOGLE_PLACE_KEY,
+ * placeId ChIJ32QS_-ybMpQRn-B0M3iWWsg). Sin llamadas a APIs en vivo:
+ * actualizar a mano cuando cambie la ficha en Google.
+ */
+export const GOOGLE_RATING: GoogleRatingSummary = {
+  value: 5,
+  count: 9,
+  asOf: "2026-12-06",
+  source: "Ficha pública de Google Maps de 787 Rumbos",
+};
+
 /** QR del mismo enlace de reseña (impresión / mostrador). */
 export const GOOGLE_REVIEW_QR_SRC = "/qr-resenas-787.png";
 

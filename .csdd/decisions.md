@@ -109,7 +109,7 @@
   - Seguir con el H2 “desde Córdoba” y un precio “desde” calculado entre otras salidas.
   - Una tabla de tags por slug.
   - Un botón de WhatsApp en cada card del hub.
-- **Note (2026-12-06):** D-015 saca el precio de la card y del chat; la fecha, el origen y la marca `(Web - Inicio <nombre>)` siguen.
+- **Note (2026-12-06):** D-015 saca el precio de la card y del chat; la fecha, el origen y la marca `(Web - Inicio <nombre>)` siguen. D-017 retira el botón directo de WhatsApp del cierre de la grilla (`Inicio grilla`) y deja solo «Armar viaje» (`Salidas Home`).
 - **Consequences:** D-004 sigue ordenando las cuatro cards. Cambia el título y el precio que ve el usuario. D-005 sigue impidiendo afirmar Córdoba cuando la salida no lo fija. Los chats de hero, cierre de grilla, pie y ficha quedan separables por la marca del mensaje.
 
 ### D-009 — Las fuentes de marca no se precargan; la foto del hero va primero
@@ -233,6 +233,20 @@
   - Filtrar con código los montos del texto libre del CMS (notas, FAQ, meta description): es contenido y lo corrige un encargado.
   - Apagar la promo desde el CMS: el switch en código no depende de que alguien toque el global.
 - **Consequences:** Los precios siguen en Postgres y en el seed, ocultos. No hizo falta migración: `payload migrate:create` no detectó cambios de schema (`currency` ya era nullable, con default `ARS`). Cualquier migración que se sume a esta línea corre en producción recién cuando overhaul llegue a master (`vercel-build` = `payload migrate && next build`). La fase 2 (DROP de columnas) va después de eso, con un snapshot de Neon y un export JSON previos. Para volver a prender la barra: `FEATURED_PROMO_ON = true` y revisar que el texto del global no traiga montos. Reemplaza en parte a D-006 y D-015. Revertible por commits.
+
+### D-017 — Cierre bajo Próximas salidas con un solo CTA y reseñas con CTA y resumen de Google
+
+- **Status:** Accepted
+- **Date:** 2026-12-06
+- **Source:** Valentín (cierre de la home bajo Próximas salidas y sección de reseñas en `overhaul`; puntaje verificado el 2026-12-06 en la ficha pública de Google Maps de 787 Rumbos)
+- **Decision:** El bloque «¿Buscás otro destino?» debajo de «Próximas salidas» retira el botón de WhatsApp directo (`SalidasGridWaCta` / receta `home-grid`) y deja un solo CTA primario («Armar viaje», que abre el cotizador con origen `Salidas Home` sin cambios de tag ni tracking) junto al link «Explorar todos los destinos». El cuerpo queda en una sola línea: «Armamos viajes a medida, nacionales e internacionales.». En `#testimonios` («Lo que cuentan quienes ya viajaron»), el botón primario pasa a ser «Ver todas en Google» hacia `GOOGLE_REVIEWS_LINK`, «Dejar reseña en Google» (`GOOGLE_WRITE_REVIEW_LINK`) pasa a un link de texto chico y secundario, y se retira «Ver en Maps». Las tres tarjetas curadas conservan texto, nombres y estrellas intactos (`lib/testimonials-data.ts`) y alinean citas, divisores y pies en la misma línea base con `flex-col` y `mt-auto`. Debajo del título se muestra el resumen verificado de Google (`5,0` ★ `· 9 reseñas en Google`, con coma decimal es-AR y `aria-label` explícito) a partir de la constante manual `GOOGLE_RATING` en `lib/constants.ts` (`value: 5`, `count: 9`, `asOf: "2026-12-06"`, ficha pública de Google Maps de 787 Rumbos, place key `0x94329becff1264df:0xc85a96783374e09f`, placeId `ChIJ32QS_-ybMpQRn-B0M3iWWsg`), formateada por `formatGoogleRating` (`lib/google-rating.ts`) sin llamadas a APIs en vivo y sin JSON-LD `aggregateRating`.
+- **Rationale:** En el cierre bajo la grilla, un segundo botón de WhatsApp competía con «Consultar esta salida» de cada card y diluía el embudo del cotizador personalizado. En reseñas, quien visita la home por primera vez quiere leer las opiniones antes de elegir agencia, no dejar una; por eso «Ver todas en Google» lleva el peso primario y «Ver en Maps» queda redundante. El dato de Google Maps (5,0 con 9 reseñas) se verificó en dos consultas separadas y corrige un agregador de terceros desactualizado (8 reseñas). Guardarlo como constante manual mantiene el sitio liviano y sin dependencias externas.
+- **Rejected alternatives:**
+  - Mantener el botón de WhatsApp en «¿Buscás otro destino?»: duplica el canal que ya está en cada card y en el cierre final de la home.
+  - Mantener «Ver en Maps» junto a «Ver todas en Google»: apuntan a la misma ficha (`GOOGLE_REVIEWS_LINK`).
+  - Usar el conteo del agregador de terceros (8 reseñas) o consultar Google Places API en vivo: el primero estaba desactualizado y el segundo agrega costo, cuota y dependencia en runtime.
+  - Agregar `aggregateRating` en JSON-LD en este PR: queda fuera de alcance.
+- **Consequences:** Se retiran `SalidasGridWaCta`, la receta `home-grid` (`Inicio grilla`) y sus tests; el resto de los orígenes WA y `Salidas Home` siguen intactos. `GOOGLE_RATING` debe actualizarse a mano cuando cambien el puntaje o la cantidad de reseñas en Google Maps. Revertible por commits.
 
 ## Open / needs human input
 
