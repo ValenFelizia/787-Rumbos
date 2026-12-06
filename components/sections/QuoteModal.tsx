@@ -356,7 +356,7 @@ export function QuoteModal() {
 
               <div className="flex items-center gap-2 rounded-xl bg-gray-50 p-3.5 text-xs text-gray-500">
                 <Info aria-hidden="true" className="h-4 w-4 shrink-0 text-[#006183]" />
-                <span>Emitimos con todas las aerolíneas y buscamos siempre la mejor conexión y precio.</span>
+                <span>Emitimos con todas las aerolíneas y buscamos siempre la mejor conexión.</span>
               </div>
             </div>
           )}
