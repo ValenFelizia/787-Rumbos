@@ -250,8 +250,8 @@ export interface Service {
 
 export const services: Service[] = [
   {
-    title: "Pasajes Aéreos",
-    description: "Vuelos nacionales e internacionales con las mejores conexiones.",
+    title: "Pasajes aéreos",
+    description: "Vuelos nacionales e internacionales, la mayoría con salida desde Córdoba.",
     icon: Plane,
     href: "/aereos",
   },
@@ -266,12 +266,12 @@ export const services: Service[] = [
     icon: Bus,
   },
   {
-    title: "Asistencia Médica",
+    title: "Asistencia médica",
     description: "Cobertura para que viajes tranquilo en cada tramo del recorrido.",
     icon: HeartPulse,
   },
   {
-    title: "Pasajes de Ómnibus",
+    title: "Pasajes de ómnibus",
     description: "Pasajes de ómnibus a todo el país, emitidos en nuestra oficina del aeropuerto.",
     icon: Ticket,
   },
