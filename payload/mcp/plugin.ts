@@ -18,8 +18,8 @@ const DESTINATION_DESCRIPTION = [
   "departures[].status: confirmed | few-seats | sold-out | inquire.",
   "departures[].transport: aereo | bus | bus-cama | mix.",
   "departures[].nights es un número.",
-  "Si hay priceFrom en el destino o en una salida que no esté agotada, priceValidUntil (AAAA-MM-DD, hoy o posterior) es obligatorio para que un humano pueda publicar. Cargalo también en el borrador.",
-  "region: nacional | internacional. currency: ARS | USD. slug en kebab-case, único.",
+  "No cargues precios (priceFrom, currency, priceNote, priceValidUntil, priceIsFinal): el sitio no los muestra.",
+  "region: nacional | internacional. slug en kebab-case, único.",
   "heroImage y flyerImage son ids de media que ya existen.",
 ].join(" ");
 
@@ -33,11 +33,11 @@ const CARGAR_FLYER = [
   "Cargá el flyer como borrador de un destino de 787 Rumbos. No publiques.",
   "Usá findDestinations, y createDestinations o updateDestinations con draft=true y _status=\"draft\".",
   "No borres. No toques usuarios ni la promo destacada.",
-  "No inventes precios, fechas, hoteles, cupos ni ciudad de salida que el flyer no traiga.",
+  "No inventes fechas, hoteles, cupos ni ciudad de salida que el flyer no traiga.",
   "No asumas que la salida es desde Córdoba.",
   "date: YYYY-MM-DD. displayDate: como «8 de Julio». status: confirmed, few-seats, sold-out o inquire.",
   "transport: aereo, bus, bus-cama o mix. nights: número.",
-  "Si hay un monto, cargá priceValidUntil (AAAA-MM-DD). Igual queda en borrador: un encargado revisa y publica.",
+  "No cargues montos ni monedas aunque el flyer los traiga: el sitio no publica precios.",
   "Si falta un dato, dejalo vacío y decilo en el resumen. No completes huecos.",
 ].join(" ");
 

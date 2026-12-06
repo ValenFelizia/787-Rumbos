@@ -60,9 +60,9 @@ export const Destinations: CollectionConfig = {
   },
   admin: {
     useAsTitle: "name",
-    defaultColumns: ["name", "slug", "region", "pendingApproval", "priceFrom"],
+    defaultColumns: ["name", "slug", "region", "pendingApproval"],
     description:
-      "Borrador: no se ve en el sitio. Publicado: se ve en la web. Un agente publica directo solo salidas, precios y vigencia; el resto queda en borrador para un encargado. Un asistente de IA solo guarda borradores.",
+      "Borrador: no se ve en el sitio. Publicado: se ve en la web. Un agente publica directo solo las salidas; el resto queda en borrador para un encargado. Un asistente de IA solo guarda borradores.",
   },
   defaultSort: "sortOrder",
   versions: {
@@ -196,27 +196,23 @@ export const Destinations: CollectionConfig = {
           ],
         },
         {
-          label: "Precio y salidas",
+          label: "Salidas",
           fields: [
-            { name: "priceFrom", label: "Precio desde", type: "number" },
+            { name: "priceFrom", label: "Precio desde", type: "number", admin: { hidden: true } },
             {
               name: "currency",
               label: "Moneda",
               type: "select",
-              required: true,
               defaultValue: "ARS",
               options: currencyOptions,
+              admin: { hidden: true },
             },
-            { name: "priceNote", label: "Nota de precio", type: "text" },
+            { name: "priceNote", label: "Nota de precio", type: "text", admin: { hidden: true } },
             {
               name: "priceValidUntil",
               label: "Precio vigente hasta",
               type: "date",
-              admin: {
-                date: { pickerAppearance: "dayOnly", displayFormat: "yyyy-MM-dd" },
-                description:
-                  "Obligatorio al publicar si hay un precio. El día indicado sigue vigente. Si se pasa, el sitio no muestra el monto y dice «Consultá precio actualizado».",
-              },
+              admin: { hidden: true },
             },
             {
               name: "departures",
@@ -249,12 +245,13 @@ export const Destinations: CollectionConfig = {
                     description: "Cómo la lee el pasajero, por ejemplo «8 de Julio».",
                   },
                 },
-                { name: "priceFrom", label: "Precio desde", type: "number" },
+                { name: "priceFrom", label: "Precio desde", type: "number", admin: { hidden: true } },
                 {
                   name: "currency",
                   label: "Moneda",
                   type: "select",
                   options: currencyOptions,
+                  admin: { hidden: true },
                 },
                 {
                   name: "status",
@@ -292,17 +289,13 @@ export const Destinations: CollectionConfig = {
                   name: "priceIsFinal",
                   label: "Precio cerrado",
                   type: "checkbox",
-                  admin: { description: "El monto es final, no una tarifa “desde”." },
+                  admin: { hidden: true },
                 },
                 {
                   name: "priceValidUntil",
                   label: "Precio vigente hasta",
                   type: "date",
-                  admin: {
-                    date: { pickerAppearance: "dayOnly", displayFormat: "yyyy-MM-dd" },
-                    description:
-                      "Vigencia propia de esta salida. Si la dejás vacía, usa la del destino. Si vence, esta salida no muestra el monto.",
-                  },
+                  admin: { hidden: true },
                 },
               ],
             },

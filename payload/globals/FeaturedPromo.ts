@@ -16,7 +16,7 @@ export const FeaturedPromo: GlobalConfig = {
   label: "Promo destacada",
   admin: {
     description:
-      "La barra de la home. La publican un encargado o un admin. Si el precio vence, la barra sigue hasta la fecha de fin y el monto pasa a «Consultá precio actualizado».",
+      "La barra de la home. La publican un encargado o un admin. Hoy está apagada en el código (D-016): lo que publiques acá no se ve en el sitio.",
   },
   versions: {
     drafts: {
@@ -99,35 +99,10 @@ export const FeaturedPromo: GlobalConfig = {
       type: "textarea",
       required: true,
     },
-    {
-      name: "price",
-      label: "Precio",
-      type: "text",
-      admin: {
-        description:
-          "Texto tal como se publica, por ejemplo USD 2.770. Si lo cargás, al publicar hace falta «Precio vigente hasta».",
-      },
-    },
-    {
-      name: "priceNote",
-      label: "Nota de precio",
-      type: "text",
-    },
-    {
-      name: "taxNote",
-      label: "Nota de impuestos",
-      type: "text",
-    },
-    {
-      name: "priceValidUntil",
-      label: "Precio vigente hasta",
-      type: "date",
-      admin: {
-        date: { pickerAppearance: "dayOnly", displayFormat: "yyyy-MM-dd" },
-        description:
-          "Obligatorio al publicar si hay un precio. El día indicado sigue vigente. Si se pasa, el sitio no muestra el monto y dice «Consultá precio actualizado».",
-      },
-    },
+    { name: "price", label: "Precio", type: "text", admin: { hidden: true } },
+    { name: "priceNote", label: "Nota de precio", type: "text", admin: { hidden: true } },
+    { name: "taxNote", label: "Nota de impuestos", type: "text", admin: { hidden: true } },
+    { name: "priceValidUntil", label: "Precio vigente hasta", type: "date", admin: { hidden: true } },
     {
       name: "image",
       label: "Imagen",

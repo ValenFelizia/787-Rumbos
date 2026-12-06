@@ -1,13 +1,11 @@
 import type { Payload } from "payload";
-import { classifyForReview, type ReviewDoc, type ReviewLink } from "../editorial/review";
+import { classifyForReview, type ReviewDoc, type ReviewLink, type ReviewLists } from "../editorial/review";
 
 type ReviewQueueProps = {
   payload: Payload;
 };
 
-const sections: { key: "expiring" | "missingValidity" | "noDepartures" | "staleReview"; title: string }[] = [
-  { key: "expiring", title: "Precios vencidos o por vencer" },
-  { key: "missingValidity", title: "Sin vigencia de precio cargada" },
+const sections: { key: keyof ReviewLists; title: string }[] = [
   { key: "noDepartures", title: "Sin salidas activas" },
   { key: "staleReview", title: "Sin revisión hace 30 días o más" },
 ];
@@ -83,7 +81,7 @@ export async function ReviewQueue({ payload }: ReviewQueueProps) {
         }
       `}</style>
       <h2>Para revisar</h2>
-      <p>Lo que conviene mirar antes de que quede un precio viejo publicado.</p>
+      <p>Lo que conviene mirar antes de que quede una salida vieja publicada.</p>
       {sections.map((section) => (
         <div key={section.key}>
           <h3>

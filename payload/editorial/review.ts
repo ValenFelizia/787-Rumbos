@@ -2,15 +2,11 @@ export type ReviewDoc = {
   id: number | string;
   name?: string | null;
   slug?: string | null;
-  priceFrom?: number | string | null;
-  priceValidUntil?: string | null;
   lastReviewedAt?: string | null;
   departures?:
     | {
         date?: string | null;
         status?: string | null;
-        priceFrom?: number | string | null;
-        priceValidUntil?: string | null;
       }[]
     | null;
 };
@@ -22,8 +18,6 @@ export type ReviewLink = {
 };
 
 export type ReviewLists = {
-  expiring: ReviewLink[];
-  missingValidity: ReviewLink[];
   noDepartures: ReviewLink[];
   staleReview: ReviewLink[];
 };
@@ -48,12 +42,6 @@ export function addDays(iso: string, days: number): string {
   return isoToday(date);
 }
 
-function hasAmount(value: unknown): boolean {
-  if (typeof value === "number") return Number.isFinite(value);
-  if (typeof value === "string" && value.trim() !== "") return Number.isFinite(Number(value));
-  return false;
-}
-
 function link(doc: ReviewDoc, detail: string): ReviewLink {
   return {
     id: doc.id,
@@ -63,33 +51,14 @@ function link(doc: ReviewDoc, detail: string): ReviewLink {
 }
 
 export function classifyForReview(docs: ReviewDoc[], today = isoToday()): ReviewLists {
-  const horizon = addDays(today, 7);
   const staleBefore = addDays(today, -30);
   const lists: ReviewLists = {
-    expiring: [],
-    missingValidity: [],
     noDepartures: [],
     staleReview: [],
   };
 
   for (const doc of docs) {
     const departures = doc.departures ?? [];
-    const validityDates = [
-      dayPrefix(doc.priceValidUntil),
-      ...departures.map((row) => dayPrefix(row.priceValidUntil)),
-    ].filter((day): day is string => Boolean(day));
-    const soon = validityDates.filter((day) => day <= horizon);
-    if (soon.length > 0) {
-      const earliest = soon.slice().sort()[0];
-      const detail = earliest < today ? `Venció el ${earliest}` : `Vence el ${earliest}`;
-      lists.expiring.push(link(doc, detail));
-    }
-
-    const showsPrice = hasAmount(doc.priceFrom) || departures.some((row) => hasAmount(row.priceFrom));
-    if (!dayPrefix(doc.priceValidUntil) && showsPrice) {
-      lists.missingValidity.push(link(doc, "Sin vigencia de precio cargada"));
-    }
-
     const activeUpcoming = departures.some((row) => {
       const date = dayPrefix(row.date);
       return date != null && date >= today && row.status !== "sold-out";
