@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  CONSULT_DATES_LABEL,
   DESTINOS_SORT_OPTIONS,
   departureBadgeSelectable,
   destinationHasActiveDepartureInMonth,
@@ -10,13 +11,17 @@ import {
   formatDepartureMonthLabel,
   formatHomeDepartureFacts,
   formatHomeDepartureOrigin,
+  getActiveUpcomingDepartures,
   getCardOrigin,
   getDepartureBadge,
   addDaysIso,
   getDepartureMonthKey,
+  getDestinationAvailability,
+  getNearestActiveDeparture,
   getTodayInBuenosAires,
   getTodayIsoInBuenosAires,
   getQuoteSuggestionNames,
+  getUpcomingDepartures,
   listAvailableDepartureMonths,
   readHomeDeparture,
   resolveSelectedDepartureMonth,
@@ -267,7 +272,7 @@ describe("departure month helpers", () => {
 });
 
 describe("getQuoteSuggestionNames", () => {
-  it("keeps catalog order, skips sold-out-only, and respects the limit", () => {
+  it("prioritizes active upcoming in catalog order and backfills remaining published up to limit", () => {
     const catalog = [
       destination({ slug: "a", name: "Alpha", departures: [departure({ status: "sold-out" })] }),
       destination({ slug: "b", name: "Bravo", departures: [departure()] }),
@@ -278,21 +283,200 @@ describe("getQuoteSuggestionNames", () => {
         departures: [departure({ date: "2026-11-01", status: "few-seats" })],
       }),
       destination({ slug: "e", name: "Echo", departures: [departure({ date: "2026-12-01" })] }),
+      destination({ slug: "f", name: "Foxtrot", departures: [departure({ date: "2026-08-01" })] }),
     ];
 
     assert.deepEqual(getQuoteSuggestionNames(catalog, 2, today), ["Bravo", "Delta"]);
-    assert.deepEqual(getQuoteSuggestionNames(catalog, 10, today), ["Bravo", "Delta", "Echo"]);
+    assert.deepEqual(getQuoteSuggestionNames(catalog, 4, today), [
+      "Bravo",
+      "Delta",
+      "Echo",
+      "Alpha",
+    ]);
+    assert.deepEqual(getQuoteSuggestionNames(catalog, 10, today), [
+      "Bravo",
+      "Delta",
+      "Echo",
+      "Alpha",
+      "Charlie",
+      "Foxtrot",
+    ]);
   });
 
-  it("returns an empty list when nothing is bookable", () => {
+  it("keeps published destinations when none have active upcoming dates and returns [] only when catalog is empty", () => {
     assert.deepEqual(
       getQuoteSuggestionNames(
-        [destination({ departures: [departure({ status: "sold-out" })] })],
+        [
+          destination({
+            slug: "sold",
+            name: "Sold Out",
+            departures: [departure({ status: "sold-out" })],
+          }),
+          destination({
+            slug: "past",
+            name: "Solo Pasadas",
+            departures: [departure({ date: "2026-08-01" })],
+          }),
+          destination({ slug: "empty", name: "Sin Salidas", departures: [] }),
+        ],
         6,
         today,
       ),
+      ["Sold Out", "Solo Pasadas", "Sin Salidas"],
+    );
+    assert.deepEqual(getQuoteSuggestionNames([], 6, today), []);
+  });
+});
+
+describe("destination availability and past-only fixtures", () => {
+  const decToday = new Date(2026, 11, 6);
+  const decTodayIso = "2026-12-06";
+
+  const cancunPast = destination({
+    slug: "cancun",
+    name: "Cancún",
+    country: "México",
+    region: "internacional",
+    departures: [departure({ date: "2026-12-03", displayDate: "3 de Diciembre" })],
+  });
+
+  const saltaPast = destination({
+    slug: "salta",
+    name: "Salta",
+    country: "Argentina",
+    region: "nacional",
+    departures: [departure({ date: "2026-10-10", displayDate: "10 de Octubre" })],
+  });
+
+  const mixed = destination({
+    slug: "rio-de-janeiro",
+    name: "Río de Janeiro",
+    country: "Brasil",
+    region: "internacional",
+    departures: [
+      departure({ date: "2026-10-10", displayDate: "10 de Octubre", status: "confirmed" }),
+      departure({ date: "2026-12-20", displayDate: "20 de Diciembre", status: "sold-out" }),
+      departure({ date: "2027-02-15", displayDate: "15 de Febrero", status: "confirmed" }),
+      departure({ date: "2027-01-10", displayDate: "10 de Enero", status: "few-seats" }),
+    ],
+  });
+
+  const laterUpcoming = destination({
+    slug: "bariloche",
+    name: "Bariloche",
+    country: "Argentina",
+    region: "nacional",
+    departures: [departure({ date: "2027-01-20", displayDate: "20 de Enero" })],
+  });
+
+  const noDepartures = destination({
+    slug: "a-medida",
+    name: "Viaje a medida",
+    country: "Argentina",
+    region: "nacional",
+    departures: [],
+  });
+
+  it("treats only-past destinations as consultable without advertising past dates", () => {
+    for (const dest of [cancunPast, saltaPast]) {
+      assert.deepEqual(getDestinationAvailability(dest, decToday), {
+        kind: "consult",
+        label: CONSULT_DATES_LABEL,
+      });
+      assert.equal(CONSULT_DATES_LABEL, "Fechas a consultar");
+      assert.deepEqual(getUpcomingDepartures(dest, decToday), []);
+      assert.deepEqual(getActiveUpcomingDepartures(dest, decToday), []);
+      assert.equal(getNearestActiveDeparture(dest, decToday), undefined);
+      assert.equal(readHomeDeparture(dest, decToday), null);
+    }
+
+    assert.deepEqual(
+      selectHomeDepartures([cancunPast, saltaPast], {
+        today: decTodayIso,
+        zoneOf: homeDepartureZone,
+      }),
       [],
     );
+
+    const sorted = sortDestinations([cancunPast, saltaPast, laterUpcoming], "next-departure", {
+      today: decToday,
+    });
+    assert.deepEqual(
+      sorted.map((d) => d.slug),
+      ["bariloche", "cancun", "salta"],
+    );
+
+    assert.deepEqual(getQuoteSuggestionNames([cancunPast, laterUpcoming, saltaPast], 6, decToday), [
+      "Bariloche",
+      "Cancún",
+      "Salta",
+    ]);
+  });
+
+  it("picks the nearest active future departure for mixed past, sold-out, and unordered future dates", () => {
+    const availability = getDestinationAvailability(mixed, decToday);
+    assert.equal(availability.kind, "upcoming");
+    assert.equal(availability.nextDeparture.date, "2027-01-10");
+    assert.equal(availability.activeCount, 2);
+
+    const sorted = sortDestinations([laterUpcoming, mixed], "next-departure", { today: decToday });
+    assert.deepEqual(
+      sorted.map((d) => d.slug),
+      ["rio-de-janeiro", "bariloche"],
+    );
+
+    const homeCards = selectHomeDepartures([mixed], {
+      today: decTodayIso,
+      zoneOf: homeDepartureZone,
+    });
+    assert.deepEqual(
+      homeCards.map((c) => [c.slug, c.departure.date]),
+      [["rio-de-janeiro", "2027-01-10"]],
+    );
+
+    const mixedWithLeadBlocked = destination({
+      ...mixed,
+      departures: [
+        departure({ date: "2026-12-10", displayDate: "10 de Diciembre", status: "confirmed" }),
+        ...mixed.departures,
+      ],
+    });
+    const leadHomeCards = selectHomeDepartures([mixedWithLeadBlocked], {
+      today: decTodayIso,
+      zoneOf: homeDepartureZone,
+    });
+    assert.deepEqual(
+      leadHomeCards.map((c) => [c.slug, c.departure.date]),
+      [["rio-de-janeiro", "2027-01-10"]],
+    );
+  });
+
+  it("treats destinations with no departures as consultable and keeps them in catalog and quote suggestions", () => {
+    assert.deepEqual(getDestinationAvailability(noDepartures, decToday), {
+      kind: "consult",
+      label: "Fechas a consultar",
+    });
+    assert.equal(readHomeDeparture(noDepartures, decToday), null);
+    assert.deepEqual(
+      selectHomeDepartures([noDepartures], {
+        today: decTodayIso,
+        zoneOf: homeDepartureZone,
+      }),
+      [],
+    );
+
+    const sorted = sortDestinations([noDepartures, cancunPast, laterUpcoming], "next-departure", {
+      today: decToday,
+    });
+    assert.deepEqual(
+      sorted.map((d) => d.slug),
+      ["bariloche", "a-medida", "cancun"],
+    );
+
+    assert.deepEqual(getQuoteSuggestionNames([noDepartures, laterUpcoming], 6, decToday), [
+      "Bariloche",
+      "Viaje a medida",
+    ]);
   });
 });
 

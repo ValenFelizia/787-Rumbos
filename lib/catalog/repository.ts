@@ -7,6 +7,7 @@ import {
   getAllDestinationSlugs as slugsOf,
   getDestinationBySlug as findBySlug,
   getQuoteSuggestionNames as quoteSuggestionsOf,
+  getTodayInBuenosAires,
   getTodayIsoInBuenosAires,
   QUOTE_SUGGESTION_LIMIT,
   selectHomeDepartures,
@@ -56,7 +57,7 @@ export async function getHomeDepartureCards(): Promise<HomeDepartureCard[]> {
 export async function getQuoteSuggestionNames(
   limit = QUOTE_SUGGESTION_LIMIT,
 ): Promise<string[]> {
-  return quoteSuggestionsOf(await getAllDestinations(), limit);
+  return quoteSuggestionsOf(await getAllDestinations(), limit, getTodayInBuenosAires());
 }
 
 export async function getRelatedDestinations(slug: string, limit = 3): Promise<DestinationPage[]> {

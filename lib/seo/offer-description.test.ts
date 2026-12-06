@@ -625,3 +625,83 @@ describe("describeClusterListings", () => {
     assert.ok(text.length <= META_DESCRIPTION_MAX);
   });
 });
+
+describe("past-only, mixed, and empty fixtures as of 2026-12-06", () => {
+  const DEC_TODAY = new Date(2026, 11, 6);
+
+  const cancunPast = listing({
+    slug: "cancun",
+    name: "Cancún",
+    country: "México",
+    typicalInclusions: ["Aéreo", "Hotel All Inclusive", "Traslados"],
+    departures: [departure({ date: "2026-12-03", displayDate: "3 de Diciembre" })],
+  });
+
+  const saltaPast = listing({
+    slug: "salta",
+    name: "Salta",
+    country: "Argentina",
+    region: "nacional",
+    departures: [departure({ date: "2026-10-10", displayDate: "10 de Octubre", transport: "bus" })],
+  });
+
+  const mixed = listing({
+    slug: "rio-de-janeiro",
+    name: "Río de Janeiro",
+    country: "Brasil",
+    departures: [
+      departure({ date: "2026-10-10", displayDate: "10 de Octubre", status: "confirmed" }),
+      departure({ date: "2026-12-20", displayDate: "20 de Diciembre", status: "sold-out" }),
+      departure({ date: "2027-02-15", displayDate: "15 de Febrero", status: "confirmed" }),
+      departure({ date: "2027-01-10", displayDate: "10 de Enero", status: "confirmed" }),
+    ],
+  });
+
+  const noDepartures = listing({
+    slug: "bayahibe",
+    name: "Bayahibe",
+    country: "República Dominicana",
+    departures: [],
+  });
+
+  it("never advertises past dates for destination listings and falls back to WhatsApp consultation", () => {
+    const cancunText = describeDestinationListing(cancunPast, DEC_TODAY);
+    const saltaText = describeDestinationListing(saltaPast, DEC_TODAY);
+    const emptyText = describeDestinationListing(noDepartures, DEC_TODAY);
+
+    assert.doesNotMatch(cancunText, /3 de diciembre|salida /i);
+    assert.match(cancunText, /Consultanos por WhatsApp\.$/);
+
+    assert.doesNotMatch(saltaText, /10 de octubre|salida /i);
+    assert.equal(saltaText, "Salta. Consultanos por WhatsApp.");
+
+    assert.doesNotMatch(emptyText, /salida /i);
+    assert.equal(emptyText, "Bayahibe. Consultanos por WhatsApp.");
+  });
+
+  it("advertises only the nearest active future date for mixed fixtures", () => {
+    const mixedText = describeDestinationListing(mixed, DEC_TODAY);
+    assert.match(mixedText, /Río de Janeiro: salida 10 de enero\./);
+    assert.doesNotMatch(mixedText, /10 de octubre|20 de diciembre|15 de febrero/i);
+    assert.match(mixedText, /Consultanos por WhatsApp\.$/);
+  });
+
+  it("handles past-only, mixed, and empty members in cluster descriptions without past dates", () => {
+    const pastOnlyCluster = describeClusterListings([cancunPast, saltaPast], DEC_TODAY);
+    assert.equal(
+      pastOnlyCluster,
+      "Paquetes: Cancún y Salta. Consultá las próximas salidas.",
+    );
+    assert.doesNotMatch(pastOnlyCluster, /3 de diciembre|10 de octubre/i);
+
+    const emptyCluster = describeClusterListings([noDepartures], DEC_TODAY);
+    assert.equal(
+      emptyCluster,
+      "Paquetes a República Dominicana: Bayahibe. Consultá las próximas salidas.",
+    );
+
+    const mixedCluster = describeClusterListings([cancunPast, mixed, noDepartures], DEC_TODAY);
+    assert.match(mixedCluster, /Próxima salida: Río, 10 de enero\./);
+    assert.doesNotMatch(mixedCluster, /3 de diciembre|10 de octubre|20 de diciembre|15 de febrero/i);
+  });
+});
