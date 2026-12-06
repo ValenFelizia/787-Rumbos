@@ -17,9 +17,6 @@ export interface FeaturedPromo {
   charterText: string;
   title: string;
   description: string;
-  price: string;
-  priceNote: string;
-  taxNote: string;
   imageSrc: string;
   whatsappMsg: string;
   inclusions: { label: string; icon: PromoIcon }[];

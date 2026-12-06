@@ -59,7 +59,7 @@ function PromoFlyer({
   );
 }
 
-function PromoPricingAndCtas({
+function PromoCtas({
   promo,
   whatsappUrl,
   onNavigate,
@@ -69,45 +69,24 @@ function PromoPricingAndCtas({
   onNavigate: () => void;
 }) {
   return (
-    <div className="space-y-3 sm:space-y-4">
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <div className="space-y-0.5">
-          <span className="text-[9px] text-white/70 uppercase font-black tracking-wider block">
-            Tarifa especial desde
-          </span>
-          <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
-            <span className="text-2xl md:text-3xl font-extrabold text-[#dae553]">
-              {promo.price}
-            </span>
-            {promo.priceNote ? (
-              <span className="text-[10px] text-white/60">{promo.priceNote}</span>
-            ) : null}
-          </div>
-        </div>
-        {promo.taxNote ? (
-          <span className="text-[10px] text-white/70 font-medium">{promo.taxNote}</span>
-        ) : null}
-      </div>
-
-      <div className="flex flex-col gap-2.5 sm:flex-row sm:gap-3">
-        <Link
-          href={`/destinos/${promo.slug}`}
-          onClick={onNavigate}
-          className="font-[family-name:var(--font-brand-heading)] inline-flex items-center justify-center gap-2 rounded-xl bg-white hover:bg-white/95 text-[#0b4058] px-5 py-3 text-xs font-black shadow-md transition-all duration-200 active:scale-[0.97] cursor-pointer text-center"
-        >
-          <span>Ver detalles en la web</span>
-          <ArrowRight aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
-        </Link>
-        <a
-          href={whatsappUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="font-[family-name:var(--font-brand-heading)] inline-flex items-center justify-center gap-2 rounded-xl bg-[#25D366] hover:bg-[#1da851] text-white px-5 py-3 text-xs font-black shadow-md transition-all duration-200 active:scale-[0.97] cursor-pointer text-center"
-        >
-          <WhatsAppIcon size={14} className="h-3.5 w-3.5 shrink-0" />
-          <span>Consultar por WhatsApp</span>
-        </a>
-      </div>
+    <div className="flex flex-col gap-2.5 sm:flex-row sm:gap-3">
+      <Link
+        href={`/destinos/${promo.slug}`}
+        onClick={onNavigate}
+        className="font-[family-name:var(--font-brand-heading)] inline-flex items-center justify-center gap-2 rounded-xl bg-white hover:bg-white/95 text-[#0b4058] px-5 py-3 text-xs font-black shadow-md transition-all duration-200 active:scale-[0.97] cursor-pointer text-center"
+      >
+        <span>Ver detalles en la web</span>
+        <ArrowRight aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+      </Link>
+      <a
+        href={whatsappUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="font-[family-name:var(--font-brand-heading)] inline-flex items-center justify-center gap-2 rounded-xl bg-[#25D366] hover:bg-[#1da851] text-white px-5 py-3 text-xs font-black shadow-md transition-all duration-200 active:scale-[0.97] cursor-pointer text-center"
+      >
+        <WhatsAppIcon size={14} className="h-3.5 w-3.5 shrink-0" />
+        <span>Consultar por WhatsApp</span>
+      </a>
     </div>
   );
 }
@@ -224,9 +203,9 @@ export function SpecialPromo({ promo }: { promo: FeaturedPromo | null }) {
               </div>
             </div>
 
-            {/* Precio + CTAs — solo desktop (en mobile van al footer sticky) */}
+            {/* CTAs — solo desktop (en mobile van al footer sticky) */}
             <div className="mt-5 hidden border-t border-white/10 pt-4 lg:block">
-              <PromoPricingAndCtas promo={promo} whatsappUrl={whatsappUrl} onNavigate={closeModal} />
+              <PromoCtas promo={promo} whatsappUrl={whatsappUrl} onNavigate={closeModal} />
             </div>
           </div>
 
@@ -240,9 +219,9 @@ export function SpecialPromo({ promo }: { promo: FeaturedPromo | null }) {
           </div>
         </div>
 
-        {/* Footer sticky — solo mobile: precio + CTAs siempre visibles */}
+        {/* Footer sticky — solo mobile: CTAs siempre visibles */}
         <div className="relative z-10 shrink-0 border-t border-white/10 bg-[#0b4058]/95 px-5 py-4 backdrop-blur-sm sm:px-8 lg:hidden">
-          <PromoPricingAndCtas promo={promo} whatsappUrl={whatsappUrl} onNavigate={closeModal} />
+          <PromoCtas promo={promo} whatsappUrl={whatsappUrl} onNavigate={closeModal} />
         </div>
       </dialog>
     </>

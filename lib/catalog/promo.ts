@@ -1,11 +1,8 @@
 import { unstable_cache } from "next/cache";
 import { getPayload } from "payload";
 import config from "@payload-config";
-import { isPriceExpired, getTodayLocal } from "@/lib/catalog/logic";
 import { resolveMediaUrl, type MediaLike } from "@/lib/catalog/media-url";
 import type { FeaturedPromo, PromoIcon } from "@/lib/catalog/types";
-
-const CONSULT_PRICE = "Consultá precio actualizado";
 
 const PROMO_ICONS: readonly PromoIcon[] = ["plane", "calendar", "ticket", "map-pin"];
 
@@ -22,10 +19,6 @@ export type FeaturedPromoDoc = {
   charterText?: string | null;
   title?: string | null;
   description?: string | null;
-  price?: string | null;
-  priceNote?: string | null;
-  taxNote?: string | null;
-  priceValidUntil?: string | null;
   image?: MediaLike | number | string | null;
   whatsappMsg?: string | null;
   inclusions?: { label?: string | null; icon?: string | null }[] | null;
@@ -47,16 +40,8 @@ function isPromoIcon(value: string | null | undefined): value is PromoIcon {
   return PROMO_ICONS.some((icon) => icon === value);
 }
 
-/**
- * Documento publicado → objeto de la home.
- * Sin vigencia el precio se muestra. Si `priceValidUntil` venció, el monto
- * pasa a «Consultá precio actualizado» y se vacían las notas.
- * `today` se inyecta en tests; en el sitio es la fecha local.
- */
-export function mapFeaturedPromo(
-  doc: FeaturedPromoDoc | null | undefined,
-  today = getTodayLocal(),
-): FeaturedPromo | null {
+/** Documento publicado → objeto de la home. Los campos de precio del global no se leen (D-016). */
+export function mapFeaturedPromo(doc: FeaturedPromoDoc | null | undefined): FeaturedPromo | null {
   if (!doc || doc.enabled === false) return null;
 
   const slug = destinationSlug(doc.destination);
@@ -69,7 +54,6 @@ export function mapFeaturedPromo(
     return [{ label: row.label, icon: row.icon }];
   });
 
-  const expired = isPriceExpired(doc.priceValidUntil, today);
   return {
     slug,
     endsAt,
@@ -78,9 +62,6 @@ export function mapFeaturedPromo(
     charterText: doc.charterText ?? "",
     title: doc.title ?? "",
     description: doc.description ?? "",
-    price: expired ? CONSULT_PRICE : (doc.price ?? ""),
-    priceNote: expired ? "" : (doc.priceNote ?? ""),
-    taxNote: expired ? "" : (doc.taxNote ?? ""),
     imageSrc,
     whatsappMsg: doc.whatsappMsg ?? "",
     inclusions,
@@ -97,7 +78,19 @@ async function loadFeaturedPromo(): Promise<FeaturedPromo | null> {
   return mapFeaturedPromo(doc as FeaturedPromoDoc);
 }
 
-export const getFeaturedPromo = unstable_cache(loadFeaturedPromo, ["promo"], {
+const loadCachedFeaturedPromo = unstable_cache(loadFeaturedPromo, ["promo"], {
   tags: ["promo"],
   revalidate: 86_400,
 });
+
+/**
+ * Barra de promo de la home y su badge en `/destinos`. Apagada por D-016: el
+ * global sigue en el admin, pero el sitio no lo lee. Para reactivarla, pasá
+ * esto a `true` y revisá que el texto del global no traiga montos.
+ */
+export const FEATURED_PROMO_ON = false;
+
+export async function getFeaturedPromo(): Promise<FeaturedPromo | null> {
+  if (!FEATURED_PROMO_ON) return null;
+  return loadCachedFeaturedPromo();
+}
