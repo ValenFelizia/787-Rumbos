@@ -1,15 +1,18 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Bus, Plane } from "lucide-react";
-import { SecondaryCta } from "@/components/conversion";
 import {
   formatDepartureDay,
   formatHomeDepartureFacts,
   formatHomeDepartureOrigin,
   type HomeDepartureCard,
 } from "@/lib/catalog/logic";
-import { waHref } from "@/lib/wa-recipe";
-import { SalidasQuoteButton } from "./ProximasActions";
+import {
+  ProximasLink,
+  ProximasWaCta,
+  SalidasGridWaCta,
+  SalidasQuoteButton,
+} from "./ProximasActions";
 
 /** Columns follow the card count so three cards never leave an empty fourth slot. */
 const GRID_LAYOUT = {
@@ -55,20 +58,20 @@ export function FeaturedDestinations({ cards }: { cards: HomeDepartureCard[] }) 
 
       {layout ? (
         <div className={`grid gap-8 ${layout.grid}`}>
-          {cards.map((card) => {
+          {cards.map((card, index) => {
             const { departure } = card;
             const [dateFact, ...details] = formatHomeDepartureFacts(departure);
             const originLine = formatHomeDepartureOrigin(departure.origin);
             const TransportIcon = departure.transport === "aereo" || departure.transport === "mix" ? Plane : Bus;
-            const fichaHref = `/destinos/${card.slug}`;
+            const track = { destino: card.slug, slot: index + 1, href: `/destinos/${card.slug}` };
 
             return (
               <article
                 key={card.slug}
                 className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[#0b4058]/10 bg-white shadow-sm shadow-[#0b4058]/5 transition-colors duration-200 hover:border-[#0b4058]/25"
               >
-                <Link
-                  href={fichaHref}
+                <ProximasLink
+                  {...track}
                   className="relative block h-56 w-full overflow-hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b4058]"
                 >
                   <Image
@@ -85,17 +88,17 @@ export function FeaturedDestinations({ cards }: { cards: HomeDepartureCard[] }) 
                   >
                     {card.region === "nacional" ? "Nacional" : "Internacional"}
                   </div>
-                </Link>
+                </ProximasLink>
 
                 <div className="p-5 flex-1 flex flex-col justify-between gap-5">
                   <div className="space-y-2">
                     <h3 className="font-[family-name:var(--font-brand-heading)] text-xl font-bold tracking-tight text-[#0b4058] group-hover:text-[#006183] transition-colors duration-200">
-                      <Link
-                        href={fichaHref}
+                      <ProximasLink
+                        {...track}
                         className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b4058]"
                       >
                         {card.name}
-                      </Link>
+                      </ProximasLink>
                     </h3>
                     <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm text-[#0b4058]/80">
                       <TransportIcon className="h-3.5 w-3.5 shrink-0 text-[#006183]" aria-hidden />
@@ -111,22 +114,18 @@ export function FeaturedDestinations({ cards }: { cards: HomeDepartureCard[] }) 
                   </div>
 
                   <div className="space-y-3 pt-4 border-t border-[#0b4058]/5">
-                    <Link
-                      href={fichaHref}
+                    <ProximasLink
+                      {...track}
                       className="font-[family-name:var(--font-brand-heading)] flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#0b4058] hover:bg-[#006183] text-white py-2.5 text-xs font-bold transition-all duration-200 active:scale-[0.96]"
                     >
                       <span>Ver fechas y valores</span>
                       <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
-                    </Link>
-                    <SecondaryCta
-                      size="full"
-                      label="Consultar esta salida"
-                      href={waHref({
-                        id: "home-card",
-                        destinationName: card.name,
-                        displayDate: formatDepartureDay(departure.displayDate),
-                      })}
-                      aria-label={`Consultar esta salida a ${card.name} por WhatsApp`}
+                    </ProximasLink>
+                    <ProximasWaCta
+                      destino={card.slug}
+                      slot={index + 1}
+                      destinationName={card.name}
+                      displayDate={formatDepartureDay(departure.displayDate)}
                     />
                   </div>
                 </div>
@@ -147,11 +146,7 @@ export function FeaturedDestinations({ cards }: { cards: HomeDepartureCard[] }) 
         </div>
         <div className="mt-6 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
           <SalidasQuoteButton />
-          <SecondaryCta
-            href={waHref({ id: "home-grid" })}
-            aria-label="Escribinos por WhatsApp — abre el chat directo"
-            className="font-bold"
-          />
+          <SalidasGridWaCta />
         </div>
         <Link
           href="/destinos"

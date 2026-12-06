@@ -4,7 +4,7 @@
  */
 import { track } from "@vercel/analytics";
 
-export type AnalyticsEvent = readonly [name: string, props: Record<string, string>];
+export type AnalyticsEvent = readonly [name: string, props: Record<string, string | number>];
 
 export type WaSurface =
   | "nav"
@@ -49,4 +49,21 @@ export function rumboClickEvent(tile: RumboTile): AnalyticsEvent {
 
 export function trackRumboClick(tile: RumboTile): void {
   track(...rumboClickEvent(tile));
+}
+
+export type ProximasClickProps = {
+  /** Destination slug. */
+  destino: string;
+  /** 1-based position in the row. */
+  slot: number;
+  /** `ficha`: image, title or «Ver fechas y valores». `wa`: «Consultar esta salida». */
+  accion: "ficha" | "wa";
+};
+
+export function proximasClickEvent({ destino, slot, accion }: ProximasClickProps): AnalyticsEvent {
+  return ["proximas_click", { destino, slot, accion }];
+}
+
+export function trackProximasClick(props: ProximasClickProps): void {
+  track(...proximasClickEvent(props));
 }

@@ -65,4 +65,11 @@ describe("buildQuoteWhatsAppMessage", () => {
       `${untagged}\n(Web - Rumbos Home)`,
     );
   });
+
+  it("ends with Salidas Home when the Próximas salidas closing opened the modal", () => {
+    assert.equal(
+      buildQuoteWhatsAppMessage({ ...input, origin: "Salidas Home" }),
+      `${untagged}\n(Web - Salidas Home)`,
+    );
+  });
 });

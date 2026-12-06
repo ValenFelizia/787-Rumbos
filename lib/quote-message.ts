@@ -4,7 +4,7 @@
  */
 
 /** Superficie que abrió el modal; sin origen, el mensaje no lleva marca. */
-export type QuoteModalOrigin = "Rumbos Home";
+export type QuoteModalOrigin = "Rumbos Home" | "Salidas Home";
 
 export type QuoteMessageInput = {
   destino: string;
