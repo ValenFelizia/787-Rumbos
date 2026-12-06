@@ -12,7 +12,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { getPayload } from "payload";
 import config from "../payload.config";
-import { isPriceExpired, whatsappDestinoFaq } from "../lib/catalog/logic";
+import { getTodayLocal, whatsappDestinoFaq } from "../lib/catalog/logic";
 import { mapDestination, type DestinationDoc } from "../lib/catalog/map";
 import { mapFeaturedPromo, type FeaturedPromoDoc } from "../lib/catalog/promo";
 import type { DestinationPage, FeaturedPromo } from "../lib/catalog/types";
@@ -129,7 +129,7 @@ const actualNormalized = normalizeCatalogImages(normalizedActual, promo);
 const differences: string[] = [];
 diffAt("destinations", expectedNormalized.destinations, actualNormalized.destinations, differences);
 diffAt("promo", expectedNormalized.promo, actualNormalized.promo, differences);
-if (promo && isPriceExpired(promo.endsAt)) {
+if (promo && new Date(`${promo.endsAt}T00:00:00`) < getTodayLocal()) {
   differences.push(`promo.endsAt: ${promo.endsAt} is in the past; reseed the fixture`);
 }
 

@@ -1,6 +1,5 @@
 import type { DepartureListing, DestinationListing } from "@/lib/catalog/listing";
 import {
-  formatShownMoney,
   getActiveUpcomingDepartures,
   getTodayLocal,
   readHomeDeparture,
@@ -13,7 +12,6 @@ type OfferDeparture = DepartureListing & { program?: string };
 
 export type OfferDescriptionInput = Omit<DestinationListing, "departures"> & {
   typicalInclusions?: readonly string[];
-  priceNote?: string;
   departures: OfferDeparture[];
 };
 
@@ -41,9 +39,8 @@ const BANNED: readonly RegExp[] = [
   /v[ií]a tac/i,
 ];
 
-const CONSULT_CLAUSE = "Consultá salidas y precio.";
-const WHATSAPP_PRICED = "Consultanos por WhatsApp.";
-const WHATSAPP_UNPRICED = "Consultá el precio por WhatsApp.";
+const CONSULT_CLAUSE = "Consultá las próximas salidas.";
+const WHATSAPP = "Consultanos por WhatsApp.";
 const ALL_INCLUSIVE = /all[\s-]*inclusive/i;
 const AIR_WORD = /a[eé]reos?|vuelos?|charter/i;
 const HOTEL_WORD = /hotels?|alojamientos?/i;
@@ -51,16 +48,7 @@ const TRANSFER_WORD = /traslados?/i;
 const EVENT_PACKAGE =
   /(?:^|[^a-z0-9])(?:f1|grand[\s-]*premio|formula[\s-]*1)(?:[^a-z0-9]|$)/;
 
-type ShownMoney = {
-  currency: "ARS" | "USD";
-  amount: number;
-  quotedAs: "desde" | "final";
-};
-
-type Quote =
-  | { kind: "priced"; dateIso: string; dateLabel: string; money: ShownMoney }
-  | { kind: "unpriced"; dateIso: string; dateLabel: string }
-  | { kind: "none" };
+type Quote = { kind: "dated"; dateIso: string; dateLabel: string } | { kind: "none" };
 
 type Ficha = {
   name: string;
@@ -77,10 +65,10 @@ type Hub = {
   middle: string;
 };
 
-type PricedRow = {
+type DatedRow = {
   index: number;
   name: string;
-  quote: Extract<Quote, { kind: "priced" }>;
+  quote: Extract<Quote, { kind: "dated" }>;
   view: HomeDepartureView;
 };
 
@@ -102,7 +90,7 @@ export function describeDestinationListing(
     name: dest.name,
     quote,
     middle,
-    whatsapp: quote.kind === "priced" ? WHATSAPP_PRICED : WHATSAPP_UNPRICED,
+    whatsapp: WHATSAPP,
   });
 }
 
@@ -112,7 +100,7 @@ export function describeClusterListings(
 ): string {
   const pool = membersInClusterOrder.filter((member) => !isEventPackage(member));
   const country = sharedCountry(pool);
-  const winner = pickEarliestPriced(pricedRows(pool, today));
+  const winner = pickEarliest(datedRows(pool, today));
   const winnerDest = winner ? pool[winner.index] : undefined;
   const nextName = winner ? hubPlaceLabel(winner.name) : "";
   return finishHub({
@@ -142,7 +130,7 @@ function intentFacts(
 ): IntentFacts {
   const quoted = view ? quotedDeparture(dest, view, today) : undefined;
   const inclusions = dest.typicalInclusions ?? [];
-  const texts = [quoted?.note, quoted?.program, dest.priceNote, ...inclusions].filter(
+  const texts = [quoted?.note, quoted?.program, ...inclusions].filter(
     (text): text is string => typeof text === "string" && text.trim().length > 0,
   );
   return {
@@ -161,15 +149,12 @@ function quotedDeparture(
   return getActiveUpcomingDepartures(dest, today)
     .filter((dep) => dep.date === view.dateIso)
     .slice()
-    .sort(hotelPackageBeforeLowerPrice)[0];
+    .sort(hotelPackageFirst)[0];
 }
 
-function hotelPackageBeforeLowerPrice(
-  a: { stayLabel?: string; priceFrom?: number },
-  b: { stayLabel?: string; priceFrom?: number },
-): number {
+function hotelPackageFirst(a: { stayLabel?: string }, b: { stayLabel?: string }): number {
   if (Boolean(a.stayLabel) !== Boolean(b.stayLabel)) return a.stayLabel ? 1 : -1;
-  return (a.priceFrom ?? Number.POSITIVE_INFINITY) - (b.priceFrom ?? Number.POSITIVE_INFINITY);
+  return 0;
 }
 
 function evidencedNouns(facts: IntentFacts): string[] {
@@ -303,19 +288,7 @@ function toQuote(view: HomeDepartureView | null): Quote {
   if (!view) return { kind: "none" };
   const dateLabel = labelFor(view.dateIso, view.displayDate);
   if (!dateLabel) return { kind: "none" };
-  if (view.price.kind === "amount" && Number.isFinite(view.price.amount)) {
-    return {
-      kind: "priced",
-      dateIso: view.dateIso,
-      dateLabel,
-      money: {
-        currency: view.price.currency,
-        amount: view.price.amount,
-        quotedAs: view.price.quotedAs,
-      },
-    };
-  }
-  return { kind: "unpriced", dateIso: view.dateIso, dateLabel };
+  return { kind: "dated", dateIso: view.dateIso, dateLabel };
 }
 
 function isBanned(text: string): boolean {
@@ -325,14 +298,7 @@ function isBanned(text: string): boolean {
 function renderFicha(sentence: Ficha): string {
   const parts: string[] = [];
   switch (sentence.quote.kind) {
-    case "priced": {
-      const money = formatShownMoney(sentence.quote.money.currency, sentence.quote.money.amount);
-      parts.push(
-        `${sentence.name}: salida ${sentence.quote.dateLabel}, ${sentence.quote.money.quotedAs} ${money} por persona.`,
-      );
-      break;
-    }
-    case "unpriced":
+    case "dated":
       parts.push(`${sentence.name}: salida ${sentence.quote.dateLabel}.`);
       break;
     case "none":
@@ -351,20 +317,6 @@ function fichaTexts(sentence: Ficha): string[] {
   }
   if (sentence.middle) {
     texts.push(renderFicha({ ...sentence, middle: "", whatsapp: "" }));
-  }
-  if (sentence.quote.kind === "priced") {
-    texts.push(
-      renderFicha({
-        name: sentence.name,
-        quote: {
-          kind: "unpriced",
-          dateIso: sentence.quote.dateIso,
-          dateLabel: sentence.quote.dateLabel,
-        },
-        middle: sentence.middle,
-        whatsapp: "",
-      }),
-    );
   }
   if (sentence.quote.kind !== "none") {
     texts.push(
@@ -406,15 +358,7 @@ function renderHub(sentence: Hub): string {
     sentence.beaches.length > 0 ? `${heading}: ${joinList(sentence.beaches)}` : heading;
   const parts: string[] = [];
   switch (sentence.quote.kind) {
-    case "priced": {
-      const money = formatShownMoney(sentence.quote.money.currency, sentence.quote.money.amount);
-      const dest = sentence.nextName || "destino";
-      parts.push(
-        `${place}. Próxima salida: ${dest}, ${sentence.quote.dateLabel}, ${sentence.quote.money.quotedAs} ${money}.`,
-      );
-      break;
-    }
-    case "unpriced": {
+    case "dated": {
       const dest = sentence.nextName || "destino";
       parts.push(`${place}. Próxima salida: ${dest}, ${sentence.quote.dateLabel}.`);
       break;
@@ -507,20 +451,20 @@ function sharedCountry(members: readonly OfferDescriptionInput[]): string | unde
   return members.every((member) => normalizeWords(member.country) === first) ? first : undefined;
 }
 
-function pricedRows(members: readonly OfferDescriptionInput[], today: Date): PricedRow[] {
-  const rows: PricedRow[] = [];
+function datedRows(members: readonly OfferDescriptionInput[], today: Date): DatedRow[] {
+  const rows: DatedRow[] = [];
   for (let index = 0; index < members.length; index++) {
     const dest = members[index];
     if (!dest) continue;
     const view = readHomeDeparture(dest, today);
     const quote = toQuote(view);
-    if (!view || quote.kind !== "priced") continue;
+    if (!view || quote.kind !== "dated") continue;
     rows.push({ index, name: dest.name, quote, view });
   }
   return rows;
 }
 
-function pickEarliestPriced(rows: readonly PricedRow[]): PricedRow | undefined {
+function pickEarliest(rows: readonly DatedRow[]): DatedRow | undefined {
   return rows.slice().sort((a, b) => {
     if (a.quote.dateIso < b.quote.dateIso) return -1;
     if (a.quote.dateIso > b.quote.dateIso) return 1;

@@ -14,13 +14,13 @@ import {
 const TODAY = new Date(2026, 9, 21);
 
 const PORTO =
-  "Porto de Galinhas: salida 8 de enero, desde USD 1.670 por persona. Aéreo, hotel y traslados incluidos. Consultanos por WhatsApp.";
+  "Porto de Galinhas: salida 8 de enero. Aéreo, hotel y traslados incluidos. Consultanos por WhatsApp.";
 const RIO =
-  "Río de Janeiro: salida 30 de diciembre, desde USD 1.719 por persona. Aéreo, hotel y traslados incluidos. Consultanos por WhatsApp.";
+  "Río de Janeiro: salida 30 de diciembre. Aéreo, hotel y traslados incluidos. Consultanos por WhatsApp.";
 const CATARATAS =
-  "Cataratas del Iguazú: salida 18 de noviembre, desde $620.000 por persona. Hotel y traslados incluidos. Consultanos por WhatsApp.";
+  "Cataratas del Iguazú: salida 18 de noviembre. Hotel y traslados incluidos. Consultanos por WhatsApp.";
 const BRASIL =
-  "Paquetes a Brasil: Río, Porto de Galinhas, Camboriú y Salvador. Próxima salida: Salvador, 26 de diciembre, desde USD 1.545. Aéreo, hotel y traslados.";
+  "Paquetes a Brasil: Río, Porto de Galinhas, Camboriú y Salvador. Próxima salida: Salvador, 26 de diciembre. Aéreo, hotel y traslados.";
 
 function departure(overrides: Partial<DepartureListing> = {}): DepartureListing {
   return {
@@ -40,7 +40,6 @@ function listing(overrides: Partial<OfferDescriptionInput> = {}): OfferDescripti
     country: "Brasil",
     region: "internacional",
     heroImage: "/destinos/playa.jpg",
-    currency: "USD",
     departures: [departure()],
     ...overrides,
   };
@@ -69,7 +68,7 @@ describe("describeDestinationListing", () => {
     assert.equal(rioText, RIO);
     assert.equal(cataratasText, CATARATAS);
     for (const text of [portoText, rioText, cataratasText]) {
-      assert.ok(text.length >= 100 && text.length <= META_DESCRIPTION_MAX);
+      assert.ok(text.length >= 90 && text.length <= META_DESCRIPTION_MAX);
       assert.equal(META_DESCRIPTION_MAX, 155);
       assert.match(text, /: salida /);
       assert.match(text, / de (enero|noviembre|diciembre)/);
@@ -115,18 +114,15 @@ describe("describeDestinationListing", () => {
     assert.equal(JSON.stringify(porto.departures), before);
   });
 
-  it("names the nearest unpriced date and leaves the later fare out", () => {
+  it("names the nearest date", () => {
     const text = describeDestinationListing(
       listing({
         name: "Río de Janeiro",
-        priceFrom: 980,
         departures: [
           departure({ date: "2026-11-01", displayDate: "1 de Noviembre" }),
           departure({
             date: "2026-12-30",
             displayDate: "30 de Diciembre",
-            priceFrom: 1719,
-            currency: "USD",
           }),
         ],
       }),
@@ -134,79 +130,26 @@ describe("describeDestinationListing", () => {
     );
     assert.equal(
       text,
-      "Río de Janeiro: salida 1 de noviembre. Aéreo incluidos. Consultá el precio por WhatsApp.",
+      "Río de Janeiro: salida 1 de noviembre. Aéreo incluidos. Consultanos por WhatsApp.",
     );
     assert.doesNotMatch(text, /1719|980/);
     assert.doesNotMatch(text, /desde córdoba/i);
   });
 
-  it("prints the nearer fare when a later departure is cheaper", () => {
+  it("invites a WhatsApp chat when the listing has no departure", () => {
     const text = describeDestinationListing(
-      listing({
-        name: "Cerca",
-        departures: [
-          departure({ priceFrom: 2000, currency: "USD" }),
-          departure({
-            date: "2026-12-01",
-            displayDate: "1 de Diciembre",
-            priceFrom: 900,
-            currency: "USD",
-          }),
-        ],
-      }),
+      listing({ name: "Camboriú", departures: [] }),
       TODAY,
     );
-    assert.equal(
-      text,
-      "Cerca: salida 1 de noviembre, desde USD 2.000 por persona. Aéreo incluidos. Consultanos por WhatsApp.",
-    );
-  });
-
-  it("prints final for a closed fare", () => {
-    const text = describeDestinationListing(
-      listing({
-        name: "Cerrado",
-        departures: [departure({ priceFrom: 850, currency: "USD", priceIsFinal: true })],
-      }),
-      TODAY,
-    );
-    assert.equal(
-      text,
-      "Cerrado: salida 1 de noviembre, final USD 850 por persona. Aéreo incluidos. Consultanos por WhatsApp.",
-    );
-    assert.doesNotMatch(text, /desde/);
-  });
-
-  it("asks for a price when the listing has no departure", () => {
-    const text = describeDestinationListing(
-      listing({ name: "Camboriú", priceFrom: 599, departures: [] }),
-      TODAY,
-    );
-    assert.equal(text, "Camboriú. Consultá el precio por WhatsApp.");
+    assert.equal(text, "Camboriú. Consultanos por WhatsApp.");
     assert.doesNotMatch(text, /599/);
-  });
-
-  it("treats a non-finite amount as unpriced", () => {
-    for (const amount of [Number.NaN, Number.POSITIVE_INFINITY]) {
-      const text = describeDestinationListing(
-        listing({
-          departures: [departure({ priceFrom: amount, currency: "USD" })],
-        }),
-        TODAY,
-      );
-      assert.equal(
-        text,
-        "Playa: salida 1 de noviembre. Aéreo incluidos. Consultá el precio por WhatsApp.",
-      );
-      assert.doesNotMatch(text, /NaN|Infinity/);
-    }
   });
 
   it("does not copy a wholesaler note or a dual-origin note", () => {
     const bariloche = describeDestinationListing(
       listing({
         name: "Mendoza",
-        departures: [departure({ note: "Vía Bariloche", priceFrom: 100, currency: "USD" })],
+        departures: [departure({ note: "Vía Bariloche"})],
       }),
       TODAY,
     );
@@ -214,18 +157,18 @@ describe("describeDestinationListing", () => {
       listing({
         name: "Mendoza",
         departures: [
-          departure({ note: "Andes. Córdoba o Ezeiza", priceFrom: 100, currency: "USD" }),
+          departure({ note: "Andes. Córdoba o Ezeiza"}),
         ],
       }),
       TODAY,
     );
     assert.equal(
       bariloche,
-      "Mendoza: salida 1 de noviembre, desde USD 100 por persona. Aéreo incluidos. Consultanos por WhatsApp.",
+      "Mendoza: salida 1 de noviembre. Aéreo incluidos. Consultanos por WhatsApp.",
     );
     assert.equal(
       andes,
-      "Mendoza: salida 1 de noviembre, desde USD 100 por persona. Aéreo incluidos. Consultanos por WhatsApp.",
+      "Mendoza: salida 1 de noviembre. Aéreo incluidos. Consultanos por WhatsApp.",
     );
     assert.doesNotMatch(andes, /desde córdoba|andes|ezeiza/i);
     assert.doesNotMatch(bariloche, /bariloche/i);
@@ -238,8 +181,6 @@ describe("describeDestinationListing", () => {
         departures: [
           departure({
             note: "Vía Bariloche. All Inclusive",
-            priceFrom: 100,
-            currency: "USD",
           }),
         ],
       }),
@@ -247,7 +188,7 @@ describe("describeDestinationListing", () => {
     );
     assert.equal(
       text,
-      "Cancún: salida 1 de noviembre, desde USD 100 por persona. 7 noches All Inclusive. Consultanos por WhatsApp.",
+      "Cancún: salida 1 de noviembre. 7 noches All Inclusive. Consultanos por WhatsApp.",
     );
     assert.doesNotMatch(text, /bariloche/i);
   });
@@ -257,32 +198,27 @@ describe("describeDestinationListing", () => {
       listing({
         name: "Cancún",
         typicalInclusions: ["Aéreo desde Córdoba", "Hotel All Inclusive", "Traslados"],
-        departures: [departure({ priceFrom: 1850, currency: "USD" })],
+        departures: [departure()],
       }),
       TODAY,
     );
     assert.equal(
       text,
-      "Cancún: salida 1 de noviembre, desde USD 1.850 por persona. 7 noches All Inclusive. Consultanos por WhatsApp.",
+      "Cancún: salida 1 de noviembre. 7 noches All Inclusive. Consultanos por WhatsApp.",
     );
     assert.doesNotMatch(text, /Paquete con|córdoba/i);
   });
 
-  it("reads All Inclusive from the hotel row the price quotes, not from a same-day solo aéreo", () => {
+  it("reads All Inclusive from the hotel row, not from a same-day solo aéreo", () => {
     const ignored = describeDestinationListing(
       listing({
         name: "Salvador",
         departures: [
           departure({
-            priceFrom: 850,
-            currency: "USD",
             stayLabel: "Sin hotel",
-            priceIsFinal: true,
             note: "All Inclusive solo",
           }),
           departure({
-            priceFrom: 1284,
-            currency: "USD",
             note: "8 noches con desayuno",
           }),
         ],
@@ -291,7 +227,7 @@ describe("describeDestinationListing", () => {
     );
     assert.equal(
       ignored,
-      "Salvador: salida 1 de noviembre, desde USD 1.284 por persona. Aéreo incluidos. Consultanos por WhatsApp.",
+      "Salvador: salida 1 de noviembre. Aéreo incluidos. Consultanos por WhatsApp.",
     );
     assert.doesNotMatch(ignored, /All Inclusive|final/);
 
@@ -300,16 +236,11 @@ describe("describeDestinationListing", () => {
         name: "Salvador",
         departures: [
           departure({
-            priceFrom: 850,
-            currency: "USD",
             stayLabel: "Sin hotel",
-            priceIsFinal: true,
             note: "Solo aéreo",
           }),
           {
             ...departure({
-              priceFrom: 1284,
-              currency: "USD",
               note: "8 noches con desayuno",
             }),
             program: "Grand Palladium All Inclusive",
@@ -320,7 +251,7 @@ describe("describeDestinationListing", () => {
     );
     assert.equal(
       quoted,
-      "Salvador: salida 1 de noviembre, desde USD 1.284 por persona. 7 noches All Inclusive. Consultanos por WhatsApp.",
+      "Salvador: salida 1 de noviembre. 7 noches All Inclusive. Consultanos por WhatsApp.",
     );
   });
 
@@ -328,7 +259,7 @@ describe("describeDestinationListing", () => {
     const partial = describeDestinationListing(
       listing({
         typicalInclusions: ["Traslados in/out"],
-        departures: [departure({ priceFrom: 100, currency: "USD" })],
+        departures: [departure()],
       }),
       TODAY,
     );
@@ -336,18 +267,18 @@ describe("describeDestinationListing", () => {
       listing({
         name: "Termas",
         departures: [
-          departure({ transport: "bus", nights: 4, priceFrom: 100, currency: "USD" }),
+          departure({ transport: "bus", nights: 4}),
         ],
       }),
       TODAY,
     );
     assert.equal(
       partial,
-      "Playa: salida 1 de noviembre, desde USD 100 por persona. Aéreo y traslados incluidos. Consultanos por WhatsApp.",
+      "Playa: salida 1 de noviembre. Aéreo y traslados incluidos. Consultanos por WhatsApp.",
     );
     assert.equal(
       nightsOnly,
-      "Termas: salida 1 de noviembre, desde USD 100 por persona. 4 noches. Consultanos por WhatsApp.",
+      "Termas: salida 1 de noviembre. 4 noches. Consultanos por WhatsApp.",
     );
   });
 
@@ -355,14 +286,14 @@ describe("describeDestinationListing", () => {
     const named = describeDestinationListing(
       listing({
         name: "Playa desde Córdoba",
-        departures: [departure({ priceFrom: 100, currency: "USD" })],
+        departures: [departure()],
       }),
       TODAY,
     );
     const wholesaler = describeDestinationListing(
       listing({
         name: "Vía  Bariloche",
-        departures: [departure({ priceFrom: 100, currency: "USD" })],
+        departures: [departure()],
       }),
       TODAY,
     );
@@ -378,8 +309,6 @@ describe("describeDestinationListing", () => {
           departure({
             date: "2026-11-05",
             displayDate: "sale con Via Tac",
-            priceFrom: 100,
-            currency: "USD",
           }),
         ],
       }),
@@ -387,52 +316,17 @@ describe("describeDestinationListing", () => {
     );
     assert.equal(
       text,
-      "Playa: salida 5 de noviembre, desde USD 100 por persona. Aéreo incluidos. Consultanos por WhatsApp.",
+      "Playa: salida 5 de noviembre. Aéreo incluidos. Consultanos por WhatsApp.",
     );
     assert.doesNotMatch(text, /tac/i);
   });
 
-  it("drops the WhatsApp clause before it drops the price", () => {
-    const name = playas(16);
-    const text = describeDestinationListing(
-      listing({
-        name,
-        departures: [departure({ priceFrom: 10_000_000, currency: "USD" })],
-      }),
-      TODAY,
-    );
-    assert.equal(
-      text,
-      `Playa Playa Playa Playa Playa Playa Playa Playa Playa Playa Playa Playa Playa Playa Playa Playa: salida 1 de noviembre, desde USD 10.000.000 por persona.`,
-    );
-    assert.equal(text.includes("WhatsApp"), false);
-    assert.ok(text.length <= META_DESCRIPTION_MAX);
-  });
-
-  it("drops money before it drops the date when the priced line still exceeds 155", () => {
-    const name = playas(17);
-    const text = describeDestinationListing(
-      listing({
-        name,
-        departures: [departure({ priceFrom: 10_000_000, currency: "USD" })],
-      }),
-      TODAY,
-    );
-    assert.equal(
-      text,
-      "Playa Playa Playa Playa Playa Playa Playa Playa Playa Playa Playa Playa Playa Playa Playa Playa Playa: salida 1 de noviembre. Aéreo incluidos.",
-    );
-    assert.equal(text.length <= META_DESCRIPTION_MAX, true);
-    assert.equal(text.includes("USD 10.000.000"), false);
-    assert.equal(text.includes("10.000.000"), false);
-  });
-
-  it("keeps the date when an unpriced middle still fits under 155", () => {
+  it("keeps the date when the middle still fits under 155", () => {
     const name = playas(18);
     const text = describeDestinationListing(
       listing({
         name,
-        departures: [departure({ priceFrom: 10_000_000, currency: "USD" })],
+        departures: [departure()],
       }),
       TODAY,
     );
@@ -446,18 +340,14 @@ describe("describeDestinationListing", () => {
   });
 
   it("cuts on a word boundary with no ellipsis", () => {
-    const name = playas(22);
+    const name = playas(25);
     const full = `${name}.`;
     const text = describeDestinationListing(
       listing({
         name,
-        departures: [departure({ priceFrom: 1670, currency: "USD" })],
+        departures: [departure()],
       }),
       TODAY,
-    );
-    assert.equal(
-      text,
-      "Playa Playa Playa Playa Playa Playa Playa Playa Playa Playa Playa Playa Playa Playa Playa Playa Playa Playa Playa Playa Playa Playa.",
     );
     assert.equal(text.includes("..."), false);
     assert.equal(text.includes("…"), false);
@@ -470,18 +360,18 @@ describe("describeDestinationListing", () => {
     const text = describeDestinationListing(
       listing({
         name: "A".repeat(180),
-        departures: [departure({ priceFrom: 1670, currency: "USD" })],
+        departures: [departure()],
       }),
       TODAY,
     );
-    assert.equal(text, "Consultá salidas y precio.");
+    assert.equal(text, "Consultá las próximas salidas.");
     assert.equal(text.includes("A"), false);
     assert.ok(text.length <= META_DESCRIPTION_MAX);
   });
 });
 
 describe("describeClusterListings", () => {
-  it("quotes the earliest priced beach, names that destination, and lists hub beaches", () => {
+  it("quotes the earliest departure, names that destination, and lists hub beaches", () => {
     const cluster = getClusterBySlug("brasil-desde-cordoba");
     assert.ok(cluster);
     const members = getClusterDestinations(cluster, destinationsData);
@@ -515,7 +405,7 @@ describe("describeClusterListings", () => {
     assert.equal(twitter?.description, text);
   });
 
-  it("lists beaches and skips event packages when nothing else is priced", () => {
+  it("lists beaches and skips event packages", () => {
     const text = describeClusterListings(
       [
         listing({
@@ -525,8 +415,6 @@ describe("describeClusterListings", () => {
             departure({
               date: "2026-11-05",
               displayDate: "5 de Noviembre",
-              priceFrom: 2770,
-              currency: "USD",
             }),
           ],
         }),
@@ -538,7 +426,7 @@ describe("describeClusterListings", () => {
         listing({
           slug: "formula-1-extra",
           name: "Fórmula 1",
-          departures: [departure({ priceFrom: 10, currency: "USD" })],
+          departures: [departure()],
         }),
         listing({
           slug: "porto-de-galinhas",
@@ -548,12 +436,11 @@ describe("describeClusterListings", () => {
         listing({
           slug: "monaco-gp",
           name: "Grand Premio de Mónaco",
-          departures: [departure({ priceFrom: 20, currency: "USD" })],
+          departures: [departure()],
         }),
         listing({
           slug: "camboriu",
           name: "Camboriú",
-          priceFrom: 599,
           departures: [],
         }),
       ],
@@ -561,7 +448,7 @@ describe("describeClusterListings", () => {
     );
     assert.equal(
       text,
-      "Paquetes a Brasil: Río, Porto de Galinhas y Camboriú. Consultá salidas y precio.",
+      "Paquetes a Brasil: Río, Porto de Galinhas y Camboriú. Próxima salida: Río, 1 de noviembre. Aéreo.",
     );
     assert.doesNotMatch(text, /f1|grand premio|fórmula|formula|são paulo|2770|599|USD|\$/i);
   });
@@ -576,8 +463,6 @@ describe("describeClusterListings", () => {
             departure({
               date: "2026-11-05",
               displayDate: "5 de Noviembre",
-              priceFrom: 10,
-              currency: "USD",
             }),
           ],
         }),
@@ -588,8 +473,6 @@ describe("describeClusterListings", () => {
             departure({
               date: "2026-12-01",
               displayDate: "1 de Diciembre",
-              priceFrom: 20,
-              currency: "USD",
             }),
           ],
         }),
@@ -598,41 +481,11 @@ describe("describeClusterListings", () => {
     );
     assert.equal(
       text,
-      "Paquetes a Brasil: Fe de Mar y Praia do Forte. Próxima salida: Fe de Mar, 5 de noviembre, desde USD 10. Aéreo.",
+      "Paquetes a Brasil: Fe de Mar y Praia do Forte. Próxima salida: Fe de Mar, 5 de noviembre. Aéreo.",
     );
   });
 
-  it("keeps a later published fare ahead of an earlier unpriced departure", () => {
-    const text = describeClusterListings(
-      [
-        listing({
-          slug: "temprano",
-          name: "Temprano",
-          priceFrom: undefined,
-          departures: [departure({ date: "2026-11-01", displayDate: "1 de Noviembre" })],
-        }),
-        listing({
-          slug: "tarde",
-          name: "Tarde",
-          departures: [
-            departure({
-              date: "2026-12-01",
-              displayDate: "1 de Diciembre",
-              priceFrom: 500,
-              currency: "USD",
-            }),
-          ],
-        }),
-      ],
-      TODAY,
-    );
-    assert.equal(
-      text,
-      "Paquetes a Brasil: Temprano y Tarde. Próxima salida: Tarde, 1 de diciembre, desde USD 500. Aéreo.",
-    );
-  });
-
-  it("breaks a same-day tie by earlier index, not by amount or currency", () => {
+  it("breaks a same-day tie by earlier index", () => {
     const sameCurrency = describeClusterListings(
       [
         listing({
@@ -642,8 +495,6 @@ describe("describeClusterListings", () => {
             departure({
               date: "2026-11-05",
               displayDate: "5 de Noviembre",
-              priceFrom: 3000,
-              currency: "USD",
             }),
           ],
         }),
@@ -654,8 +505,6 @@ describe("describeClusterListings", () => {
             departure({
               date: "2026-11-05",
               displayDate: "5 de Noviembre",
-              priceFrom: 100,
-              currency: "USD",
             }),
           ],
         }),
@@ -667,13 +516,10 @@ describe("describeClusterListings", () => {
         listing({
           slug: "pesos",
           name: "Pesos",
-          currency: "ARS",
           departures: [
             departure({
               date: "2026-11-05",
               displayDate: "5 de Noviembre",
-              priceFrom: 9_000_000,
-              currency: "ARS",
             }),
           ],
         }),
@@ -684,8 +530,6 @@ describe("describeClusterListings", () => {
             departure({
               date: "2026-11-05",
               displayDate: "5 de Noviembre",
-              priceFrom: 10,
-              currency: "USD",
             }),
           ],
         }),
@@ -694,11 +538,11 @@ describe("describeClusterListings", () => {
     );
     assert.equal(
       sameCurrency,
-      "Paquetes a Brasil: Caro y Barato. Próxima salida: Caro, 5 de noviembre, desde USD 3.000. Aéreo.",
+      "Paquetes a Brasil: Caro y Barato. Próxima salida: Caro, 5 de noviembre. Aéreo.",
     );
     assert.equal(
       mixed,
-      "Paquetes a Brasil: Pesos y Dolares. Próxima salida: Pesos, 5 de noviembre, desde $9.000.000. Aéreo.",
+      "Paquetes a Brasil: Pesos y Dolares. Próxima salida: Pesos, 5 de noviembre. Aéreo.",
     );
   });
 
@@ -709,7 +553,7 @@ describe("describeClusterListings", () => {
           slug: "cataratas",
           name: "Cataratas",
           country: "Argentina",
-          departures: [departure({ priceFrom: 620000, currency: "ARS" })],
+          departures: [departure()],
         }),
         listing({
           slug: "rio",
@@ -719,8 +563,6 @@ describe("describeClusterListings", () => {
             departure({
               date: "2026-12-30",
               displayDate: "30 de Diciembre",
-              priceFrom: 1719,
-              currency: "USD",
             }),
           ],
         }),
@@ -729,7 +571,7 @@ describe("describeClusterListings", () => {
     );
     assert.equal(
       text,
-      "Paquetes: Cataratas y Río. Próxima salida: Cataratas, 1 de noviembre, desde $620.000. Aéreo.",
+      "Paquetes: Cataratas y Río. Próxima salida: Cataratas, 1 de noviembre. Aéreo.",
     );
     assert.doesNotMatch(text, /Argentina|Brasil/);
   });
@@ -749,37 +591,37 @@ describe("describeClusterListings", () => {
       ],
       TODAY,
     );
-    assert.equal(shared, "Paquetes a Brasil: Uno y Dos. Consultá salidas y precio.");
-    assert.equal(mixed, "Paquetes: Uno y Dos. Consultá salidas y precio.");
+    assert.equal(shared, "Paquetes a Brasil: Uno y Dos. Consultá las próximas salidas.");
+    assert.equal(mixed, "Paquetes: Uno y Dos. Consultá las próximas salidas.");
   });
 
-  it("shortens the beach list before it drops the hub price", () => {
-    const beach = "B".repeat(22);
+  it("shortens the beach list before it drops the next departure", () => {
+    const beach = "B".repeat(28);
     const text = describeClusterListings(
       [
         listing({
           slug: "a",
           name: beach,
-          departures: [departure({ priceFrom: 100, currency: "USD" })],
+          departures: [departure()],
         }),
         listing({
           slug: "b",
           name: beach,
-          departures: [departure({ priceFrom: 100, currency: "USD" })],
+          departures: [departure()],
         }),
         listing({
           slug: "c",
           name: beach,
-          departures: [departure({ priceFrom: 100, currency: "USD" })],
+          departures: [departure()],
         }),
       ],
       TODAY,
     );
     assert.equal(
       text,
-      `Paquetes a Brasil: ${beach} y ${beach}. Próxima salida: ${beach}, 1 de noviembre, desde USD 100. Aéreo.`,
+      `Paquetes a Brasil: ${beach} y ${beach}. Próxima salida: ${beach}, 1 de noviembre. Aéreo.`,
     );
-    assert.match(text, /Próxima salida: B{22},/);
+    assert.match(text, /Próxima salida: B{28},/);
     assert.ok(text.length <= META_DESCRIPTION_MAX);
   });
 });

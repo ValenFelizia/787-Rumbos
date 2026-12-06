@@ -6,21 +6,16 @@ import Link from "next/link";
 import { Navbar } from "@/components/sections/Navbar";
 import { Footer } from "@/components/sections/Footer";
 import {
-  DESTINOS_CURRENCY_FILTER_OPTIONS,
   DESTINOS_SORT_OPTIONS,
-  filterDestinationsByCurrency,
   filterDestinationsByDepartureMonth,
   formatDepartureMonthLabel,
   getActiveUpcomingDepartures,
-  getListedPrice,
+  getTodayInBuenosAires,
   getTransportLabel,
-  groupDestinationsForSort,
-  hasExpiredListedPrice,
-  isPriceSortMode,
   listAvailableDepartureMonths,
   resolveSelectedDepartureMonth,
+  sortDestinations,
   type DepartureMonthKey,
-  type DestinosCurrencyFilter,
   type DestinosSortMode,
 } from "@/lib/catalog/logic";
 import type { ClusterCardProps, DestinationListing } from "@/lib/catalog/listing";
@@ -39,30 +34,6 @@ import {
 const FILTER_CHIP_FOCUS =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7a92a]";
 
-function CardListedPrice({ dest }: { dest: DestinationListing }) {
-  const listed = getListedPrice(dest);
-  if (listed) {
-    return (
-      <div>
-        <p className="leading-none">
-          <span className="text-xs font-bold text-[#006183] mr-1">Desde</span>
-          <span className="text-xl font-extrabold text-[#0b4058] tabular-nums">
-            {listed.currency === "USD" ? "USD" : "$"}
-            {listed.amount.toLocaleString("es-AR")}
-          </span>
-        </p>
-        <p className="text-[10px] text-[#0b4058]/60 mt-0.5">
-          {dest.priceNote || "por persona en base doble"}
-        </p>
-      </div>
-    );
-  }
-  if (hasExpiredListedPrice(dest)) {
-    return <p className="text-sm font-bold text-[#0b4058]/70">Consultá precio actualizado</p>;
-  }
-  return <p className="text-sm font-bold text-[#0b4058]/70">Consultar tarifa</p>;
-}
-
 /** Badge de card desde el global Featured Promo (CMS), nunca desde un slug hardcodeado. */
 export type ListingPromoBadge = {
   slug: string;
@@ -71,13 +42,15 @@ export type ListingPromoBadge = {
 
 function DestinationCard({
   dest,
+  today,
   promoBadge,
 }: {
   dest: DestinationListing;
+  today: Date;
   promoBadge?: ListingPromoBadge | null;
 }) {
   const { openModal } = useModal();
-  const activeDepartures = getActiveUpcomingDepartures(dest);
+  const activeDepartures = getActiveUpcomingDepartures(dest, today);
   const cardBadge =
     promoBadge &&
     promoBadge.slug === dest.slug &&
@@ -147,8 +120,6 @@ function DestinationCard({
           <h2 className="font-[family-name:var(--font-brand-heading)] text-2xl font-bold tracking-tight text-[#0b4058] group-hover:text-[#006183] transition-colors duration-200">
             {dest.name}
           </h2>
-          {/* Precio alto en la card (QOL-02): visible junto al título, sin depender del bloque inferior */}
-          <CardListedPrice dest={dest} />
           {dest.description ? (
             <p className="text-sm text-[#0b4058]/80 line-clamp-3 leading-relaxed text-pretty">
               {dest.description}
@@ -191,13 +162,12 @@ export function DestinosView({
   promoBadge?: ListingPromoBadge | null;
 }) {
   const [filter, setFilter] = useState<"todos" | "nacional" | "internacional">("todos");
-  const [sortMode, setSortMode] = useState<DestinosSortMode>("featured");
-  const [currencyFilter, setCurrencyFilter] = useState<DestinosCurrencyFilter>("all");
+  const [sortMode, setSortMode] = useState<DestinosSortMode>(DESTINOS_SORT_OPTIONS[0].value);
   const [monthKey, setMonthKey] = useState<DepartureMonthKey | null>(null);
   const [liveCountText, setLiveCountText] = useState("");
   const skipFirstLiveAnnounce = useRef(true);
 
-  const showCurrencyChip = isPriceSortMode(sortMode);
+  const today = getTodayInBuenosAires();
 
   const filteredByRegion = destinations.filter((d) => {
     if (filter === "todos") return true;
@@ -205,34 +175,31 @@ export function DestinosView({
   });
 
   // Chips scoped to the active region so a visible month never yields 0 for that region alone.
-  const monthOptions = listAvailableDepartureMonths(filteredByRegion);
+  const monthOptions = listAvailableDepartureMonths(filteredByRegion, { today });
   const effectiveMonth = resolveSelectedDepartureMonth(monthKey, monthOptions);
 
-  // Pipeline: region → month → currency (when sorting by price) → sort/grouping
+  // Pipeline: region → month → sort
   const filteredByMonth = filterDestinationsByDepartureMonth(
     filteredByRegion,
     effectiveMonth,
+    today,
   );
 
-  const currencyScoped = showCurrencyChip
-    ? filterDestinationsByCurrency(filteredByMonth, currencyFilter)
-    : filteredByMonth;
-
-  const destinationGroups = groupDestinationsForSort(currencyScoped, sortMode, {
+  const sortedDestinations = sortDestinations(filteredByMonth, sortMode, {
+    today,
     catalogOrder: destinations,
   });
 
-  const resultCount = destinationGroups.reduce((sum, group) => sum + group.items.length, 0);
+  const resultCount = sortedDestinations.length;
   const selectedMonthLabel = effectiveMonth
     ? formatDepartureMonthLabel(effectiveMonth)
     : null;
-  // QOL-10: empty for ANY filter combo (region + month + currency), not only month.
+  // QOL-10: empty for ANY filter combo (region + month), not only month.
   const showFilterEmpty = resultCount === 0;
 
   const resetFilters = () => {
     setFilter("todos");
-    setSortMode("featured");
-    setCurrencyFilter("all");
+    setSortMode(DESTINOS_SORT_OPTIONS[0].value);
     setMonthKey(null);
   };
 
@@ -243,7 +210,7 @@ export function DestinosView({
       return;
     }
     setLiveCountText(formatDestinosResultCount(resultCount));
-  }, [resultCount, filter, sortMode, currencyFilter, effectiveMonth]);
+  }, [resultCount, filter, sortMode, effectiveMonth]);
 
   return (
     <main className="min-h-screen bg-[#f9f9f9] text-[#0b4058]">
@@ -291,7 +258,7 @@ export function DestinosView({
           </div>
         </nav>
 
-        {/* Region filter + Ordenar + Moneda (QOL-02); month chips in their own row below */}
+        {/* Region filter + Ordenar; month chips in their own row below */}
         <div className="mb-5 flex flex-col items-center gap-4 sm:flex-row sm:flex-wrap sm:justify-center sm:gap-x-6 sm:gap-y-3">
           <div
             className="bg-white p-1.5 rounded-full border border-[#0b4058]/10 shadow-sm flex gap-1"
@@ -321,11 +288,7 @@ export function DestinosView({
             </span>
             <select
               value={sortMode}
-              onChange={(e) => {
-                const next = e.target.value as DestinosSortMode;
-                setSortMode(next);
-                if (!isPriceSortMode(next)) setCurrencyFilter("all");
-              }}
+              onChange={(e) => setSortMode(e.target.value as DestinosSortMode)}
               aria-labelledby="destinos-sort-label"
               className="min-w-[12.5rem] appearance-none rounded-full border border-[#0b4058]/15 bg-white bg-[length:0.85rem] bg-[right_0.85rem_center] bg-no-repeat py-2 pl-4 pr-9 text-sm font-semibold text-[#0b4058] shadow-sm transition-colors hover:border-[#0b4058]/30 focus:border-[#0b4058]/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f7a92a]/70 focus-visible:ring-offset-2 cursor-pointer"
               style={{
@@ -340,35 +303,9 @@ export function DestinosView({
             </select>
           </label>
 
-          {showCurrencyChip ? (
-            <div
-              className="inline-flex flex-wrap items-center gap-2 text-sm text-[#0b4058]/75"
-              role="group"
-              aria-label="Filtrar por moneda"
-            >
-              <span className="font-semibold tracking-wide">Moneda:</span>
-              <div className="bg-white p-1 rounded-full border border-[#0b4058]/10 shadow-sm flex gap-0.5">
-                {DESTINOS_CURRENCY_FILTER_OPTIONS.map((option) => (
-                  <button
-                    key={option.value}
-                    type="button"
-                    onClick={() => setCurrencyFilter(option.value)}
-                    aria-pressed={currencyFilter === option.value}
-                    className={`px-3.5 py-1.5 rounded-full text-sm font-semibold transition-all duration-200 cursor-pointer active:scale-95 ${FILTER_CHIP_FOCUS} ${
-                      currencyFilter === option.value
-                        ? "bg-[#0b4058] text-white shadow-sm"
-                        : "text-[#0b4058]/70 hover:text-[#0b4058] hover:bg-[#0b4058]/5"
-                    }`}
-                  >
-                    {option.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          ) : null}
         </div>
 
-        {/* Month-of-departure chips (own row under region/sort/currency) */}
+        {/* Month-of-departure chips (own row under region/sort) */}
         {monthOptions.length > 0 ? (
           <div
             className="mb-12 flex flex-col items-center gap-3"
@@ -403,27 +340,16 @@ export function DestinosView({
           <div className="mb-12" />
         )}
 
-        {/* Grid of Destinations (bloques de moneda solo al ordenar por precio con mix) */}
+        {/* Grid of Destinations */}
         {showFilterEmpty ? (
           <DestinosFilterEmpty
             monthLabel={selectedMonthLabel}
             onReset={resetFilters}
           />
         ) : (
-          <div className="space-y-12">
-            {destinationGroups.map((group, groupIndex) => (
-              <div key={group.heading ?? `group-${groupIndex}`} className="space-y-5">
-                {group.heading ? (
-                  <h3 className="font-[family-name:var(--font-brand-heading)] text-sm font-bold uppercase tracking-[0.18em] text-[#0b4058]/45">
-                    {group.heading}
-                  </h3>
-                ) : null}
-                <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-                  {group.items.map((dest) => (
-                    <DestinationCard key={dest.slug} dest={dest} promoBadge={promoBadge} />
-                  ))}
-                </div>
-              </div>
+          <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+            {sortedDestinations.map((dest) => (
+              <DestinationCard key={dest.slug} dest={dest} today={today} promoBadge={promoBadge} />
             ))}
           </div>
         )}

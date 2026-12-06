@@ -7,14 +7,11 @@ import { Footer } from "@/components/sections/Footer";
 import { FAQ } from "@/components/sections/FAQ";
 import {
   departureBadgeSelectable,
-  formatShownPrice,
   getActiveUpcomingDepartures,
   getDepartureBadge,
-  getDeparturePublishedPrice,
   getNearestActiveDeparture,
   getUpcomingDepartures,
   getTransportLabel,
-  hasExpiredListedPrice,
   type DepartureBadge,
 } from "@/lib/catalog/logic";
 import { buildDestinationTouristTripJsonLd } from "@/lib/catalog/json-ld";
@@ -91,7 +88,7 @@ function compareDepartures(a: Departure, b: Departure): number {
   const byDate = a.date.localeCompare(b.date);
   if (byDate !== 0) return byDate;
   if (Boolean(a.stayLabel) !== Boolean(b.stayLabel)) return a.stayLabel ? 1 : -1;
-  return (a.priceFrom ?? 0) - (b.priceFrom ?? 0);
+  return 0;
 }
 
 export default async function DestinoDetailPage({ params }: Props) {
@@ -106,7 +103,6 @@ export default async function DestinoDetailPage({ params }: Props) {
   const upcomingDepartures = getUpcomingDepartures(dest).slice().sort(compareDepartures);
   const activeUpcomingDepartures = getActiveUpcomingDepartures(dest);
   const nearestActiveDeparture = getNearestActiveDeparture(dest);
-  // Offer JSON-LD = misma oferta publicada que listado / salidas (`getListedOffer`)
   const jsonLd = buildDestinationTouristTripJsonLd(dest);
 
   const breadcrumbJsonLd = {
@@ -346,7 +342,7 @@ export default async function DestinoDetailPage({ params }: Props) {
             <div className="rounded-xl bg-gray-50 border border-gray-200/60 p-5 flex gap-3 text-xs text-gray-500 leading-relaxed">
               <AlertCircle className="h-5 w-5 text-gray-400 shrink-0 mt-0.5" />
               <p className="text-pretty">
-                <strong>Nota aclaratoria:</strong> Las tarifas publicadas, itinerarios y excursiones son de carácter referencial y corresponden a nuestros paquetes estándar, aunque están sujetos a cambios. En 787 Rumbos nos destacamos por nuestra flexibilidad y paquetes a medida, así que nos adaptamos a tus necesidades. Las tarifas definitivas se confirman al momento de realizar la consulta directa y reserva con el asesor.
+                <strong>Nota aclaratoria:</strong> Los itinerarios y excursiones son de carácter referencial y corresponden a nuestros paquetes estándar, aunque están sujetos a cambios. En 787 Rumbos nos destacamos por nuestra flexibilidad y paquetes a medida, así que nos adaptamos a tus necesidades. Fechas, cupos y servicios se confirman al consultar con el asesor.
               </p>
             </div>
           </div>
@@ -368,7 +364,7 @@ export default async function DestinoDetailPage({ params }: Props) {
                     ¿Viajamos a tu medida?
                   </h3>
                   <p className="text-xs text-[#0b4058]/80 leading-relaxed text-pretty">
-                    Actualmente no hay salidas grupales activas programadas en el catálogo. Sin embargo, armamos presupuestos 100% personalizados para las fechas que vos elijas con tarifas competitivas.
+                    Actualmente no hay salidas grupales activas programadas en el catálogo. Sin embargo, armamos presupuestos 100% personalizados para las fechas que vos elijas.
                   </p>
                 </div>
                 <a
@@ -391,18 +387,12 @@ export default async function DestinoDetailPage({ params }: Props) {
                   <p className="text-xs text-[#0b4058]/60 mt-1">
                     Hacé clic en una salida para consultar disponibilidad en WhatsApp.
                   </p>
-                  {hasExpiredListedPrice(dest) && !upcomingDepartures.some((dep) => dep.priceFrom != null) && (
-                    <p className="text-sm font-bold text-[#0b4058] mt-2">Consultá precio actualizado</p>
-                  )}
                 </div>
 
                 <div className="space-y-4">
                   {upcomingDepartures.map((dep, idx) => {
                     const badge = getDepartureBadge(dep);
                     const selectable = departureBadgeSelectable(badge);
-                    const publishedPrice = getDeparturePublishedPrice(dest, dep);
-                    // Own amount (even expired → “Consultá…”) or inherited base (Porto shape).
-                    const showPriceSlot = publishedPrice != null || dep.priceFrom != null;
 
                     return (
                       <div
@@ -432,25 +422,6 @@ export default async function DestinoDetailPage({ params }: Props) {
                               </span>
                               <span>·</span>
                               <span>{dep.stayLabel ?? `${dep.nights} ${dep.nights === 1 ? "noche" : "noches"}`}</span>
-                              {showPriceSlot && (
-                                <>
-                                  <span>·</span>
-                                  {publishedPrice ? (
-                                    <span className="font-bold text-[#0b4058] tabular-nums">
-                                      {formatShownPrice({
-                                        kind: "amount",
-                                        currency: publishedPrice.currency,
-                                        amount: publishedPrice.amount,
-                                        quotedAs: dep.priceIsFinal ? "final" : "desde",
-                                      })}
-                                    </span>
-                                  ) : (
-                                    <span className="font-bold text-[#0b4058]">
-                                      Consultá precio actualizado
-                                    </span>
-                                  )}
-                                </>
-                              )}
                             </div>
                           </div>
 

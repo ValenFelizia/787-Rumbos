@@ -10,7 +10,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { destinationsData } from "@/scripts/seed-data/destinations";
+import { destinationsData, SEED_PRICE_KEYS } from "@/scripts/seed-data/destinations";
 import { promoSeed } from "@/scripts/seed-data/promo";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -21,8 +21,12 @@ const snapshot = {
   promo: promoSeed,
 };
 
+// The golden is the public model: seed prices stay in the database only (D-016).
+const hidden = new Set<string>(SEED_PRICE_KEYS);
+const publicModel = (key: string, value: unknown) => (hidden.has(key) ? undefined : value);
+
 mkdirSync(dirname(outPath), { recursive: true });
-writeFileSync(outPath, `${JSON.stringify(snapshot, null, 2)}\n`);
+writeFileSync(outPath, `${JSON.stringify(snapshot, publicModel, 2)}\n`);
 console.log(
   `catalog snapshot: ${snapshot.destinations.length} destinos → ${outPath}`,
 );

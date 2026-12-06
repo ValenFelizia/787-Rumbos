@@ -27,16 +27,12 @@ type FaqRow = {
 type DepartureRow = {
   date?: string | null;
   displayDate?: string | null;
-  priceFrom?: number | string | null;
-  currency?: "ARS" | "USD" | null;
   status?: Departure["status"] | null;
   transport?: TransportType | null;
   nights?: number | string | null;
   note?: string | null;
   program?: string | null;
   stayLabel?: string | null;
-  priceIsFinal?: boolean | null;
-  priceValidUntil?: string | null;
 };
 
 export type DestinationDoc = {
@@ -54,10 +50,6 @@ export type DestinationDoc = {
   typicalInclusions?: TextRow[] | null;
   optionalExcursions?: TextRow[] | null;
   travelTip?: string | null;
-  priceFrom?: number | string | null;
-  currency?: "ARS" | "USD" | null;
-  priceNote?: string | null;
-  priceValidUntil?: string | null;
   departures?: DepartureRow[] | null;
   faq?: FaqRow[] | null;
 };
@@ -79,13 +71,6 @@ function asNumber(value: number | string | null | undefined): number | undefined
 
 function texts(rows: TextRow[] | null | undefined): string[] {
   return (rows ?? []).map((row) => row.text ?? "").filter((value) => value !== "");
-}
-
-/** Payload guarda el día como timestamp. El picker es dayOnly: alcanza el prefijo. */
-function isoDay(value: string | null | undefined): string | undefined {
-  if (!value) return undefined;
-  const match = /^(\d{4}-\d{2}-\d{2})/.exec(value);
-  return match?.[1];
 }
 
 function mapAnswer(part: AnswerPart, destino: string): FaqAnswerSegment | undefined {
@@ -120,18 +105,12 @@ function mapDeparture(row: DepartureRow): Departure {
     transport: row.transport ?? "mix",
     nights: asNumber(row.nights) ?? 0,
   };
-  const priceFrom = asNumber(row.priceFrom);
-  if (priceFrom != null) departure.priceFrom = priceFrom;
-  if (row.currency) departure.currency = row.currency;
   const note = text(row.note);
   if (note) departure.note = note;
   const program = text(row.program);
   if (program) departure.program = program;
   const stayLabel = text(row.stayLabel);
   if (stayLabel) departure.stayLabel = stayLabel;
-  if (row.priceIsFinal) departure.priceIsFinal = true;
-  const priceValidUntil = isoDay(row.priceValidUntil);
-  if (priceValidUntil) departure.priceValidUntil = priceValidUntil;
   return departure;
 }
 
@@ -153,7 +132,6 @@ export function mapDestination(doc: DestinationDoc): DestinationPage {
     description: doc.description ?? "",
     highlights: texts(doc.highlights),
     typicalInclusions: texts(doc.typicalInclusions),
-    currency: doc.currency === "USD" ? "USD" : "ARS",
     departures: (doc.departures ?? []).map(mapDeparture),
   };
 
@@ -165,12 +143,6 @@ export function mapDestination(doc: DestinationDoc): DestinationPage {
   if (excursions.length > 0) destination.optionalExcursions = excursions;
   const travelTip = text(doc.travelTip);
   if (travelTip) destination.travelTip = travelTip;
-  const priceFrom = asNumber(doc.priceFrom);
-  if (priceFrom != null) destination.priceFrom = priceFrom;
-  const priceNote = text(doc.priceNote);
-  if (priceNote) destination.priceNote = priceNote;
-  const priceValidUntil = isoDay(doc.priceValidUntil);
-  if (priceValidUntil) destination.priceValidUntil = priceValidUntil;
 
   const faq = (doc.faq ?? [])
     .filter((item) => item.question && item.faqId)

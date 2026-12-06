@@ -15,8 +15,11 @@ import { getPayload } from "payload";
 import config from "../payload.config";
 import type { FaqItem } from "../lib/constants";
 import { whatsappDestinoFaq } from "../lib/catalog/logic";
-import type { Departure, DestinationPage } from "../lib/catalog/types";
-import { destinationsData } from "./seed-data/destinations";
+import {
+  destinationsData,
+  type SeedDeparture,
+  type SeedDestination,
+} from "./seed-data/destinations";
 import { promoSeed } from "./seed-data/promo";
 
 const seedContext = { disableRevalidate: true, skipEditorialValidation: true };
@@ -130,7 +133,7 @@ function answerBlocks(name: string, answer: FaqItem["answer"]) {
   });
 }
 
-function departureData(dep: Departure) {
+function departureData(dep: SeedDeparture) {
   return {
     date: dep.date,
     displayDate: dep.displayDate,
@@ -147,7 +150,7 @@ function departureData(dep: Departure) {
   };
 }
 
-async function destinationData(dest: DestinationPage, sortOrder: number) {
+async function destinationData(dest: SeedDestination, sortOrder: number) {
   const heroImage = await ensureMedia(
     dest.heroImage,
     `Viajar a ${dest.name} con 787 Rumbos`,
@@ -189,7 +192,7 @@ async function destinationData(dest: DestinationPage, sortOrder: number) {
   };
 }
 
-async function upsertDestination(dest: DestinationPage, sortOrder: number): Promise<"created" | "updated"> {
+async function upsertDestination(dest: SeedDestination, sortOrder: number): Promise<"created" | "updated"> {
   const data = await destinationData(dest, sortOrder);
   const existing = await payload.find({
     collection: "destinations",

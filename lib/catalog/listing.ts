@@ -5,24 +5,20 @@
  */
 import type { Departure, DestinationPage, TransportType } from "./types";
 
-/** Campos de salida que usan precio, filtros de mes y badges de card. */
+/** Campos de salida que usan los filtros de mes y los badges de card. */
 export type DepartureListing = Pick<
   Departure,
   | "date"
   | "displayDate"
-  | "priceFrom"
-  | "currency"
   | "status"
   | "transport"
   | "nights"
   | "stayLabel"
-  | "priceValidUntil"
-  | "priceIsFinal"
   | "note"
 >;
 
 /**
- * Shape mínima compartida por helpers de catálogo (precio, filtros, sort)
+ * Shape mínima compartida por helpers de catálogo (filtros, sort)
  * y por las cards cliente. `DestinationPage` la satisface estructuralmente.
  */
 export type DestinationListing = {
@@ -33,10 +29,6 @@ export type DestinationListing = {
   heroImage: string;
   /** Presente en /destinos; omitido en destacados de home. */
   description?: string;
-  priceFrom?: number;
-  currency: "ARS" | "USD";
-  priceNote?: string;
-  priceValidUntil?: string;
   departures: DepartureListing[];
 };
 
@@ -57,12 +49,8 @@ function toDepartureListing(dep: Departure): DepartureListing {
     status: dep.status,
     transport: dep.transport,
     nights: dep.nights,
-    ...(dep.priceFrom != null ? { priceFrom: dep.priceFrom } : {}),
-    ...(dep.currency ? { currency: dep.currency } : {}),
     ...(dep.stayLabel ? { stayLabel: dep.stayLabel } : {}),
-    ...(dep.priceValidUntil ? { priceValidUntil: dep.priceValidUntil } : {}),
     ...(dep.note ? { note: dep.note } : {}),
-    ...(dep.priceIsFinal ? { priceIsFinal: true } : {}),
   };
 }
 
@@ -84,10 +72,6 @@ export function toDestinationListing(
     region: dest.region,
     heroImage: dest.heroImage,
     ...(includeDescription ? { description: dest.description } : {}),
-    ...(dest.priceFrom != null ? { priceFrom: dest.priceFrom } : {}),
-    currency: dest.currency,
-    ...(dest.priceNote ? { priceNote: dest.priceNote } : {}),
-    ...(dest.priceValidUntil ? { priceValidUntil: dest.priceValidUntil } : {}),
     departures: dest.departures.map(toDepartureListing),
   };
 }

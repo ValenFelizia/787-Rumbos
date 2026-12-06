@@ -1,33 +1,27 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  DESTINOS_SORT_OPTIONS,
   departureBadgeSelectable,
   destinationHasActiveDepartureInMonth,
-  filterDestinationsByCurrency,
   filterDestinationsByDepartureMonth,
   formatCardOriginLine,
   formatDepartureDay,
   formatDepartureMonthLabel,
   formatHomeDepartureFacts,
   formatHomeDepartureOrigin,
-  formatShownMoney,
-  formatShownPrice,
   getCardOrigin,
   getDepartureBadge,
   addDaysIso,
   getDepartureMonthKey,
-  getDeparturePublishedPrice,
+  getTodayInBuenosAires,
   getTodayIsoInBuenosAires,
-  getListedPrice,
   getQuoteSuggestionNames,
-  groupDestinationsForSort,
-  hasExpiredListedPrice,
-  isPriceExpired,
-  isPriceSortMode,
   listAvailableDepartureMonths,
   readHomeDeparture,
   resolveSelectedDepartureMonth,
   selectHomeDepartures,
+  sortDestinations,
 } from "./logic";
 import { homeDepartureZone } from "../clusters-data";
 import type { Departure, DestinationPage } from "./types";
@@ -58,347 +52,93 @@ function destination(overrides: Partial<DestinationPage> = {}): DestinationPage 
     description: "Selva",
     highlights: [],
     typicalInclusions: [],
-    currency: "ARS",
-    priceFrom: 410000,
     departures: [departure()],
     ...overrides,
   };
 }
 
-describe("isPriceExpired", () => {
-  it("stays valid when there is no date", () => {
-    assert.equal(isPriceExpired(undefined, today), false);
-    assert.equal(isPriceExpired(null, today), false);
-  });
-
-  it("stays valid through the whole day", () => {
-    assert.equal(isPriceExpired("2026-09-23", today), false);
-    assert.equal(isPriceExpired("2026-09-24", today), false);
-  });
-
-  it("expires the day after", () => {
-    assert.equal(isPriceExpired("2026-09-22", today), true);
-  });
-});
-
-describe("getListedPrice", () => {
-  it("keeps the amount when validity is unset", () => {
-    const dest = destination({
-      departures: [departure({ priceFrom: 380000 })],
-    });
-    assert.deepEqual(getListedPrice(dest, today), { amount: 380000, currency: "ARS" });
-    assert.equal(hasExpiredListedPrice(dest, today), false);
-  });
-
-  it("drops an expired departure price and keeps a valid one", () => {
-    const dest = destination({
-      priceValidUntil: "2026-12-31",
-      departures: [
-        departure({ priceFrom: 500000, priceValidUntil: "2026-09-01" }),
-        departure({ date: "2026-11-01", priceFrom: 420000, priceValidUntil: "2026-12-31" }),
-      ],
-    });
-    assert.deepEqual(getListedPrice(dest, today), { amount: 420000, currency: "ARS" });
-    assert.equal(hasExpiredListedPrice(dest, today), false);
-  });
-
-  it("returns undefined when every applicable price is expired", () => {
-    const dest = destination({
-      priceValidUntil: "2026-09-22",
-      departures: [departure({ priceFrom: 380000 })],
-    });
-    assert.equal(getListedPrice(dest, today), undefined);
-    assert.equal(hasExpiredListedPrice(dest, today), true);
-  });
-
-  it("uses the destination price when there is no hotel departure", () => {
-    const valid = destination({
-      departures: [],
-      priceValidUntil: "2026-12-31",
-    });
-    assert.deepEqual(getListedPrice(valid, today), { amount: 410000, currency: "ARS" });
-
-    const expired = destination({
-      departures: [],
-      priceValidUntil: "2026-09-22",
-    });
-    assert.equal(getListedPrice(expired, today), undefined);
-    assert.equal(hasExpiredListedPrice(expired, today), true);
-  });
-
-  it("inherits destination base when no departure publishes its own price", () => {
-    const dest = destination({
-      priceFrom: 410000,
-      departures: [departure(), departure({ date: "2026-11-01" })],
-    });
-    assert.deepEqual(getListedPrice(dest, today), { amount: 410000, currency: "ARS" });
-  });
-
-  it("uses explicit departure prices only (Río: 1719, not stale base 980)", () => {
-    const rio = destination({
-      slug: "rio-de-janeiro",
-      name: "Río de Janeiro",
-      country: "Brasil",
-      region: "internacional",
-      currency: "USD",
-      priceFrom: 980,
-      priceValidUntil: "2026-12-31",
-      departures: [
-        departure({ date: "2026-10-12", status: "few-seats" }),
-        departure({
-          date: "2026-12-30",
-          displayDate: "30 de Diciembre",
-          priceFrom: 1719,
-          currency: "USD",
-        }),
-      ],
-    });
-    assert.deepEqual(getListedPrice(rio, today), { amount: 1719, currency: "USD" });
-  });
-});
-
-describe("filterDestinationsByCurrency", () => {
-  const arsDest = destination({
-    slug: "mendoza",
-    name: "Mendoza",
-    currency: "ARS",
-    priceFrom: 420000,
-    departures: [departure({ priceFrom: 420000 })],
-  });
-  const usdDest = destination({
-    slug: "rio-de-janeiro",
-    name: "Río de Janeiro",
-    country: "Brasil",
-    region: "internacional",
-    currency: "USD",
-    priceFrom: 1850,
-    departures: [departure({ priceFrom: 1850, currency: "USD" })],
-  });
-  const unpriced = destination({
-    slug: "a-medida",
-    name: "Viaje a medida",
-    currency: "ARS",
-    priceFrom: undefined,
-    departures: [],
-  });
-  const expired = destination({
-    slug: "precio-vencido",
-    name: "Precio vencido",
-    currency: "USD",
-    priceFrom: 900,
-    priceValidUntil: "2026-09-01",
-    departures: [],
-  });
-  const catalog = [arsDest, usdDest, unpriced, expired];
-
-  it("keeps the full list for Todas", () => {
-    assert.deepEqual(
-      filterDestinationsByCurrency(catalog, "all", today).map((d) => d.slug),
-      ["mendoza", "rio-de-janeiro", "a-medida", "precio-vencido"],
-    );
-  });
-
-  it("keeps only ARS listed prices (excludes unpriced/expired)", () => {
-    assert.deepEqual(
-      filterDestinationsByCurrency(catalog, "ARS", today).map((d) => d.slug),
-      ["mendoza"],
-    );
-  });
-
-  it("keeps only USD listed prices (excludes unpriced/expired)", () => {
-    assert.deepEqual(
-      filterDestinationsByCurrency(catalog, "USD", today).map((d) => d.slug),
-      ["rio-de-janeiro"],
-    );
-  });
-
-  it("uses getListedPrice currency, not the raw destination.currency field", () => {
-    // Destination declares ARS but the only hotel amount is USD via departure.
-    const mixed = destination({
-      slug: "mixto",
-      name: "Mixto",
-      currency: "ARS",
-      priceFrom: 100,
-      departures: [departure({ priceFrom: 500, currency: "USD" })],
-    });
-    assert.deepEqual(getListedPrice(mixed, today), { amount: 500, currency: "USD" });
-    assert.deepEqual(
-      filterDestinationsByCurrency([mixed], "USD", today).map((d) => d.slug),
-      ["mixto"],
-    );
-    assert.deepEqual(filterDestinationsByCurrency([mixed], "ARS", today), []);
-  });
-});
-
-describe("isPriceSortMode", () => {
-  it("is true only for Precio ↑/↓", () => {
-    assert.equal(isPriceSortMode("price-asc"), true);
-    assert.equal(isPriceSortMode("price-desc"), true);
-    assert.equal(isPriceSortMode("featured"), false);
-    assert.equal(isPriceSortMode("next-departure"), false);
-  });
-});
-
-describe("groupDestinationsForSort", () => {
+describe("sortDestinations", () => {
   const bariloche = destination({
     slug: "bariloche",
     name: "Bariloche",
-    currency: "ARS",
-    priceFrom: 587000,
-    departures: [departure({ date: "2026-11-10", priceFrom: 587000 })],
+    departures: [departure({ date: "2026-11-10" })],
   });
   const mendoza = destination({
     slug: "mendoza",
     name: "Mendoza",
-    currency: "ARS",
-    priceFrom: 420000,
-    departures: [departure({ date: "2026-10-05", priceFrom: 420000 })],
+    departures: [departure({ date: "2026-10-05" })],
   });
   const rio = destination({
     slug: "rio-de-janeiro",
     name: "Río de Janeiro",
     country: "Brasil",
     region: "internacional",
-    currency: "USD",
-    priceFrom: 1850,
-    departures: [departure({ date: "2026-10-20", priceFrom: 1850, currency: "USD" })],
+    departures: [departure({ date: "2026-10-20" })],
   });
-  const cancún = destination({
+  const cancun = destination({
     slug: "cancun",
     name: "Cancún",
     country: "México",
     region: "internacional",
-    currency: "USD",
-    priceFrom: 2100,
-    departures: [departure({ date: "2026-12-01", priceFrom: 2100, currency: "USD" })],
+    departures: [departure({ date: "2026-12-01" })],
   });
-  const consultar = destination({
-    slug: "a-medida",
-    name: "Viaje a medida",
-    currency: "ARS",
-    priceFrom: undefined,
-    departures: [],
+  const aMedida = destination({ slug: "a-medida", name: "Viaje a medida", departures: [] });
+  const soloPasadas = destination({
+    slug: "solo-pasadas",
+    name: "Solo pasadas",
+    departures: [departure({ date: "2026-09-01" }), departure({ date: "2026-12-10", status: "sold-out" })],
   });
-  const expired = destination({
-    slug: "precio-vencido",
-    name: "Precio vencido",
-    currency: "ARS",
-    priceFrom: 100000,
-    priceValidUntil: "2026-09-01",
-    departures: [],
+
+  it("offers only Próxima salida (default) and Destacados", () => {
+    assert.deepEqual(DESTINOS_SORT_OPTIONS, [
+      { value: "next-departure", label: "Próxima salida" },
+      { value: "featured", label: "Destacados" },
+    ]);
   });
 
   it("keeps catalog order for Destacados", () => {
-    const catalog = [rio, mendoza, bariloche];
-    const groups = groupDestinationsForSort(catalog, "featured", { today });
-    assert.equal(groups.length, 1);
+    const sorted = sortDestinations([rio, mendoza, bariloche], "featured", { today });
     assert.deepEqual(
-      groups[0].items.map((d) => d.slug),
+      sorted.map((d) => d.slug),
       ["rio-de-janeiro", "mendoza", "bariloche"],
     );
-    assert.equal(groups[0].heading, undefined);
   });
 
-  it("splits mixed ARS/USD into En pesos / En dólares blocks (price asc)", () => {
-    const catalog = [rio, mendoza, cancún, bariloche, consultar];
-    const groups = groupDestinationsForSort(catalog, "price-asc", { today });
-    assert.equal(groups.length, 3);
-    assert.equal(groups[0].heading, "En pesos");
+  it("sorts by next active departure and leaves the rest last in catalog order", () => {
+    const catalog = [soloPasadas, cancun, aMedida, mendoza, rio];
+    const sorted = sortDestinations(catalog, "next-departure", { today });
     assert.deepEqual(
-      groups[0].items.map((d) => d.slug),
-      ["mendoza", "bariloche"],
-    );
-    assert.equal(groups[1].heading, "En dólares");
-    assert.deepEqual(
-      groups[1].items.map((d) => d.slug),
-      ["rio-de-janeiro", "cancun"],
-    );
-    assert.equal(groups[2].heading, undefined);
-    assert.deepEqual(
-      groups[2].items.map((d) => d.slug),
-      ["a-medida"],
+      sorted.map((d) => d.slug),
+      ["mendoza", "rio-de-janeiro", "cancun", "solo-pasadas", "a-medida"],
     );
   });
 
-  it("never compares ARS vs USD numerically on price desc", () => {
-    // 1850 USD must not sort above 587000 ARS just because 1850 < 587000.
-    const catalog = [bariloche, rio];
-    const groups = groupDestinationsForSort(catalog, "price-desc", { today });
-    assert.equal(groups.length, 2);
-    assert.equal(groups[0].heading, "En pesos");
-    assert.equal(groups[0].items[0].slug, "bariloche");
-    assert.equal(groups[1].heading, "En dólares");
-    assert.equal(groups[1].items[0].slug, "rio-de-janeiro");
-  });
-
-  it("puts missing and expired prices last in both directions", () => {
-    const catalog = [consultar, mendoza, expired, bariloche];
-    const asc = groupDestinationsForSort(catalog, "price-asc", { today });
+  it("counts a departure on today's date as upcoming", () => {
+    const hoy = destination({ slug: "hoy", name: "Hoy", departures: [departure({ date: "2026-09-23" })] });
+    const sorted = sortDestinations([mendoza, hoy], "next-departure", { today });
     assert.deepEqual(
-      asc[0].items.map((d) => d.slug),
-      ["mendoza", "bariloche", "a-medida", "precio-vencido"],
-    );
-
-    const desc = groupDestinationsForSort(catalog, "price-desc", { today });
-    assert.deepEqual(
-      desc[0].items.map((d) => d.slug),
-      ["bariloche", "mendoza", "a-medida", "precio-vencido"],
+      sorted.map((d) => d.slug),
+      ["hoy", "mendoza"],
     );
   });
 
-  it("breaks price ties with catalog sortOrder, then name", () => {
-    const sameA = destination({
-      slug: "zeta",
-      name: "Zeta",
-      currency: "ARS",
-      priceFrom: 400000,
-      departures: [departure({ priceFrom: 400000 })],
-    });
-    const sameB = destination({
-      slug: "alfa",
-      name: "Alfa",
-      currency: "ARS",
-      priceFrom: 400000,
-      departures: [departure({ priceFrom: 400000 })],
-    });
-    // sameA appears first in catalog (lower sortOrder) despite name Z vs A.
-    const catalog = [sameA, sameB];
-    const groups = groupDestinationsForSort(catalog, "price-asc", { today });
-    assert.deepEqual(
-      groups[0].items.map((d) => d.slug),
-      ["zeta", "alfa"],
-    );
-
-    const sameNameFirst = destination({
-      slug: "bravo",
-      name: "Mismo",
-      currency: "ARS",
-      priceFrom: 400000,
-      departures: [departure({ priceFrom: 400000 })],
-    });
-    const sameNameSecond = destination({
-      slug: "charlie",
-      name: "Mismo",
-      currency: "ARS",
-      priceFrom: 400000,
-      departures: [departure({ priceFrom: 400000 })],
-    });
-    const byName = groupDestinationsForSort([sameNameSecond, sameNameFirst], "price-asc", {
+  it("breaks date ties with catalog order, then name", () => {
+    const alfa = destination({ slug: "alfa", name: "Alfa", departures: [departure({ date: "2026-10-05" })] });
+    const sorted = sortDestinations([alfa, mendoza], "next-departure", {
       today,
-      catalogOrder: [sameNameFirst, sameNameSecond],
+      catalogOrder: [mendoza, alfa],
     });
     assert.deepEqual(
-      byName[0].items.map((d) => d.slug),
-      ["bravo", "charlie"],
+      sorted.map((d) => d.slug),
+      ["mendoza", "alfa"],
     );
   });
 
-  it("sorts by next active departure and leaves inquire-only last", () => {
-    const catalog = [cancún, consultar, mendoza, rio];
-    const groups = groupDestinationsForSort(catalog, "next-departure", { today });
+  it("an old price sort value falls back to the next-departure order", () => {
+    const sorted = sortDestinations([cancun, mendoza], "price-asc" as never, { today });
     assert.deepEqual(
-      groups[0].items.map((d) => d.slug),
-      ["mendoza", "rio-de-janeiro", "cancun", "a-medida"],
+      sorted.map((d) => d.slug),
+      ["mendoza", "cancun"],
     );
   });
 });
@@ -590,156 +330,44 @@ describe("getCardOrigin", () => {
 });
 
 describe("readHomeDeparture", () => {
-  it("reads Salvador on 2026-10-18 as 26 de Diciembre at USD 1545", () => {
+  it("reads Salvador on 2026-10-18 as 26 de Diciembre, without a price", () => {
     const salvador = destinationsData.find((dest) => dest.slug === "salvador-de-bahia");
     assert.ok(salvador);
     const view = readHomeDeparture(salvador, cardToday);
     assert.equal(view?.dateIso, "2026-12-26");
     assert.equal(view?.displayDate, "26 de Diciembre");
-    assert.deepEqual(view?.price, {
-      kind: "amount",
-      currency: "USD",
-      amount: 1545,
-      quotedAs: "desde",
-    });
     assert.equal(view?.origin, "cordoba-or-ezeiza");
+    assert.doesNotMatch(JSON.stringify(view), /price|USD/i);
   });
 
-  it("keeps the nearest departure when a later one is cheaper", () => {
+  it("keeps the nearest departure", () => {
     const dest = destination({
-      priceFrom: 100,
       departures: [
-        departure({
-          date: "2026-11-01",
-          displayDate: "1 de Noviembre",
-          priceFrom: 2000,
-          currency: "USD",
-        }),
-        departure({
-          date: "2026-12-01",
-          displayDate: "1 de Diciembre",
-          priceFrom: 900,
-          currency: "USD",
-        }),
+        departure({ date: "2026-12-01", displayDate: "1 de Diciembre" }),
+        departure({ date: "2026-11-01", displayDate: "1 de Noviembre" }),
       ],
     });
     const view = readHomeDeparture(dest, cardToday);
     assert.equal(view?.dateIso, "2026-11-01");
     assert.equal(view?.displayDate, "1 de Noviembre");
-    assert.equal(view?.price.kind === "amount" && view.price.amount, 2000);
   });
 
-  it("on the same date prefers hotel over solo aéreo, then the cheaper hotel", () => {
+  it("on the same date prefers the hotel package over solo aéreo, then catalog order", () => {
     const dest = destination({
       departures: [
         departure({
           date: "2026-11-01",
           displayDate: "1 de Noviembre",
-          priceFrom: 850,
-          currency: "USD",
           stayLabel: "Sin hotel",
-          priceIsFinal: true,
           program: "Solo aéreo",
+          nights: 0,
         }),
-        departure({
-          date: "2026-11-01",
-          displayDate: "1 de Noviembre",
-          priceFrom: 1402,
-          currency: "USD",
-          program: "Morro",
-        }),
-        departure({
-          date: "2026-11-01",
-          displayDate: "1 de Noviembre",
-          priceFrom: 1284,
-          currency: "USD",
-          program: "Vila Galé",
-        }),
+        departure({ date: "2026-11-01", displayDate: "1 de Noviembre", program: "Morro", nights: 7 }),
+        departure({ date: "2026-11-01", displayDate: "1 de Noviembre", program: "Vila Galé", nights: 9 }),
       ],
     });
     const view = readHomeDeparture(dest, cardToday);
-    assert.equal(view?.price.kind === "amount" && view.price.amount, 1284);
     assert.equal(view?.nights, 7);
-  });
-
-  it("inherits destination base when no hotel departure publishes its own price (Porto shape)", () => {
-    const porto = destinationsData.find((dest) => dest.slug === "porto-de-galinhas");
-    assert.ok(porto);
-    const view = readHomeDeparture(porto, cardToday);
-    assert.equal(view?.dateIso, "2027-01-08");
-    assert.equal(view?.displayDate, "8 de Enero");
-    assert.deepEqual(view?.price, {
-      kind: "amount",
-      currency: "USD",
-      amount: 1670,
-      quotedAs: "desde",
-    });
-    const first = porto.departures.find((dep) => dep.date === "2027-01-08");
-    assert.ok(first);
-    assert.equal(first.priceFrom, undefined);
-    assert.deepEqual(getDeparturePublishedPrice(porto, first, cardToday), {
-      amount: 1670,
-      currency: "USD",
-    });
-  });
-
-  it("does not inherit dest.priceFrom when a sibling hotel departure has its own price (Río)", () => {
-    const dest = destination({
-      priceFrom: 980,
-      currency: "USD",
-      departures: [
-        departure({
-          date: "2026-11-01",
-          displayDate: "1 de Noviembre",
-          priceFrom: undefined,
-        }),
-        departure({
-          date: "2026-12-30",
-          displayDate: "30 de Diciembre",
-          priceFrom: 1719,
-          currency: "USD",
-        }),
-      ],
-    });
-    const view = readHomeDeparture(dest, cardToday);
-    assert.equal(view?.dateIso, "2026-11-01");
-    assert.deepEqual(view?.price, { kind: "ask" });
-  });
-
-  it("asks when the departure price is already expired", () => {
-    const dest = destination({
-      priceFrom: 500,
-      departures: [
-        departure({
-          date: "2026-11-01",
-          displayDate: "1 de Noviembre",
-          priceFrom: 2000,
-          currency: "USD",
-          priceValidUntil: "2026-10-01",
-        }),
-      ],
-    });
-    assert.deepEqual(readHomeDeparture(dest, cardToday)?.price, { kind: "ask" });
-  });
-
-  it("marks a closed fare as final", () => {
-    const dest = destination({
-      departures: [
-        departure({
-          date: "2026-11-01",
-          displayDate: "1 de Noviembre",
-          priceFrom: 850,
-          currency: "USD",
-          priceIsFinal: true,
-        }),
-      ],
-    });
-    assert.deepEqual(readHomeDeparture(dest, cardToday)?.price, {
-      kind: "amount",
-      currency: "USD",
-      amount: 850,
-      quotedAs: "final",
-    });
   });
 
   it("returns null when every departure is past or sold out", () => {
@@ -750,38 +378,6 @@ describe("readHomeDeparture", () => {
       ],
     });
     assert.equal(readHomeDeparture(dest, cardToday), null);
-  });
-});
-
-describe("formatShownPrice", () => {
-  it("keeps currency and amount as one money token", () => {
-    assert.equal(formatShownMoney("USD", 3375), "USD 3.375");
-    assert.equal(formatShownMoney("ARS", 620000), "$620.000");
-  });
-
-  it("prints the ficha price string", () => {
-    assert.equal(formatShownPrice({ kind: "ask" }), "Consultá precio");
-    const usd = {
-      kind: "amount" as const,
-      currency: "USD" as const,
-      amount: 1545,
-      quotedAs: "desde" as const,
-    };
-    const ars = {
-      kind: "amount" as const,
-      currency: "ARS" as const,
-      amount: 620000,
-      quotedAs: "desde" as const,
-    };
-    const finalFare = {
-      kind: "amount" as const,
-      currency: "USD" as const,
-      amount: 1670,
-      quotedAs: "final" as const,
-    };
-    assert.equal(formatShownPrice(usd), "Desde USD 1.545");
-    assert.equal(formatShownPrice(ars), "Desde $620.000");
-    assert.equal(formatShownPrice(finalFare), "Final USD 1.670");
   });
 });
 
@@ -837,6 +433,15 @@ describe("getDepartureBadge", () => {
 });
 
 describe("getTodayIsoInBuenosAires", () => {
+  it("getTodayInBuenosAires is local midnight of the Buenos Aires day", () => {
+    const lateUtc = new Date("2026-12-07T02:30:00Z");
+    const day = getTodayInBuenosAires(lateUtc);
+    assert.equal(day.getFullYear(), 2026);
+    assert.equal(day.getMonth(), 11);
+    assert.equal(day.getDate(), 6);
+    assert.equal(day.getHours(), 0);
+  });
+
   it("uses the Buenos Aires day, not the UTC day", () => {
     assert.equal(getTodayIsoInBuenosAires(new Date("2026-12-07T01:30:00Z")), "2026-12-06");
     assert.equal(getTodayIsoInBuenosAires(new Date("2026-12-07T03:00:00Z")), "2026-12-07");
