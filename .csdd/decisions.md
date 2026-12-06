@@ -261,6 +261,20 @@
   - Retirar el tile de vacaciones de invierno (`post2.png`): no muestra precios ni año específico; queda fuera de alcance y señalado para rotación estacional.
 - **Consequences:** Para sumar o cambiar una publicación en Comunidad alcanza con guardar la imagen en `public/instagram/`, editar `instagramPosts` en el orden deseado y correr `npm run images:public`. `post3.png` conserva su enlace al perfil hasta encontrar el permalink original, ahora con un `alt` acorde a la foto. Revertible por commits.
 
+### D-019 — Destinos con fechas vencidas siguen visibles con «Fechas a consultar»
+
+- **Status:** Accepted
+- **Date:** 2026-12-06
+- **Source:** Valentín, t104u (destinos con salidas vencidas en el CMS — Cancún, Riviera Maya, Punta Cana y Salta — sin fechas nuevas cargadas todavía)
+- **Decision:** Ningún destino publicado desaparece del catálogo, los hubs ni el cotizador porque sus salidas hayan vencido, y nunca se muestra una fecha pasada como salida vigente ni tachada en la ficha pública. `getDestinationAvailability` (`lib/catalog/logic.ts`) modela el estado como unión discriminada (`upcoming` con `getNearestActiveDeparture`, o `consult` con `CONSULT_DATES_LABEL = "Fechas a consultar"`) usando el día calendario de Buenos Aires por defecto en catálogo, hubs, fichas y descripciones SEO. Las cards de `/destinos`, las cards de los hubs y el panel lateral de la ficha sin salidas vigentes unifican la etiqueta en «Fechas a consultar» (reemplazando «Consultar fechas», «A medida» y «¿Viajamos a tu medida?»); la ficha usa un ícono Lucide sin emoji y el CTA «Consultar fechas por WhatsApp» con la receta `ficha` (`(Web - Ficha <corto>)`). El hub `salidas-grupales` conserva los destinos que tienen salidas grupales cargadas (`departures.length > 0`) ordenando primero los vigentes y luego los de «Fechas a consultar», sin sumar fechas pasadas en `departureCount`. `getQuoteSuggestionNames` prioriza destinos con salidas vigentes y completa con el resto de publicados en orden de catálogo hasta el tope. La franja «Próximas salidas» de la home (D-015) sigue siendo solo futura con 7 días de anticipación.
+- **Rationale:** Cuando una salida vence y todavía no hay fechas nuevas, ocultar el destino en `salidas-grupales` o el cotizador, o mostrar un panel que suena fuera de catálogo («Actualmente no hay salidas grupales activas programadas…»), frena consultas reales sobre destinos vigentes como Caribe o Salta. Unificar la decisión en `getDestinationAvailability` también corrige que `/destinos` tomara `activeDepartures[0]` sin ordenar y que el servidor usara medianoche local UTC en vez de Buenos Aires.
+- **Rejected alternatives:**
+  - Ocultar destinos vencidos en `salidas-grupales` o en `/destinos`: pierde consultas sobre destinos activos que solo esperan nuevas fechas.
+  - Inventar fechas nuevas o saltear el hook de edición de fechas pasadas en el CMS: rompe la regla de publicar solo datos reales.
+  - Mostrar destinos vencidos en «Próximas salidas» de la home: contradice D-015, que exige salidas futuras con 7 días de anticipación.
+  - Listar fechas vencidas tachadas como «Viaje Realizado» en la ficha pública: agrega ruido y confunde con salidas vigentes.
+- **Consequences:** Los destinos con salidas vencidas o sin salidas siguen indexables, consultables y ordenados al final de `/destinos` y `salidas-grupales` con «Fechas a consultar»; JSON-LD (`TouristTrip`) sigue sin `startDate`, `Event` ni `Offer`, y las meta descriptions generadas omiten fechas pasadas. Revertible por commits.
+
 ## Open / needs human input
 
 Landings publicadas y siguientes candidatas (alimenta T-042):

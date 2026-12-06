@@ -147,10 +147,20 @@ CMS ni scraping solo para sostener esa sección.
   no se publica (D-005).
 - `/destinos` ordena por «Próxima salida» (default) o «Destacados». Próxima
   salida usa la salida activa más cercana desde hoy (día de Buenos Aires); los
-  destinos sin salida van al final en orden de catálogo. No hay orden por
-  precio ni filtro de moneda (D-016).
-- La ficha de destino publica JSON-LD `TouristTrip` sin `Offer`. La nota
-  aclaratoria dice que fechas, cupos y servicios se confirman al consultar.
+  destinos sin salida vigente van al final en orden de catálogo. No hay orden
+  por precio ni filtro de moneda (D-016). Ningún destino publicado se oculta
+  cuando sus salidas vencen: en cards de `/destinos`, cards de hubs y panel
+  lateral de la ficha sin salidas vigentes se muestra «Fechas a consultar» y el
+  CTA de consulta por WhatsApp (en la ficha, receta `ficha` con
+  `(Web - Ficha <nombre corto>)`), sin listar fechas pasadas ni tacharlas como
+  «Viaje Realizado» (D-019). El hub de salidas grupales conserva los destinos
+  con salidas cargadas ordenando los vigentes primero y el resto después (con
+  `departureCount` contando solo salidas vigentes), y las sugerencias del
+  cotizador priorizan destinos con salidas vigentes completando con el resto de
+  publicados hasta el tope.
+- La ficha de destino publica JSON-LD `TouristTrip` sin `Offer`, sin `Event` ni
+  `startDate` (D-016, D-019). La nota aclaratoria dice que fechas, cupos y
+  servicios se confirman al consultar.
 - Cluster de pasajes aéreos (D-001 / D-002, issue #11): rutas indexables bajo
   `/aereos` (hub) y `/aereos/{aerolinea}-cordoba` (landings). Primera landing:
   `/aereos/latam-cordoba`. Datos en `lib/airlines-data.ts`; layouts
