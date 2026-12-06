@@ -2,16 +2,10 @@ import { expect, test } from "@playwright/test";
 import {
   getActiveUpcomingDepartures,
   getTodayIsoInBuenosAires,
-  getTodayLocal,
   selectHomeDepartures,
 } from "@/lib/catalog/logic";
 import { homeDepartureZone } from "@/lib/clusters-data";
 import { destinationsData } from "@/scripts/seed-data/destinations";
-import { promoSeed } from "@/scripts/seed-data/promo";
-
-function isPromoSeedActive() {
-  return new Date(promoSeed.endsAt + "T00:00:00") >= getTodayLocal();
-}
 
 function firstActiveUpcomingDeparture(slug: string) {
   const dest = destinationsData.find((item) => item.slug === slug);
@@ -126,7 +120,6 @@ test.describe("rutas críticas", () => {
     await expect(page.getByText("Vila Galé Salvador").first()).toBeVisible();
     await expect(page.getByText("Salvador y Morro de São Paulo").first()).toBeVisible();
     await expect(page.getByText("Solo aéreo a Salvador").first()).toBeVisible();
-    await expect(page.getByText(/USD\s*850/).first()).toBeVisible();
   });
 
   test("punta cana publica la próxima salida del seed y bayahibe solo adultos", async ({
@@ -144,16 +137,12 @@ test.describe("rutas críticas", () => {
     await expect(page.getByText("Solo adultos").first()).toBeVisible();
   });
 
-  test("home carga con la marca, la promo vigente y el CTA principal", async ({ page }) => {
+  test("home carga con la marca, sin barra de promo y con el CTA principal", async ({ page }) => {
     await page.goto("/");
-    const promoBar = page.getByRole("button", {
-      name: /Salida Especial Charter: F1 GP de São Paulo/i,
-    });
-    if (isPromoSeedActive()) {
-      await expect(promoBar).toBeVisible();
-    } else {
-      await expect(promoBar).toHaveCount(0);
-    }
+    // D-016: la barra está apagada en código aunque el seed tenga la promo publicada.
+    await expect(
+      page.getByRole("button", { name: /Salida Especial Charter: F1 GP de São Paulo/i }),
+    ).toHaveCount(0);
     await expect(
       page.getByRole("heading", {
         name: /787 Rumbos: tu agencia en el Aeropuerto de Córdoba/i,
@@ -220,7 +209,7 @@ test.describe("rutas críticas", () => {
     ).toBeVisible();
   });
 
-  test("filtros de destinos: aria-pressed, live region y empty state (QOL-10)", async ({
+  test("filtros de destinos: aria-pressed, live region y orden sin precios (QOL-10)", async ({
     page,
   }) => {
     await page.goto("/destinos");
@@ -241,30 +230,19 @@ test.describe("rutas críticas", () => {
     await expect(todos).toHaveAttribute("aria-pressed", "false");
     await expect(live).toHaveText(/\d+ destinos?/);
 
-    // Fuerza 0 resultados: nacionales (ARS) + sort precio + moneda USD
-    await page.getByLabel(/ordenar/i).selectOption("price-asc");
-    const currencyGroup = page.getByRole("group", { name: /filtrar por moneda/i });
-    await currencyGroup.getByRole("button", { name: /^usd$/i }).click();
-    await expect(currencyGroup.getByRole("button", { name: /^usd$/i })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
-    await expect(live).toHaveText("0 destinos");
-
-    const empty = page.getByTestId("destinos-filter-empty");
-    await expect(empty).toBeVisible();
-    await expect(
-      empty.getByRole("heading", { name: /no hay destinos con estos filtros/i }),
-    ).toBeVisible();
-    await expect(empty.getByRole("link", { name: /whatsapp/i })).toHaveAttribute(
-      "href",
-      /api\.whatsapp\.com/,
+    const sort = page.getByLabel(/ordenar/i);
+    await expect(sort).toHaveValue("next-departure");
+    await expect(sort.locator("option")).toHaveText(["Próxima salida", "Destacados"]);
+    await expect(page.getByRole("group", { name: /filtrar por moneda/i })).toHaveCount(0);
+    await expect(page.locator("main")).not.toContainText(
+      /ARS \$|Tarifa base|Consultá precio actualizado/,
     );
 
-    await empty.getByRole("button", { name: /ver todos/i }).click();
-    await expect(empty).toHaveCount(0);
+    await sort.selectOption("featured");
+    await expect(sort).toHaveValue("featured");
+    await todos.click();
     await expect(todos).toHaveAttribute("aria-pressed", "true");
-    await expect(live).not.toHaveText("0 destinos");
+    await expect(live).toHaveText(/\d+ destinos?/);
   });
 
   test("Armar viaje en card de destinos abre el cotizador en paso 2 prefilled", async ({
