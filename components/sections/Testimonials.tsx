@@ -109,25 +109,25 @@ export function Testimonials() {
                 : "Tu opinión también construye confianza"}
             </h2>
             {GOOGLE_RATING.count > 0 && (
-              <div
-                role="img"
-                aria-label={googleRating.ariaLabel}
-                className="inline-flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-[#0b4058]"
-              >
-                <span className="font-[family-name:var(--font-elaine)] text-base font-bold tabular-nums text-[#0b4058]">
-                  {googleRating.score}
-                </span>
-                <Star
-                  aria-hidden
-                  className="h-4 w-4 shrink-0 fill-[#e6b451] text-[#e6b451]"
-                />
-                <span aria-hidden className="text-[#0b4058]/40">
-                  ·
-                </span>
-                <span className="font-medium tabular-nums text-[#0b4058]/80">
+              <p className="text-sm leading-normal text-[#0b4058]/80">
+                <span
+                  role="img"
+                  aria-label={googleRating.ariaLabel}
+                  className="inline-block font-medium"
+                >
+                  <span className="font-[family-name:var(--font-elaine)] text-base font-bold tabular-nums text-[#0b4058]">
+                    {googleRating.score}
+                  </span>{" "}
+                  <Star
+                    aria-hidden
+                    className="inline-block h-4 w-4 align-[-0.1875em] fill-[#e6b451] text-[#e6b451]"
+                  />{" "}
+                  <span aria-hidden className="text-[#0b4058]/40">
+                    ·
+                  </span>{" "}
                   {googleRating.countWithSource}
                 </span>
-              </div>
+              </p>
             )}
             <p className="text-sm leading-relaxed text-[#0b4058]/75 md:text-base text-pretty">
               {hasReviews
