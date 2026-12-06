@@ -56,7 +56,7 @@ export type ProximasClickProps = {
   destino: string;
   /** 1-based position in the row. */
   slot: number;
-  /** `ficha`: image, title or «Ver fechas y valores». `wa`: «Consultar esta salida». */
+  /** `ficha`: image, title or «Ver fechas y detalles». `wa`: «Consultar esta salida». */
   accion: "ficha" | "wa";
 };
 

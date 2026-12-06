@@ -43,7 +43,7 @@ export function FeaturedDestinations({ cards }: { cards: HomeDepartureCard[] }) 
           </p>
           {layout ? (
             <p className="text-xs md:text-sm text-[#0b4058]/70">
-              Valores y cupos en la ficha o por WhatsApp.
+              Fechas y cupos en la ficha o por WhatsApp.
             </p>
           ) : null}
         </div>
@@ -117,7 +117,7 @@ export function FeaturedDestinations({ cards }: { cards: HomeDepartureCard[] }) 
                       {...track}
                       className="font-[family-name:var(--font-brand-heading)] flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#0b4058] hover:bg-[#006183] text-white py-2.5 text-xs font-bold transition-all duration-200 active:scale-[0.96]"
                     >
-                      <span>Ver fechas y valores</span>
+                      <span>Ver fechas y detalles</span>
                       <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
                     </ProximasLink>
                     <ProximasWaCta

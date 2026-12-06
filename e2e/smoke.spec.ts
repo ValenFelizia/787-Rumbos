@@ -82,8 +82,13 @@ test.describe("rutas críticas", () => {
       section.getByRole("heading", { name: "Próximas salidas", exact: true }),
     ).toBeVisible();
     await expect(section.locator("article")).toHaveCount(expected.length);
-    await expect(section.getByText(/Tarifa base|USD/)).toHaveCount(0);
-    await expect(section.getByRole("link", { name: "Ver fechas y valores" })).toHaveCount(
+    await expect(section.getByText(/Tarifa base|USD|valores/i)).toHaveCount(0);
+    if (expected.length > 0) {
+      await expect(
+        section.getByText("Fechas y cupos en la ficha o por WhatsApp.", { exact: true }),
+      ).toBeVisible();
+    }
+    await expect(section.getByRole("link", { name: "Ver fechas y detalles" })).toHaveCount(
       expected.length,
     );
     for (const card of expected) {

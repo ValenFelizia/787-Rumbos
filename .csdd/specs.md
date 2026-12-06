@@ -129,8 +129,8 @@ CMS ni scraping solo para sostener esa sección.
   oculta la grilla y deja el cierre. No hay una lista fija de slugs. La tarjeta
   dice «Sale el <día> de <mes>», debajo el transporte y las noches, y «Desde
   Córdoba o Ezeiza» solo cuando la nota de esa salida trae esa frase. Si no hay
-  ese dato, la tarjeta no afirma ciudad. Bajo el subtítulo: «Valores y cupos en
-  la ficha o por WhatsApp.». Los botones son «Ver fechas y valores» (ficha) y
+  ese dato, la tarjeta no afirma ciudad. Bajo el subtítulo: «Fechas y cupos en
+  la ficha o por WhatsApp.». Los botones son «Ver fechas y detalles» (ficha) y
   «Consultar esta salida», que abre WhatsApp con destino, fecha y la marca
   `(Web - Inicio <nombre corto>)`, sin precio.
   El hero cotiza con su propio formulario (D-010).
@@ -183,7 +183,7 @@ CMS ni scraping solo para sostener esa sección.
   acción primaria que abre el cotizador y una acción secundaria explícita para
   WhatsApp directo. Labels canónicos: primaria `Armar viaje`, secundaria
   `Escribinos por WhatsApp`. En la grilla de la home, “Consultar esta salida”
-  abre WhatsApp de esa salida y “Ver fechas y valores” sigue a la ficha.
+  abre WhatsApp de esa salida y “Ver fechas y detalles” sigue a la ficha.
   En `/destinos`, `Armar viaje` abre el cotizador con preselección.
   Los chats de hero, cierre de grilla, pie y ficha llevan marcas distintas:
   `(Web - Inicio)`, `(Web - Inicio grilla)`, `(Web - Pie)` y
@@ -254,7 +254,7 @@ CMS ni scraping solo para sostener esa sección.
   RumboSelector emite `wa_click` con `origin: "Rumbos Home"`. Cada tile de
   RumboSelector emite `rumbo_click` con `tile` (`vuelos`, `playa`, `caribe`,
   `grupal`, `bus` o `a-medida`). En Próximas salidas, la imagen, el título y
-  «Ver fechas y valores» emiten `proximas_click` con `destino` (slug), `slot`
+  «Ver fechas y detalles» emiten `proximas_click` con `destino` (slug), `slot`
   (posición 1..N) y `accion: "ficha"`; «Consultar esta salida» lo emite con
   `accion: "wa"` y además `wa_click` con `origin` igual a su marca
   (`Inicio <nombre corto>`). «Escribinos por WhatsApp» del cierre emite
