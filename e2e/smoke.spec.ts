@@ -5,6 +5,7 @@ import {
   selectHomeDepartures,
 } from "@/lib/catalog/logic";
 import { homeDepartureZone } from "@/lib/clusters-data";
+import { GOOGLE_REVIEWS_LINK, GOOGLE_WRITE_REVIEW_LINK } from "@/lib/constants";
 import { destinationsData } from "@/scripts/seed-data/destinations";
 
 function firstActiveUpcomingDeparture(slug: string) {
@@ -175,14 +176,17 @@ test.describe("rutas críticas", () => {
     expect(heroText).toContain("(Web - Inicio)");
     expect(heroText).not.toContain("Contacto Directo");
 
-    const gridWa = page
-      .locator("#destinos")
-      .getByRole("link", { name: /escribinos por whatsapp/i })
-      .first();
-    const gridText = decodeURIComponent(
-      new URL((await gridWa.getAttribute("href"))!).searchParams.get("text")!,
-    );
-    expect(gridText).toContain("(Web - Inicio grilla)");
+    const destinos = page.locator("#destinos");
+    await expect(
+      destinos.getByRole("link", { name: /escribinos por whatsapp/i }),
+    ).toHaveCount(0);
+    await expect(
+      destinos.getByText("Armamos viajes a medida, nacionales e internacionales.", { exact: true }),
+    ).toBeVisible();
+    await expect(destinos.getByRole("button", { name: /armar viaje/i })).toBeVisible();
+    await expect(
+      destinos.getByRole("link", { name: /explorar todos los destinos/i }),
+    ).toHaveAttribute("href", "/destinos");
 
     const footerWa = page
       .locator("footer")
@@ -192,6 +196,40 @@ test.describe("rutas críticas", () => {
       new URL((await footerWa.getAttribute("href"))!).searchParams.get("text")!,
     );
     expect(footerText).toContain("(Web - Pie)");
+  });
+
+  test("testimonios muestra puntaje real de Google, CTA a reseñas y tarjetas alineadas", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const section = page.locator("#testimonios");
+    await expect(
+      section.getByRole("heading", { name: "Lo que cuentan quienes ya viajaron", exact: true }),
+    ).toBeVisible();
+    await expect(
+      section.getByRole("img", {
+        name: "Calificación en Google: 5,0 de 5 estrellas según 9 reseñas",
+      }),
+    ).toBeVisible();
+
+    const seeAll = section.getByRole("link", { name: /ver todas en google/i });
+    const leaveReview = section.getByRole("link", { name: /dejar reseña en google/i });
+    await expect(seeAll).toHaveAttribute("href", GOOGLE_REVIEWS_LINK);
+    await expect(leaveReview).toHaveAttribute("href", GOOGLE_WRITE_REVIEW_LINK);
+    await expect(section.getByRole("link", { name: /ver en maps/i })).toHaveCount(0);
+
+    const [seeAllBg, leaveReviewBg] = await Promise.all([
+      seeAll.evaluate((el) => getComputedStyle(el).backgroundColor),
+      leaveReview.evaluate((el) => getComputedStyle(el).backgroundColor),
+    ]);
+    expect(seeAllBg).toBe("rgb(11, 64, 88)");
+    expect(leaveReviewBg).toBe("rgba(0, 0, 0, 0)");
+
+    const footerTops = await section
+      .locator("article footer > div")
+      .evaluateAll((nodes) => nodes.map((node) => Math.round(node.getBoundingClientRect().top)));
+    expect(footerTops).toHaveLength(3);
+    expect(Math.max(...footerTops) - Math.min(...footerTops)).toBeLessThanOrEqual(1);
   });
 
   test("cataratas inquire no se etiqueta Salida Confirmada", async ({ page }) => {
