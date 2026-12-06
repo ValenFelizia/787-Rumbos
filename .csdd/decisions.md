@@ -72,10 +72,11 @@
 
 ### D-006 — CMS embebido: Payload 3 + Postgres para catálogo y promo
 
-- **Status:** Accepted
+- **Status:** Accepted (en parte reemplazada por D-016)
 - **Date:** 2026-09-23
 - **Source:** Valen — fricción de mantener precios/destinos a mano; caso Cataratas del Iguazú vencido
 - **Decision:** El catálogo de destinos y la promo destacada salen del TypeScript estático y pasan a **Payload CMS 3** embebido en la misma app Next.js, con Postgres (Neon en producción) y Vercel Blob para media. El flujo editorial es mixto: el rol `agente` publica directo solo los campos operativos (salidas, estados, precios, nota de precio y vigencia) de un destino ya publicado; cualquier otro cambio, o un destino nuevo, queda en borrador hasta que lo apruebe `encargado` o `admin`. Si `priceValidUntil` venció, la ficha no muestra el monto y dice «Consultá precio actualizado».
+- **Note (2026-12-06):** D-016 la reemplaza en parte. El sitio ya no muestra montos, así que no existe «Consultá precio actualizado», y el agente ya no publica precio, moneda, nota ni vigencia: los campos operativos son las salidas y la marca de revisión. El resto de la decisión sigue.
 - **Rationale:** Los datos quedan en un Postgres propio. El panel vive en el mismo Next, con tipos TypeScript, borradores, versiones e historial, y permisos por campo. El panel es responsive y en español, para que lo usen 2–4 agencieros desde el celular. Neon y Vercel Blob entran en sus free tiers.
 - **Rejected alternatives:**
   - Sanity (SaaS): los datos quedan en una nube ajena y el flujo mixto de publicación es menos directo.
@@ -207,7 +208,7 @@
 
 ### D-015 — Próximas salidas sin precios y con 7 días de anticipación
 
-- **Status:** Accepted
+- **Status:** Accepted (en parte reemplazada por D-016)
 - **Date:** 2026-12-06
 - **Source:** Valentín, pt88u (propuesta aprobada, PR A del audit del 2026-12-02)
 - **Decision:** «Próximas salidas» sigue en la home como franja de fechas, sin precios. Por destino se muestra la salida abierta (no agotada) más cercana con fecha igual o posterior a hoy + 7 días; «hoy» es el día calendario de Buenos Aires. Las cards se ordenan por esa fecha y el orden del catálogo desempata. Entran como máximo 2 por hub fijo (Brasil, Caribe, Argentina en bus; salidas grupales no cuenta) o, fuera de los hubs, por región y país. Máximo 4; si quedan menos, se muestran menos y el tope no se relaja. Sin cards, se oculta la grilla y la línea de valores; quedan el título, «Explorar todos» y el cierre. La card dice «Sale el 26 de diciembre», debajo «Aéreo · 8 noches» y «Desde Córdoba o Ezeiza» solo si la nota de esa salida lo dice. Los CTA son «Ver fechas y valores» (ficha) y «Consultar esta salida» (WhatsApp, sin precio, con la marca `(Web - Inicio <corto>)`). Bajo el subtítulo: «Valores y cupos en la ficha o por WhatsApp.». «Armar viaje» del cierre abre el cotizador con origen «Salidas Home». Los clics de la card emiten `proximas_click` (`destino`, `slot`, `accion`).
@@ -218,6 +219,20 @@
   - Reemplazarla por una línea de texto bajo el tile grupal de RumboSelector: esconde las fechas, que son lo que la sección aporta.
   - Mantener los precios: siguen desincronizándose de la ficha y de `/destinos`.
 - **Consequences:** La selección es una función pura (`selectHomeDepartures`) con `today` inyectado y se resuelve en el servidor: la sección es server component y solo los links con tracking y el botón del modal son islas cliente. El cliente ya no recibe todas las salidas ni recalcula la fecha con su reloj. La home ya regenera cada 24 h: `revalidate = 86_400` en `app/(site)/layout.tsx` aplica a `/` (el build la lista con Revalidate 1d), coherente con el `unstable_cache` del catálogo; no hizo falta agregar `revalidate` a la página. El primer pedido después del vencimiento todavía recibe el HTML viejo mientras se regenera; los 7 días de anticipación cubren ese margen. El seed tiene fechas viejas: con el seed al 2026-12-06 se ven 3 cards (Salvador, Punta Cana y Río). Revertible por commits.
+- **Note (2026-12-06):** D-016 deja sin efecto «Los valores quedan en la ficha y los hubs, que tienen vigencia y JSON-LD»: ninguna página muestra valores ni publica `Offer`. El resto de la decisión sigue.
+
+### D-016 — El sitio no publica precios (fase 1: se ocultan)
+
+- **Status:** Accepted
+- **Date:** 2026-12-06
+- **Source:** Valentín, t91u–t94u
+- **Decision:** Ninguna página muestra montos, moneda, cuotas, vigencia de precio ni «Consultá precio actualizado»: fichas (salidas y relacionados), `/destinos`, hubs, home, promo, mensajes de WhatsApp, metas generadas y JSON-LD (`TouristTrip` sin `Offer`). El modelo público del catálogo (`DestinationPage`, `Departure`, `DestinationListing`, `FeaturedPromo`) no tiene campos de precio: `mapDestination` los descarta. `/destinos` ordena por «Próxima salida» (default: la salida activa más cercana desde hoy en Buenos Aires; sin salida, al final en orden de catálogo) o «Destacados». Salen los órdenes por precio y el chip de moneda; un orden viejo cae en el default. La barra de la promo destacada se apaga en código (`FEATURED_PROMO_ON = false` en `lib/catalog/promo.ts`), sin tocar los datos del global. En `/admin` los campos de precio quedan ocultos (`admin.hidden`) y opcionales, la pestaña se llama «Salidas», los hooks no piden vigencia, el precio y la vigencia del destino dejan de ser campos operativos del agente, y «Para revisar» deja de listar vigencias.
+- **Rationale:** Los montos envejecían antes de que alguien los actualizara: la home, `/destinos` y la ficha llegaron a mostrar valores distintos para la misma salida. La cotización ya pasa por WhatsApp. La fase 1 solo oculta, así se revierte sin perder datos.
+- **Rejected alternatives:**
+  - Dropear las columnas ya: no tiene vuelta, y producción corre master, no overhaul.
+  - Filtrar con código los montos del texto libre del CMS (notas, FAQ, meta description): es contenido y lo corrige un encargado.
+  - Apagar la promo desde el CMS: el switch en código no depende de que alguien toque el global.
+- **Consequences:** Los precios siguen en Postgres y en el seed, ocultos. No hizo falta migración: `payload migrate:create` no detectó cambios de schema (`currency` ya era nullable, con default `ARS`). Cualquier migración que se sume a esta línea corre en producción recién cuando overhaul llegue a master (`vercel-build` = `payload migrate && next build`). La fase 2 (DROP de columnas) va después de eso, con un snapshot de Neon y un export JSON previos. Para volver a prender la barra: `FEATURED_PROMO_ON = true` y revisar que el texto del global no traiga montos. Reemplaza en parte a D-006 y D-015. Revertible por commits.
 
 ## Open / needs human input
 
