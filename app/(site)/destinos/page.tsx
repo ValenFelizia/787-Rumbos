@@ -1,5 +1,6 @@
 import { DestinosView } from "./destinos-view";
 import { toDestinationListings, type ClusterCardProps } from "@/lib/catalog/listing";
+import { getTodayInBuenosAires } from "@/lib/catalog/logic";
 import { getFeaturedPromo } from "@/lib/catalog/promo";
 import { getAllDestinations } from "@/lib/catalog/repository";
 import { clustersData, getClusterCardStats } from "@/lib/clusters-data";
@@ -14,8 +15,10 @@ export default async function DestinosIndex() {
   // Slim DTO before the client boundary — drop detail-only fields from RSC payload.
   const listings = toDestinationListings(destinations);
 
+  const today = getTodayInBuenosAires();
+
   const clusterCards: ClusterCardProps[] = clustersData.map((cluster) => {
-    const stats = getClusterCardStats(cluster, listings);
+    const stats = getClusterCardStats(cluster, listings, today);
     return {
       href: `/destinos/${cluster.slug}`,
       title: cluster.shortTitle,

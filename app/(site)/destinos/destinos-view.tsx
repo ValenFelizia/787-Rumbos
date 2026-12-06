@@ -9,7 +9,7 @@ import {
   DESTINOS_SORT_OPTIONS,
   filterDestinationsByDepartureMonth,
   formatDepartureMonthLabel,
-  getActiveUpcomingDepartures,
+  getDestinationAvailability,
   getTodayInBuenosAires,
   getTransportLabel,
   listAvailableDepartureMonths,
@@ -50,7 +50,7 @@ function DestinationCard({
   promoBadge?: ListingPromoBadge | null;
 }) {
   const { openModal } = useModal();
-  const activeDepartures = getActiveUpcomingDepartures(dest, today);
+  const availability = getDestinationAvailability(dest, today);
   const cardBadge =
     promoBadge &&
     promoBadge.slug === dest.slug &&
@@ -73,7 +73,7 @@ function DestinationCard({
           <MapPin className="h-3.5 w-3.5 text-[#e6b451] shrink-0" aria-hidden />
           <span>{dest.country}</span>
         </div>
-        {activeDepartures.length > 0 ? (
+        {availability.kind === "upcoming" ? (
           <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-4">
             <div className="min-w-0 flex items-center gap-2 rounded-lg bg-[#dae553] px-3 py-2 text-[#0b4058] shadow-sm">
               <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden />
@@ -82,24 +82,25 @@ function DestinationCard({
                   Próxima salida
                 </p>
                 <p className="text-xs font-extrabold truncate">
-                  {activeDepartures[0].displayDate}
+                  {availability.nextDeparture.displayDate}
                   <span className="font-semibold text-[#0b4058]/70">
                     {" "}
-                    · {getTransportLabel(activeDepartures[0].transport)}
+                    · {getTransportLabel(availability.nextDeparture.transport)}
                   </span>
                 </p>
               </div>
             </div>
-            {activeDepartures.length > 1 && (
+            {availability.activeCount > 1 && (
               <span className="shrink-0 rounded-lg bg-white/95 px-2.5 py-2 text-[10px] font-bold text-[#0b4058] border border-black/5 tabular-nums">
-                +{activeDepartures.length - 1} más
+                +{availability.activeCount - 1} más
               </span>
             )}
           </div>
         ) : (
           <div className="absolute bottom-4 left-4 right-4">
-            <span className="inline-flex rounded-lg bg-white/95 px-3 py-2 text-xs font-bold text-[#0b4058]/75 border border-black/5">
-              Consultar fechas
+            <span className="inline-flex items-center gap-1.5 rounded-lg bg-white/95 px-3 py-2 text-xs font-bold text-[#0b4058] border border-black/5 shadow-sm">
+              <Calendar className="h-3.5 w-3.5 shrink-0 text-[#006183]" aria-hidden />
+              <span>{availability.label}</span>
             </span>
           </div>
         )}
