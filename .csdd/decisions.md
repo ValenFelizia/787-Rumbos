@@ -248,6 +248,19 @@
   - Agregar `aggregateRating` en JSON-LD en este PR: queda fuera de alcance.
 - **Consequences:** Se retiran `SalidasGridWaCta`, la receta `home-grid` (`Inicio grilla`) y sus tests; el resto de los orígenes WA y `Salidas Home` siguen intactos. `GOOGLE_RATING` debe actualizarse a mano cuando cambien el puntaje o la cantidad de reseñas en Google Maps. Revertible por commits.
 
+### D-018 — Títulos de Servicios en sentence case y lista única ordenada para Comunidad
+
+- **Status:** Accepted
+- **Date:** 2026-12-06
+- **Source:** Valentín, t102u (ajuste de copy en Servicios y reemplazo del flyer vencido de Brasil en Comunidad sobre `overhaul`)
+- **Decision:** Los cinco títulos de `services` (`lib/constants.ts`) pasan a sentence case («Pasajes aéreos», «Alojamiento», «Traslados», «Asistencia médica», «Pasajes de ómnibus») y la descripción de «Pasajes aéreos» queda en «Vuelos nacionales e internacionales, la mayoría con salida desde Córdoba.», sin agregar CTAs ni tocar las otras cuatro tarjetas ni el enlace `/aereos`. En Comunidad (`lib/instagram-posts.ts` y `components/sections/InstagramFeed.tsx`), el flyer vencido de Brasil (`post4.png`, Junio 2026 y montos en USD) se elimina junto con sus variantes WebP y se reemplaza por `public/instagram/brasil-directo.jpg` (descargado del post `https://www.instagram.com/p/DchTvXII--Y/` vía `/media/?size=l`, 1080×1920 sin precios ni fechas vencidas, optimizado con `npm run images:public`). `instagramPosts` queda como una lista única ordenada (`readonly InstagramPost[]`) sin `id` numérico manual y keyed por `imageSrc`; la publicación de invierno (`post2.png`) se conserva y se señala como estacional en el PR.
+- **Rationale:** El sentence case alinea las tarjetas de Servicios con el resto de la home y aclara la salida predominante desde Córdoba sin prometer exclusividad. Retirar el flyer de Junio 2026 con tarifas en USD mantiene coherencia con D-016 sin sumar una API en vivo ni dependencias. Eliminar el `id` numérico manual evita renumerar entradas al rotar piezas del feed.
+- **Rejected alternatives:**
+  - Conectar la API de Instagram o mover el feed al CMS: suma infraestructura y mantenimiento para seis piezas curadas.
+  - Quitar el tile de Brasil en vez de reemplazarlo: la publicación `DchTvXII--Y` expone una portada pública limpia sin precios ni fechas vencidas.
+  - Retirar el tile de vacaciones de invierno (`post2.png`): no muestra precios ni año específico; queda fuera de alcance y señalado para rotación estacional.
+- **Consequences:** Para sumar o cambiar una publicación en Comunidad alcanza con guardar la imagen en `public/instagram/`, editar `instagramPosts` en el orden deseado y correr `npm run images:public`. `post3.png` conserva su enlace al perfil hasta encontrar el permalink original, ahora con un `alt` acorde a la foto. Revertible por commits.
+
 ## Open / needs human input
 
 Landings publicadas y siguientes candidatas (alimenta T-042):
