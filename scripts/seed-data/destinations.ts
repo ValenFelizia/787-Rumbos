@@ -1,8 +1,29 @@
 /**
  * Fuente de seed del catálogo. El sitio público no importa este módulo:
  * en runtime lee Postgres a través de lib/catalog/repository.ts.
+ *
+ * Los precios quedan como dato oculto en la base, igual que en producción:
+ * el sitio no los lee (D-016) y el e2e comprueba que no se filtran al HTML.
  */
 import type { Departure, DestinationPage } from "../../lib/catalog/types";
+
+type Currency = "ARS" | "USD";
+
+export type SeedDeparture = Departure & {
+  priceFrom?: number;
+  currency?: Currency;
+  priceIsFinal?: boolean;
+};
+
+export type SeedDestination = Omit<DestinationPage, "departures"> & {
+  priceFrom?: number;
+  currency: Currency;
+  priceNote?: string;
+  departures: SeedDeparture[];
+};
+
+/** Claves que el seed escribe en la base y el modelo público no tiene. */
+export const SEED_PRICE_KEYS = ["priceFrom", "currency", "priceNote", "priceIsFinal"] as const;
 import { whatsappDestinoFaq } from "../../lib/catalog/logic";
 
 const CIUDAD_DE_SALIDA =
@@ -24,12 +45,12 @@ const OCTUBRE_DOMINICANA_2026 = [
 
 function repetirSalidas(
   fechas: { date: string; displayDate: string }[],
-  base: Omit<Departure, "date" | "displayDate">,
-): Departure[] {
+  base: Omit<SeedDeparture, "date" | "displayDate">,
+): SeedDeparture[] {
   return fechas.map((fecha) => ({ ...fecha, ...base }));
 }
 
-export const destinationsData: DestinationPage[] = [
+export const destinationsData: SeedDestination[] = [
   {
     slug: "salta",
     name: "Salta",

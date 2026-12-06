@@ -2,7 +2,7 @@
  * Selector de intención en la home: el usuario elige qué tipo de viaje busca
  * y entra al hub correspondiente (o al cotizador, en “a medida”).
  *
- * No reemplaza el catálogo de destinos con precio: lo precede.
+ * No reemplaza el catálogo de destinos: lo precede.
  */
 import Image from "next/image";
 import { RumboLink, RumboQuoteButton } from "./RumboTileActions";

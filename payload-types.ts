@@ -223,7 +223,7 @@ export interface Media {
   };
 }
 /**
- * Borrador: no se ve en el sitio. Publicado: se ve en la web. Un agente publica directo solo salidas, precios y vigencia; el resto queda en borrador para un encargado. Un asistente de IA solo guarda borradores.
+ * Borrador: no se ve en el sitio. Publicado: se ve en la web. Un agente publica directo solo las salidas; el resto queda en borrador para un encargado. Un asistente de IA solo guarda borradores.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "destinations".
@@ -260,11 +260,8 @@ export interface Destination {
    */
   h1?: string | null;
   priceFrom?: number | null;
-  currency: 'ARS' | 'USD';
+  currency?: ('ARS' | 'USD') | null;
   priceNote?: string | null;
-  /**
-   * Obligatorio al publicar si hay un precio. El día indicado sigue vigente. Si se pasa, el sitio no muestra el monto y dice «Consultá precio actualizado».
-   */
   priceValidUntil?: string | null;
   departures?:
     | {
@@ -287,13 +284,7 @@ export interface Destination {
         note?: string | null;
         program?: string | null;
         stayLabel?: string | null;
-        /**
-         * El monto es final, no una tarifa “desde”.
-         */
         priceIsFinal?: boolean | null;
-        /**
-         * Vigencia propia de esta salida. Si la dejás vacía, usa la del destino. Si vence, esta salida no muestra el monto.
-         */
         priceValidUntil?: string | null;
         id?: string | null;
       }[]
@@ -749,7 +740,7 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
- * La barra de la home. La publican un encargado o un admin. Si el precio vence, la barra sigue hasta la fecha de fin y el monto pasa a «Consultá precio actualizado».
+ * La barra de la home. La publican un encargado o un admin. Hoy está apagada en el código (D-016): lo que publiques acá no se ve en el sitio.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "featuredPromo".
@@ -773,15 +764,9 @@ export interface FeaturedPromo {
   charterText: string;
   title: string;
   description: string;
-  /**
-   * Texto tal como se publica, por ejemplo USD 2.770. Si lo cargás, al publicar hace falta «Precio vigente hasta».
-   */
   price?: string | null;
   priceNote?: string | null;
   taxNote?: string | null;
-  /**
-   * Obligatorio al publicar si hay un precio. El día indicado sigue vigente. Si se pasa, el sitio no muestra el monto y dice «Consultá precio actualizado».
-   */
   priceValidUntil?: string | null;
   image: number | Media;
   /**

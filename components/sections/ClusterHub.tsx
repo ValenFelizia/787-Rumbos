@@ -12,10 +12,8 @@ import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 import { getAllDestinations } from "@/lib/catalog/repository";
 import {
   getActiveUpcomingDepartures,
-  getListedPrice,
   getNearestActiveDeparture,
   getTransportLabel,
-  hasExpiredListedPrice,
 } from "@/lib/catalog/logic";
 import {
   getClusterDestinations,
@@ -129,7 +127,6 @@ export async function ClusterHub({ cluster }: { cluster: ClusterPage }) {
               {destinations.map((dest) => {
                 const activeDepartures = getActiveUpcomingDepartures(dest);
                 const nextDeparture = getNearestActiveDeparture(dest);
-                const listed = getListedPrice(dest);
 
                 return (
                   <article
@@ -191,29 +188,7 @@ export async function ClusterHub({ cluster }: { cluster: ClusterPage }) {
                         </p>
                       </div>
 
-                      <div className="space-y-4 pt-4 border-t border-[#0b4058]/5">
-                        <div className="flex items-baseline justify-between gap-2">
-                          <span className="text-xs text-[#0b4058]/60 font-semibold">Tarifa base</span>
-                          {listed ? (
-                            <div className="text-right">
-                              <span className="text-xs font-bold text-[#006183] mr-1">Desde</span>
-                              <span className="text-2xl font-extrabold text-[#0b4058] tabular-nums">
-                                {listed.currency === "USD" ? "USD" : "$"}
-                                {listed.amount.toLocaleString("es-AR")}
-                              </span>
-                              <p className="text-[10px] text-[#0b4058]/60 mt-0.5">
-                                {dest.priceNote || "por persona en base doble"}
-                              </p>
-                            </div>
-                          ) : hasExpiredListedPrice(dest) ? (
-                            <span className="text-sm font-bold text-[#0b4058]/70">
-                              Consultá precio actualizado
-                            </span>
-                          ) : (
-                            <span className="text-sm font-bold text-[#0b4058]/70">Consultar tarifa</span>
-                          )}
-                        </div>
-
+                      <div className="pt-4 border-t border-[#0b4058]/5">
                         <Link
                           href={`/destinos/${dest.slug}`}
                           className="font-[family-name:var(--font-brand-heading)] flex w-full items-center justify-center gap-2 rounded-xl bg-[#0b4058] hover:bg-[#006183] text-white py-3 text-sm font-bold transition-all active:scale-[0.96]"

@@ -46,17 +46,6 @@ export function isDepartureUpcoming(
   return new Date(dep.date + "T00:00:00") >= today;
 }
 
-/**
- * Vencido solo si hay fecha y es anterior a hoy. El día indicado sigue vigente.
- * Sin fecha no hay vencimiento (el seed no carga vigencia).
- */
-export function isPriceExpired(validUntil?: string | null, today = getTodayLocal()): boolean {
-  if (!validUntil) return false;
-  const day = /^(\d{4}-\d{2}-\d{2})/.exec(validUntil)?.[1];
-  if (!day) return false;
-  return new Date(`${day}T00:00:00`) < today;
-}
-
 /** Salidas futuras (cualquier status). Conserva el tipo de `departures` del input. */
 export function getUpcomingDepartures<T extends DestinationListing>(
   dest: T,
@@ -234,136 +223,6 @@ export function getQuoteSuggestionNames(
     .map((dest) => dest.name);
 }
 
-function applicableValidity(dep: DepartureListing, dest: DestinationListing): string | undefined {
-  return dep.priceValidUntil ?? dest.priceValidUntil;
-}
-
-/** YYYY-MM-DD para JSON-LD / UI; ignora horas si vienen del CMS. */
-function validityDay(value?: string | null): string | undefined {
-  if (!value) return undefined;
-  return /^(\d{4}-\d{2}-\d{2})/.exec(value)?.[1];
-}
-
-/** Precio propio de la salida, si no está vencido. Sin monto propio, undefined. */
-export function isDeparturePriceExpired(
-  dest: DestinationListing,
-  dep: DepartureListing,
-  today = getTodayLocal(),
-): boolean {
-  return dep.priceFrom != null && isPriceExpired(applicableValidity(dep, dest), today);
-}
-
-/** Oferta “desde” publicada (monto + vigencia) para ficha, listado y JSON-LD. */
-export type ListedOffer = {
-  amount: number;
-  currency: "ARS" | "USD";
-  /** Vigencia aplicable YYYY-MM-DD; ausente = sin vencimiento cargado. */
-  priceValidUntil?: string;
-};
-
-function destinationBaseOffer(
-  dest: DestinationListing,
-  today: Date,
-  respectExpiry: boolean,
-): ListedOffer | undefined {
-  if (dest.priceFrom == null) return undefined;
-  if (respectExpiry && isPriceExpired(dest.priceValidUntil, today)) return undefined;
-  const priceValidUntil = validityDay(dest.priceValidUntil);
-  return {
-    amount: dest.priceFrom,
-    currency: dest.currency,
-    ...(priceValidUntil ? { priceValidUntil } : {}),
-  };
-}
-
-/**
- * Precio publicado de una salida (ficha, home card, JSON-LD por fila).
- * Own amount if present and not expired.
- * Else, when no active hotel departure publishes its own price, inherit dest.priceFrom
- * (Porto / Cataratas shape). Never dilute an explicit sibling min with a stale base (Río).
- * Solo aéreo without its own fare does not inherit the hotel package base.
- */
-function departureOffer(
-  dest: DestinationListing,
-  dep: DepartureListing,
-  today: Date,
-  respectExpiry: boolean,
-): ListedOffer | undefined {
-  if (dep.priceFrom != null) {
-    const validity = applicableValidity(dep, dest);
-    if (respectExpiry && isPriceExpired(validity, today)) return undefined;
-    const priceValidUntil = validityDay(validity);
-    return {
-      amount: dep.priceFrom,
-      currency: dep.currency ?? dest.currency,
-      ...(priceValidUntil ? { priceValidUntil } : {}),
-    };
-  }
-
-  if (dep.stayLabel) return undefined;
-
-  const hotelTrips = getActiveUpcomingDepartures(dest, today).filter((row) => !row.stayLabel);
-  if (hotelTrips.some((row) => row.priceFrom != null)) return undefined;
-
-  return destinationBaseOffer(dest, today, respectExpiry);
-}
-
-/** Precio publicado de una salida en la ficha (mismo criterio que el Offer JSON-LD). */
-export function getDeparturePublishedPrice(
-  dest: DestinationListing,
-  dep: DepartureListing,
-  today = getTodayLocal(),
-): ListedOffer | undefined {
-  return departureOffer(dest, dep, today, true);
-}
-
-/**
- * Tarifa “desde” publicada.
- * Min of per-departure offers (same resolver as ficha rows / home card).
- * Empty hotel list falls back to destination base.
- */
-function listedOffer(
-  dest: DestinationListing,
-  today: Date,
-  respectExpiry: boolean,
-): ListedOffer | undefined {
-  const hotelTrips = getActiveUpcomingDepartures(dest, today).filter((dep) => !dep.stayLabel);
-  if (hotelTrips.length === 0) {
-    return destinationBaseOffer(dest, today, respectExpiry);
-  }
-
-  const offers: ListedOffer[] = [];
-  for (const dep of hotelTrips) {
-    const offer = departureOffer(dest, dep, today, respectExpiry);
-    if (offer) offers.push(offer);
-  }
-  if (offers.length === 0) return undefined;
-  return offers.reduce((best, offer) => (offer.amount < best.amount ? offer : best));
-}
-
-/** Oferta “desde” vigente (monto + currency + vigencia) para UI y JSON-LD. */
-export function getListedOffer(
-  dest: DestinationListing,
-  today = getTodayLocal(),
-): ListedOffer | undefined {
-  return listedOffer(dest, today, true);
-}
-
-/** Tarifa “desde” de la ficha: el menor precio de hotel entre las salidas vigentes. */
-export function getListedPrice(
-  dest: DestinationListing,
-  today = getTodayLocal(),
-): { amount: number; currency: "ARS" | "USD" } | undefined {
-  const offer = listedOffer(dest, today, true);
-  if (!offer) return undefined;
-  return { amount: offer.amount, currency: offer.currency };
-}
-
-/** Había un monto para mostrar, pero todas las vigencias que lo cubren ya vencieron. */
-export function hasExpiredListedPrice(dest: DestinationListing, today = getTodayLocal()): boolean {
-  return listedOffer(dest, today, false) != null && listedOffer(dest, today, true) == null;
-}
-
 export function getDestinationBySlug(
   destinations: DestinationPage[],
   slug: string,
@@ -375,51 +234,13 @@ export function getAllDestinationSlugs(destinations: DestinationPage[]): string[
   return destinations.map((d) => d.slug);
 }
 
-/** Modos del select “Ordenar” en `/destinos`. */
-export type DestinosSortMode = "featured" | "price-asc" | "price-desc" | "next-departure";
+/** Modos del select “Ordenar” en `/destinos`. El primero es el default. */
+export type DestinosSortMode = "next-departure" | "featured";
 
 export const DESTINOS_SORT_OPTIONS: { value: DestinosSortMode; label: string }[] = [
-  { value: "featured", label: "Destacados" },
-  { value: "price-asc", label: "Precio menor a mayor" },
-  { value: "price-desc", label: "Precio mayor a menor" },
   { value: "next-departure", label: "Próxima salida" },
+  { value: "featured", label: "Destacados" },
 ];
-
-/** Chip auxiliar “Moneda” al ordenar por precio (QOL-02). Default: Todas. */
-export type DestinosCurrencyFilter = "all" | "ARS" | "USD";
-
-export const DESTINOS_CURRENCY_FILTER_OPTIONS: {
-  value: DestinosCurrencyFilter;
-  label: string;
-}[] = [
-  { value: "all", label: "Todas" },
-  { value: "ARS", label: "ARS" },
-  { value: "USD", label: "USD" },
-];
-
-export function isPriceSortMode(mode: DestinosSortMode): boolean {
-  return mode === "price-asc" || mode === "price-desc";
-}
-
-/**
- * Refina el listado al ordenar por precio: ARS/USD dejan solo destinos con
- * `getListedPrice` en esa moneda. “Todas” no filtra (conserva bloques QOL-01).
- * Sin precio / vencido no matchean ARS ni USD (solo aparecen con Todas).
- */
-export function filterDestinationsByCurrency<T extends DestinationListing>(
-  destinations: T[],
-  currencyFilter: DestinosCurrencyFilter,
-  today = getTodayLocal(),
-): T[] {
-  if (currencyFilter === "all") return destinations;
-  return destinations.filter((dest) => getListedPrice(dest, today)?.currency === currencyFilter);
-}
-
-/** Bloque del listado: con encabezado de moneda solo cuando el sort por precio mezcla ARS y USD. */
-export type DestinationSortGroup<T extends DestinationListing = DestinationListing> = {
-  heading?: "En pesos" | "En dólares";
-  items: T[];
-};
 
 function catalogOrderIndex(
   destinations: DestinationListing[],
@@ -447,103 +268,36 @@ function compareCatalogTies(
   return a.name.localeCompare(b.name, "es");
 }
 
-function compareListedPriceAmount(
-  a: DestinationListing,
-  b: DestinationListing,
-  direction: "asc" | "desc",
-  orderIndex: Map<string, number>,
-  today: Date,
-): number {
-  const pa = getListedPrice(a, today);
-  const pb = getListedPrice(b, today);
-  if (pa == null && pb == null) return compareCatalogTies(a, b, orderIndex);
-  if (pa == null) return 1;
-  if (pb == null) return -1;
-  const diff = direction === "asc" ? pa.amount - pb.amount : pb.amount - pa.amount;
-  if (diff !== 0) return diff;
-  return compareCatalogTies(a, b, orderIndex);
-}
-
 /**
  * Ordena el listado de `/destinos` para el select Ordenar.
+ * - `next-departure`: por la salida activa más próxima (hoy en Buenos Aires
+ *   inclusive); los destinos sin salida van al final, en orden de catálogo.
  * - `featured`: conserva el orden de entrada (Payload `sortOrder`).
- * - `price-*`: clave = `getListedPrice`; nunca mezcla ARS/USD en la misma escala;
- *   sin precio / vencido / “Consultar” al final; monedas mixtas → bloques “En pesos” / “En dólares”.
- * - `next-departure`: por la salida activa más próxima; sin salida al final.
  * Empates: orden de catálogo (`sortOrder`), luego nombre.
  */
-export function groupDestinationsForSort<T extends DestinationListing>(
+export function sortDestinations<T extends DestinationListing>(
   destinations: T[],
   mode: DestinosSortMode,
   options?: { today?: Date; catalogOrder?: DestinationListing[] },
-): DestinationSortGroup<T>[] {
-  const today = options?.today ?? getTodayLocal();
-  const catalogOrder = options?.catalogOrder ?? destinations;
-  const orderIndex = catalogOrderIndex(destinations, catalogOrder);
+): T[] {
+  if (mode === "featured") return destinations.slice();
 
-  if (mode === "featured") {
-    return [{ items: destinations.slice() }];
-  }
-
-  if (mode === "next-departure") {
-    const items = destinations.slice().sort((a, b) => {
-      const da = getNearestActiveDeparture(a, today)?.date;
-      const db = getNearestActiveDeparture(b, today)?.date;
-      if (!da && !db) return compareCatalogTies(a, b, orderIndex);
-      if (!da) return 1;
-      if (!db) return -1;
-      const byDate = da.localeCompare(db);
-      if (byDate !== 0) return byDate;
-      return compareCatalogTies(a, b, orderIndex);
-    });
-    return [{ items }];
-  }
-
-  const direction = mode === "price-asc" ? "asc" : "desc";
-  const ars: T[] = [];
-  const usd: T[] = [];
-  const unpriced: T[] = [];
-
-  for (const dest of destinations) {
-    const listed = getListedPrice(dest, today);
-    if (listed == null) unpriced.push(dest);
-    else if (listed.currency === "USD") usd.push(dest);
-    else ars.push(dest);
-  }
-
-  const byPrice = (a: T, b: T) =>
-    compareListedPriceAmount(a, b, direction, orderIndex, today);
-
-  ars.sort(byPrice);
-  usd.sort(byPrice);
-  unpriced.sort((a, b) => compareCatalogTies(a, b, orderIndex));
-
-  const mixedCurrencies = ars.length > 0 && usd.length > 0;
-  if (!mixedCurrencies) {
-    return [{ items: [...ars, ...usd, ...unpriced] }];
-  }
-
-  const groups: DestinationSortGroup<T>[] = [
-    { heading: "En pesos", items: ars },
-    { heading: "En dólares", items: usd },
-  ];
-  if (unpriced.length > 0) {
-    groups.push({ items: unpriced });
-  }
-  return groups;
+  const today = options?.today ?? getTodayInBuenosAires();
+  const orderIndex = catalogOrderIndex(destinations, options?.catalogOrder ?? destinations);
+  return destinations.slice().sort((a, b) => {
+    const da = getNearestActiveDeparture(a, today)?.date;
+    const db = getNearestActiveDeparture(b, today)?.date;
+    if (!da && !db) return compareCatalogTies(a, b, orderIndex);
+    if (!da) return 1;
+    if (!db) return -1;
+    const byDate = da.localeCompare(db);
+    if (byDate !== 0) return byDate;
+    return compareCatalogTies(a, b, orderIndex);
+  });
 }
 
 /** City claim the home card may print. omit prints nothing. */
 export type CardOrigin = "cordoba-or-ezeiza" | "bus" | "omit";
-
-export type ShownPrice =
-  | {
-      kind: "amount";
-      currency: "ARS" | "USD";
-      amount: number;
-      quotedAs: "desde" | "final";
-    }
-  | { kind: "ask" };
 
 export type HomeDepartureView = {
   dateIso: string;
@@ -551,7 +305,6 @@ export type HomeDepartureView = {
   transport: TransportType;
   nights: number;
   origin: CardOrigin;
-  price: ShownPrice;
 };
 
 export type DepartureBadge =
@@ -590,19 +343,13 @@ export function formatCardOriginLine(
   }
 }
 
-/** Currency + amount only. Keep this token unbreakable in UI (`whitespace-nowrap`). */
-export function formatShownMoney(currency: "ARS" | "USD", amount: number): string {
-  const digits = amount.toLocaleString("es-AR");
-  return currency === "USD" ? `USD ${digits}` : `$${digits}`;
-}
-
-/** Hotel package before solo aéreo (`stayLabel`), then lower raw `priceFrom`. */
+/** Hotel package before solo aéreo (`stayLabel`); otherwise catalog order. */
 function compareHotelBeforeSoloAir(
   a: DepartureListing,
   b: DepartureListing,
 ): number {
   if (Boolean(a.stayLabel) !== Boolean(b.stayLabel)) return a.stayLabel ? 1 : -1;
-  return (a.priceFrom ?? Number.POSITIVE_INFINITY) - (b.priceFrom ?? Number.POSITIVE_INFINITY);
+  return 0;
 }
 
 function pickHomeCardDeparture(
@@ -621,37 +368,20 @@ function pickHomeCardDeparture(
     .sort(compareHotelBeforeSoloAir)[0];
 }
 
-/** Home card view of the nearest departure. Price uses getDeparturePublishedPrice. */
+/** View of the nearest open departure, for the generated meta descriptions. */
 export function readHomeDeparture(
   dest: DestinationListing,
   today = getTodayLocal(),
 ): HomeDepartureView | null {
   const dep = pickHomeCardDeparture(dest, today);
   if (!dep) return null;
-  const published = getDeparturePublishedPrice(dest, dep, today);
-  const price: ShownPrice = published
-    ? {
-        kind: "amount",
-        currency: published.currency,
-        amount: published.amount,
-        quotedAs: dep.priceIsFinal ? "final" : "desde",
-      }
-    : { kind: "ask" };
   return {
     dateIso: dep.date,
     displayDate: dep.displayDate,
     transport: dep.transport,
     nights: dep.nights,
     origin: getCardOrigin(dep),
-    price,
   };
-}
-
-/** Card string. ask is Consultá precio. USD has a space. $ does not. */
-export function formatShownPrice(price: ShownPrice): string {
-  if (price.kind === "ask") return "Consultá precio";
-  const prefix = price.quotedAs === "final" ? "Final" : "Desde";
-  return `${prefix} ${formatShownMoney(price.currency, price.amount)}`;
 }
 
 /**
@@ -689,6 +419,11 @@ export function getTodayIsoInBuenosAires(now = new Date()): string {
     month: "2-digit",
     day: "2-digit",
   }).format(now);
+}
+
+/** Midnight of the Buenos Aires calendar day, for the local-time `Date` helpers. */
+export function getTodayInBuenosAires(now = new Date()): Date {
+  return new Date(`${getTodayIsoInBuenosAires(now)}T00:00:00`);
 }
 
 const MONTH_NAME =

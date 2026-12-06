@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { getClusterMateSlugs } from "@/lib/clusters-data";
-import { groupDestinationsForSort } from "./logic";
+import { sortDestinations } from "./logic";
 import { getRelatedDestinations } from "./related";
 import type { Departure, DestinationPage } from "./types";
 
@@ -30,8 +30,6 @@ function destination(overrides: Partial<DestinationPage> = {}): DestinationPage 
     description: "Selva",
     highlights: [],
     typicalInclusions: [],
-    currency: "ARS",
-    priceFrom: 410000,
     departures: [departure()],
     ...overrides,
   };
@@ -238,15 +236,12 @@ describe("Destacados order without pin", () => {
       name: "Evento especial",
       region: "internacional",
       country: "Brasil",
-      currency: "USD",
-      priceFrom: 2770,
-      departures: [departure({ priceFrom: 2770, currency: "USD" })],
     });
     // Catalog as returned by repository (sortOrder ASC): Salta=0 … evento late.
     const catalog = [salta, mendoza, f1];
-    const groups = groupDestinationsForSort(catalog, "featured", { today });
+    const sorted = sortDestinations(catalog, "featured", { today });
     assert.deepEqual(
-      groups[0].items.map((d) => d.slug),
+      sorted.map((d) => d.slug),
       ["salta", "mendoza", "evento-especial"],
     );
   });

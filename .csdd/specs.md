@@ -1,11 +1,11 @@
 # 787 Rumbos — Especificaciones vigentes
 
-> **Última actualización:** 2026-12-02
+> **Última actualización:** 2026-12-06
 > **Estado:** la base del producto está implementada, incluido el cluster de
 > **pasajes aéreos** (hub + LATAM + GOL). El catálogo de destinos y la promo
 > destacada viven en Payload CMS en producción (T-008, D-006) y los editan los
-> agencieros en `/admin`. Lo siguiente es el alta de usuarios y la primera
-> carga de vigencias (#86), y el backlog del CMS (#87 a #92).
+> agencieros en `/admin`. Lo siguiente es el alta de usuarios (#86) y el
+> backlog del CMS (#87 a #92). El sitio no publica precios (D-016).
 
 El trabajo pendiente vive en [GitHub Issues](https://github.com/ValenFelizia/787-Rumbos/issues). El diagnóstico SEO y de
 producto que sirve de contexto, pero no de lista de trabajo activa, se
@@ -91,8 +91,8 @@ citaciones deben reflejar el NAP canónico de la tabla. El enlace de Maps del si
 (`GOOGLE_MAPS_LINK`) debe apuntar a la ficha de **787 Rumbos**, no a una búsqueda
 genérica del aeropuerto.
 
-Precios, salidas, disponibilidad, promociones, fotos y testimonios deben ser
-reales, vigentes y verificables. Las promociones con fecha de finalización deben
+El sitio no publica precios (D-016). Salidas, disponibilidad, promociones, fotos
+y testimonios deben ser reales, vigentes y verificables. Las promociones con fecha de finalización deben
 ocultarse al vencer. No deben presentarse testimonios ficticios como si fueran
 reales. Las solicitudes de reseñas deben dirigirse a clientes reales, sin
 incentivos, selección de opiniones positivas ni texto dictado. No existe un
@@ -105,8 +105,11 @@ El copy público (secciones, FAQ, metadata, Open Graph, JSON-LD y el seed del
 catálogo) no menciona financiación, cuotas, medios de pago ni tarjetas, y no
 publica condiciones de pago. Lo que ya está cargado en el CMS lo corrige un
 encargado en `/admin`.
-El formato visible de precios sigue la convención comercial de la agencia
-(`USD`/`$` + monto, alineada a Instagram); no se impone un formateador monetario distinto.
+Ninguna página muestra montos, monedas, cuotas, vigencias de precio ni
+«Consultá precio actualizado»: ni fichas, ni `/destinos`, ni hubs, ni home, ni
+promo, ni mensajes de WhatsApp, ni metas generadas, ni JSON-LD (D-016). Si un
+texto libre del CMS trae un monto (nota de salida, FAQ, meta description), lo
+corrige un encargado en `/admin`: el código no lo filtra.
 El feed social de la home funciona como prueba de actividad y acceso a Instagram,
 no como catálogo sincronizado. Para mantenerlo lightweight se priorizan captions
 evergreen y una revisión manual mensual dentro de T-004; no se agrega API de Meta,
@@ -137,8 +140,14 @@ CMS ni scraping solo para sostener esa sección.
 - Los cupos confirmados de enero 2027 (Salvador, Morro de São Paulo, Praia do Forte
   e Imbassaí), fin de año 2026 (Salvador, Río y Punta Cana) y octubre 2026
   (Punta Cana y Bayahibe) están en el catálogo. En esos cupos la ciudad de salida
-  puede ser Córdoba o Ezeiza y se confirma al consultar. El solo aéreo a Salvador
-  de enero es precio final USD 850. El crucero Costa Serena no se publica (D-005).
+  puede ser Córdoba o Ezeiza y se confirma al consultar. El crucero Costa Serena
+  no se publica (D-005).
+- `/destinos` ordena por «Próxima salida» (default) o «Destacados». Próxima
+  salida usa la salida activa más cercana desde hoy (día de Buenos Aires); los
+  destinos sin salida van al final en orden de catálogo. No hay orden por
+  precio ni filtro de moneda (D-016).
+- La ficha de destino publica JSON-LD `TouristTrip` sin `Offer`. La nota
+  aclaratoria dice que fechas, cupos y servicios se confirman al consultar.
 - Cluster de pasajes aéreos (D-001 / D-002, issue #11): rutas indexables bajo
   `/aereos` (hub) y `/aereos/{aerolinea}-cordoba` (landings). Primera landing:
   `/aereos/latam-cordoba`. Datos en `lib/airlines-data.ts`; layouts
@@ -264,8 +273,8 @@ CMS ni scraping solo para sostener esa sección.
 ## Gestión de contenido (CMS)
 
 El catálogo de destinos y la promo destacada se leen de Payload (T-008, D-006).
-El seed deja `priceValidUntil` vacío: sin vigencia el monto sigue visible y el
-render coincide con el catálogo anterior.
+El seed conserva los precios de los destinos en la base, ocultos y sin vigencia;
+el sitio no los muestra (D-016). La promo del seed no trae precio.
 
 - Roles: `admin`, `encargado`, `agente` y `asistente` (etiqueta «Asistente (IA)»).
   Solo `admin` crea, edita y borra usuarios y cambia roles, y solo `admin` crea
@@ -279,7 +288,7 @@ render coincide con el catálogo anterior.
   rechaza: «Los asistentes de IA solo guardan borradores. Un encargado revisa y
   publica.» No borra. No actualiza la promo destacada. El borrador marca
   `pendingApproval` y estampa `reviewedBy` / `lastReviewedAt`. Siguen valiendo
-  las reglas de fechas, slug y vigencia. Actualizar un publicado con borrador
+  las reglas de fechas y slug. Actualizar un publicado con borrador
   no cambia lo que ve el sitio.
 - MCP en `/api/mcp` (D-007): find, create y update de destinos, y find de
   imágenes. No hay delete, ni usuarios, ni la promo. La indicación `cargar-flyer`
@@ -287,28 +296,28 @@ render coincide con el catálogo anterior.
   La clave Bearer es de un usuario; sin clave, 401.
 - Flujo mixto, sin autosave. Un `agente` que crea un destino no lo publica: queda
   en borrador. Sobre un destino ya publicado, publica directo solo campos
-  operativos (salidas, precio, moneda, nota, vigencia y la marca de revisión).
+  operativos (salidas y la marca de revisión). El precio, la moneda, la nota y
+  la vigencia del destino ya no son operativos: si un agente los cambia, se
+  rechaza (D-016). Los de cada salida viajan dentro de `departures`.
   Si al publicar cambió otra cosa, se rechaza el guardado: tiene que usar
   borrador y avisarle a un encargado. Ese borrador marca `pendingApproval`.
   `encargado` y `admin` publican cualquier cambio.
 - La promo destacada es un global con borradores. La leen todos los roles; la
   publican `encargado` y `admin`. `endsAt` es AAAA-MM-DD: la barra se ve ese día
-  y se oculta al siguiente. Si hay precio, al publicar hace falta
-  `priceValidUntil` de hoy o posterior (el seed no corre esta validación). Si
-  esa fecha vence, la barra sigue hasta `endsAt` pero el monto pasa a
-  «Consultá precio actualizado» y se ocultan la nota y los impuestos.
-- Al publicar un destino, si hay precio en la ficha o en una salida no agotada,
-  hace falta `priceValidUntil` de hoy o posterior. Una salida nueva o modificada
-  no puede estar en el pasado; las que ya estaban y no se tocan siguen. El slug
+  y se oculta al siguiente. La barra está apagada en código
+  (`FEATURED_PROMO_ON = false` en `lib/catalog/promo.ts`, D-016): aunque el
+  global esté publicado y vigente, el sitio no la muestra. Sus campos de precio
+  quedan ocultos en el panel y publicar no pide vigencia. Para prenderla, poné
+  `FEATURED_PROMO_ON = true` y revisá que el texto del global no traiga montos.
+- Al publicar un destino no se pide precio, moneda ni vigencia: esos campos
+  quedan ocultos y opcionales (D-016). Una salida nueva o modificada no puede
+  estar en el pasado; las que ya estaban y no se tocan siguen. El slug
   es único y kebab-case; cambiar el de un publicado lo hace un encargado o admin.
   La imagen exige texto alternativo. Cada guardado de un usuario, incluido el
   asistente, estampa `lastReviewedAt` y `reviewedBy`. El seed no corre estas
   validaciones.
-- Si la vigencia venció (la de la salida, si tiene; si no, la del destino), la
-  UI no muestra el monto y dice «Consultá precio actualizado».
-- «Para revisar» lista precios vencidos o que vencen en 7 días, publicados con
-  precio y sin vigencia, sin salidas activas, sin revisión hace 30 días o más,
-  y borradores pendientes de aprobación.
+- «Para revisar» lista destinos sin salidas activas, sin revisión hace 30 días
+  o más, y borradores pendientes de aprobación.
 - Publicar revalida al instante con `revalidateTag` (`catalog` y `promo`). El
   ISR de 24 horas se mantiene para el resto del contenido que depende de la fecha.
 - Producción (en uso desde 2026-09-24): Neon en AWS US East 1, conectado por la
@@ -391,8 +400,8 @@ a esa superficie.
 - Si se evalúa pauta, hace falta presencia local verificada y alguna forma
   estable de medir de dónde vienen las consultas. No se agrega medición compleja
   (GA4, embudos, CRM) mientras Vercel Analytics cubra lo necesario.
-- El catálogo y la promo destacada están en Payload (D-006). La vigencia del
-  precio la controla el CMS. La revisión manual mensual sigue para testimonios,
+- El catálogo y la promo destacada están en Payload (D-006). El sitio no
+  publica precios (D-016). La revisión manual mensual sigue para testimonios,
   hubs, aéreos e Instagram, que todavía no están en el panel.
 - El blog y la expansión de FAQs deben responder a demanda validada; evitar
   contenido genérico sin intención de búsqueda. El cluster de aéreos (issue #11)

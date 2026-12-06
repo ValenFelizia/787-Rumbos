@@ -1,6 +1,7 @@
 # Plan UX/QoL — Destinos, clusters y cotizador
 
 > **Tipo:** auditoría + backlog (solo documentación).  
+> **Nota (2026-12-06):** lo que dice de precios, vigencias y «Consultá precio actualizado» quedó sin efecto por D-016: el sitio no publica precios.  
 > **Fecha:** 2026-09-24  
 > **Rama base:** `master` (post PR #40 Payload CMS; guía editorial en [`docs/guia-cms-agencieros.md`](./guia-cms-agencieros.md)).  
 > **Contexto de negocio:** los destinos **anuncian salidas** y califican consultas a WhatsApp. No es un e-commerce.  

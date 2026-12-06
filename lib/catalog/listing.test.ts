@@ -19,10 +19,6 @@ function fullDestination(): DestinationPage {
     typicalInclusions: ["Aéreo", "Hotel"],
     optionalExcursions: ["Tulum"],
     travelTip: "Llevá protector solar.",
-    priceFrom: 1200,
-    currency: "USD",
-    priceNote: "por persona en base doble",
-    priceValidUntil: "2026-12-31",
     faq: [
       {
         id: "traslados",
@@ -37,12 +33,8 @@ function fullDestination(): DestinationPage {
         status: "confirmed",
         transport: "aereo",
         nights: 7,
-        priceFrom: 1190,
-        currency: "USD",
         note: "Salida especial",
         program: "Todo incluido",
-        priceIsFinal: false,
-        priceValidUntil: "2026-10-15",
       },
     ],
   };
@@ -56,7 +48,6 @@ describe("toDestinationListing", () => {
     assert.equal(listing.heroImage, "/destinos/cancun.jpg");
     assert.equal(listing.departures.length, 1);
     assert.equal(listing.departures[0].displayDate, "10 de Noviembre");
-    assert.equal(listing.departures[0].priceFrom, 1190);
 
     const serialized = JSON.stringify(listing);
     assert.equal(serialized.includes("metaTitle"), false);
@@ -68,15 +59,6 @@ describe("toDestinationListing", () => {
     assert.equal(serialized.includes("faq"), false);
     assert.equal(listing.departures[0].note, "Salida especial");
     assert.equal(serialized.includes("Todo incluido"), false);
-    assert.equal(serialized.includes("priceIsFinal"), false);
-  });
-
-  it("copies a final fare and leaves a non-final flag out", () => {
-    const source = fullDestination();
-    source.departures[0].priceIsFinal = true;
-    const listing = toDestinationListing(source);
-    assert.equal(listing.departures[0].priceIsFinal, true);
-    assert.equal(listing.departures[0].note, "Salida especial");
   });
 
   it("omits description for home featured cards", () => {

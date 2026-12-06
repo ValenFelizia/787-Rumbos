@@ -3,15 +3,7 @@
  * a guardar. Ignora `id` (también el de cada fila), `updatedAt`, `createdAt`
  * y `_status`: Payload los manda en el doc completo al publicar.
  */
-export const OPERATIONAL_FIELDS = [
-  "departures",
-  "priceFrom",
-  "currency",
-  "priceNote",
-  "priceValidUntil",
-  "lastReviewedAt",
-  "reviewedBy",
-] as const;
+export const OPERATIONAL_FIELDS = ["departures", "lastReviewedAt", "reviewedBy"] as const;
 
 const OPERATIONAL = new Set<string>(OPERATIONAL_FIELDS);
 
@@ -40,6 +32,10 @@ const CONTENT_FIELDS = [
   "optionalExcursions",
   "travelTip",
   "faq",
+  "priceFrom",
+  "currency",
+  "priceNote",
+  "priceValidUntil",
   ...OPERATIONAL_FIELDS,
 ] as const;
 
