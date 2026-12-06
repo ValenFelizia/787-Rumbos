@@ -18,7 +18,7 @@ const DESTINATION_DESCRIPTION = [
   "departures[].status: confirmed | few-seats | sold-out | inquire.",
   "departures[].transport: aereo | bus | bus-cama | mix.",
   "departures[].nights es un número.",
-  "No cargues precios (priceFrom, currency, priceNote, priceValidUntil, priceIsFinal): el sitio no los muestra.",
+  "No cargues precios (priceFrom, currency, priceNote, priceValidUntil, priceIsFinal) ni montos en note o faq: el sitio no publica precios.",
   "region: nacional | internacional. slug en kebab-case, único.",
   "heroImage y flyerImage son ids de media que ya existen.",
 ].join(" ");
@@ -37,7 +37,7 @@ const CARGAR_FLYER = [
   "No asumas que la salida es desde Córdoba.",
   "date: YYYY-MM-DD. displayDate: como «8 de Julio». status: confirmed, few-seats, sold-out o inquire.",
   "transport: aereo, bus, bus-cama o mix. nights: número.",
-  "No cargues montos ni monedas aunque el flyer los traiga: el sitio no publica precios.",
+  "No cargues montos ni monedas aunque el flyer los traiga, tampoco en notas ni FAQ: el sitio no publica precios.",
   "Si falta un dato, dejalo vacío y decilo en el resumen. No completes huecos.",
 ].join(" ");
 

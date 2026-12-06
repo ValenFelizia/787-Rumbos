@@ -9,7 +9,7 @@ function invalid(message: string, path: string, req: PayloadRequest): never {
   });
 }
 
-/** El precio ya no se valida: el sitio no lo muestra (D-016). */
+/** Al publicar la promo, `endsAt` tiene que ser una fecha AAAA-MM-DD real. */
 export const enforcePromoRules: GlobalBeforeChangeHook = ({ data, originalDoc, req }) => {
   if (req.context?.skipEditorialValidation) return data;
 
