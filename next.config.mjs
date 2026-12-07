@@ -1,4 +1,5 @@
 import { withPayload } from "@payloadcms/next/withPayload";
+import { buildLegacyMediaRedirects } from "./lib/media/blob-url.mjs";
 
 /**
  * next.config.mjs — configuración de Next.js.
@@ -75,6 +76,10 @@ const securityHeaders = [
 
 const adminRobotsHeaders = [{ key: "X-Robots-Tag", value: "noindex" }];
 
+export function buildMediaRedirects(token) {
+  return buildLegacyMediaRedirects(token);
+}
+
 const nextConfig = {
   distDir,
   images: {
@@ -109,6 +114,9 @@ const nextConfig = {
       ".mjs": [".mts", ".mjs"],
     };
     return webpackConfig;
+  },
+  async redirects() {
+    return buildMediaRedirects(process.env.BLOB_READ_WRITE_TOKEN);
   },
   async headers() {
     return [

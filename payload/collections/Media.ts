@@ -8,6 +8,7 @@ import {
   revalidateCatalogAfterDelete,
 } from "../hooks/revalidateCatalog";
 import { IMAGE_SIZE_WIDTHS } from "../media/filename";
+import { createBlobMediaFallbackHandler } from "../../lib/media/media-file-handler";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -52,6 +53,7 @@ export const Media: CollectionConfig = {
     staticDir: path.resolve(dirname, "../../media"),
     mimeTypes: ["image/jpeg", "image/png", "image/webp", "image/avif"],
     imageSizes,
+    handlers: [createBlobMediaFallbackHandler()],
   },
   fields: [
     {
