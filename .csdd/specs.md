@@ -1,6 +1,6 @@
 # 787 Rumbos — Especificaciones vigentes
 
-> **Última actualización:** 2026-12-06
+> **Última actualización:** 2026-12-07
 > **Estado:** la base del producto está implementada, incluido el cluster de
 > **pasajes aéreos** (hub + LATAM + GOL). El catálogo de destinos y la promo
 > destacada viven en Payload CMS en producción (T-008, D-006) y los editan los
@@ -127,18 +127,24 @@ CMS ni scraping solo para sostener esa sección.
   sitemap actualizado.
 - Los hubs de Brasil, Caribe, Argentina en bus y salidas grupales desde Córdoba
   están publicados y enlazados con el catálogo y las fichas de destino.
-- En la home, “Próximas salidas” muestra hasta cuatro destinos, sin precios
-  (D-015). Por destino usa la salida abierta más cercana con fecha igual o
-  posterior a hoy + 7 días (día de Buenos Aires), ordena por esa fecha (el
-  catálogo desempata) y toma como máximo 2 por hub fijo o, fuera de los hubs,
-  por región y país. Si quedan menos de cuatro, muestra menos; sin ninguna,
-  oculta la grilla y deja el cierre. No hay una lista fija de slugs. La tarjeta
-  dice «Sale el <día> de <mes>», debajo el transporte y las noches, y «Desde
-  Córdoba o Ezeiza» solo cuando la nota de esa salida trae esa frase. Si no hay
-  ese dato, la tarjeta no afirma ciudad. Bajo el subtítulo: «Fechas y cupos en
-  la ficha o por WhatsApp.». Los botones son «Ver fechas y detalles» (ficha) y
-  «Consultar esta salida», que abre WhatsApp con destino, fecha y la marca
-  `(Web - Inicio <nombre corto>)`, sin precio.
+- En la home, “Destinos destacados” muestra hasta tres destinos, sin precios
+  (D-020). La selección es automática (`selectFeaturedDestinations`, tope 3) y
+  deduplica por `slug`, sin anticipación mínima de 7 días ni tope por zona.
+  Para cada destino con salidas abiertas (`status !== "sold-out"`) en fecha
+  igual o posterior a hoy en Buenos Aires, toma la salida más cercana (si hay
+  empate de fecha dentro del destino, prefiere paquete con hotel sobre solo
+  aéreo). Esos destinos se ordenan por fecha más cercana, con el orden de
+  catálogo como desempate; los lugares restantes hasta tres se completan con
+  destinos en orden de catálogo marcados con «Fechas a consultar». No hay lista
+  fija de slugs ni curación manual en CMS. Cuando el destino tiene salida
+  vigente, la tarjeta dice «Sale el <día> de <mes>», debajo el transporte y las
+  noches, y «Desde Córdoba o Ezeiza» solo cuando la nota de esa salida trae esa
+  frase (si no hay ese dato, no afirma ciudad); si no tiene salida vigente,
+  muestra «Fechas a consultar». El subtítulo dice «Algunos destinos para
+  arrancar. Si no está el que buscás, lo armamos a medida.» (sin la línea
+  «Fechas y cupos…»). Los botones son «Ver destino» (ficha) y «Consultar este
+  destino», que abre WhatsApp con el destino y la marca
+  `(Web - Destacados Home)`, sin fecha ni precio.
   El hero cotiza con su propio formulario (D-010).
 - Los cupos confirmados de enero 2027 (Salvador, Morro de São Paulo, Praia do Forte
   e Imbassaí), fin de año 2026 (Salvador, Río y Punta Cana) y octubre 2026
@@ -210,18 +216,19 @@ CMS ni scraping solo para sostener esa sección.
 - La home debe distinguir de forma consistente dos caminos de conversión: una
   acción primaria que abre el cotizador y una acción secundaria explícita para
   WhatsApp directo. Labels canónicos: primaria `Armar viaje`, secundaria
-  `Escribinos por WhatsApp`. En la grilla de la home, “Consultar esta salida”
-  abre WhatsApp de esa salida y “Ver fechas y detalles” sigue a la ficha.
+  `Escribinos por WhatsApp`. En la grilla de la home, “Consultar este destino”
+  abre WhatsApp por ese destino (`(Web - Destacados Home)`) y “Ver destino”
+  sigue a la ficha (D-020).
   En `/destinos`, `Armar viaje` abre el cotizador con preselección.
   Los chats de hero, pie y ficha llevan marcas distintas:
   `(Web - Inicio)`, `(Web - Pie)` y `(Web - Ficha <nombre corto>)`. El cierre
-  bajo Próximas salidas («¿Buscás otro destino?») muestra el copy «Armamos
+  bajo Destinos destacados («¿Buscás otro destino?») muestra el copy «Armamos
   viajes a medida, nacionales e internacionales.», un solo CTA («Armar viaje») y
   el link «Explorar todos los destinos», sin botón directo de WhatsApp (D-017).
   El cotizador abierto desde «Lo armamos con vos» en RumboSelector termina su
   mensaje con `(Web - Rumbos Home)`, y desde «Armar viaje» del cierre de
-  Próximas salidas con `(Web - Salidas Home)`; abierto desde otro lugar, no
-  lleva marca.
+  Destinos destacados con `(Web - Destacados Home - Armar viaje)`; abierto desde
+  otro lugar, no lleva marca.
   En el hero, la acción primaria no abre el modal: es la última fila del
   tablero, un formulario con origen (combobox: Ciudad de Córdoba por defecto,
   sugerencias Ezeiza y Aeroparque, texto libre), destino, ida, vuelta o
@@ -284,13 +291,13 @@ CMS ni scraping solo para sostener esa sección.
   `route` (`window.location.pathname`). El envío del cotizador abierto desde
   RumboSelector emite `wa_click` con `origin: "Rumbos Home"`. Cada tile de
   RumboSelector emite `rumbo_click` con `tile` (`vuelos`, `playa`, `caribe`,
-  `grupal`, `bus` o `a-medida`). En Próximas salidas, la imagen, el título y
-  «Ver fechas y detalles» emiten `proximas_click` con `destino` (slug), `slot`
-  (posición 1..N) y `accion: "ficha"`; «Consultar esta salida» lo emite con
-  `accion: "wa"` y además `wa_click` con `origin` igual a su marca
-  (`Inicio <nombre corto>`). En el cierre de Próximas salidas no hay botón
-  directo de WhatsApp (D-017); el cotizador abierto desde su «Armar viaje»
-  emite `origin: "Salidas Home"` al enviar.
+  `grupal`, `bus` o `a-medida`). En Destinos destacados (D-020), la imagen, el
+  título y «Ver destino» emiten `destacados_click` con `destino` (slug), `slot`
+  (posición 1..3) y `accion: "ficha"`; «Consultar este destino» lo emite con
+  `accion: "wa"` y además `wa_click` con `origin: "Destacados Home"`. En el
+  cierre de Destinos destacados no hay botón directo de WhatsApp (D-017); el
+  cotizador abierto desde su «Armar viaje» emite
+  `origin: "Destacados Home - Armar viaje"` al enviar.
 
 ## Gestión de contenido (CMS)
 
