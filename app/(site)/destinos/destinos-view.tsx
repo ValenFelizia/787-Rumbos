@@ -60,7 +60,7 @@ function DestinationCard({
 
   return (
     <article className="group flex flex-col overflow-hidden rounded-2xl border border-[#0b4058]/10 bg-white shadow-sm shadow-[#0b4058]/5 transition-all duration-300 hover:-translate-y-1.5 hover:border-[#0b4058]/20 hover:shadow-xl hover:shadow-[#0b4058]/15">
-      <div className="relative h-60 w-full overflow-hidden">
+      <div className="relative h-60 w-full overflow-hidden bg-[#0b4058]">
         <Image
           src={dest.heroImage}
           alt={`${dest.name} — paquete de viaje con 787 Rumbos`}

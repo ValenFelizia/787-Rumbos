@@ -149,7 +149,7 @@ export default async function DestinoDetailPage({ params }: Props) {
       />
 
       {/* Hero Section */}
-      <section className="relative h-[45vh] md:h-[55vh] min-h-[300px] w-full overflow-hidden">
+      <section className="relative h-[45vh] md:h-[55vh] min-h-[300px] w-full overflow-hidden bg-[#0b4058]">
         <Image
           src={dest.heroImage}
           alt={`Viajar a ${dest.name} con 787 Rumbos`}
@@ -491,7 +491,7 @@ export default async function DestinoDetailPage({ params }: Props) {
                     href={`/destinos/${item.slug}`}
                     className="group flex flex-col overflow-hidden rounded-2xl border border-[#0b4058]/10 bg-[#f9f9f9] transition-all duration-200 hover:border-[#0b4058]/25 hover:shadow-md"
                   >
-                    <div className="relative h-36 w-full overflow-hidden">
+                    <div className="relative h-36 w-full overflow-hidden bg-[#0b4058]">
                       <Image
                         src={item.heroImage}
                         alt={`Paquetes a ${item.name}`}
