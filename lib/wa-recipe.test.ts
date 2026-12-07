@@ -2,8 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { ClusterId } from "./clusters-data";
 import { AGENCY_PHONE } from "./constants";
-import { formatDepartureDay, selectHomeDepartures } from "./catalog/logic";
-import { homeDepartureZone } from "./clusters-data";
+import { getTodayIsoInBuenosAires, selectFeaturedDestinations } from "./catalog/logic";
 import { buildDestinationsData } from "../scripts/seed-data/destinations";
 import { destinationShortName, waHref, waOrigin, type WaRecipe } from "./wa-recipe";
 
@@ -43,37 +42,38 @@ describe("waHref", () => {
     );
   });
 
-  it("sends the home-card date without a price and shortens the tag", () => {
+  it("sends the home-card destination without date or price under Destacados Home", () => {
+    const porto = textOf({
+      id: "home-card",
+      destinationName: " Porto de Galinhas ",
+    });
     assert.equal(
-      textOf({
-        id: "home-card",
-        destinationName: " Porto de Galinhas ",
-        displayDate: " 8 de enero ",
-      }),
-      "Hola, vi Porto de Galinhas en la web. Salida del 8 de enero. (Web - Inicio Porto)",
+      porto,
+      "Hola, vi Porto de Galinhas en la web y quiero consultar por este destino. (Web - Destacados Home)",
     );
+    assert.doesNotMatch(porto, /Salida del|USD|\$/);
+
+    const imbassai = textOf({ id: "home-card", destinationName: "Imbassaí" });
     assert.equal(
-      textOf({ id: "home-card", destinationName: "Imbassaí", displayDate: "2 de enero" }),
-      "Hola, vi Imbassaí en la web. Salida del 2 de enero. (Web - Inicio Imbassaí)",
+      imbassai,
+      "Hola, vi Imbassaí en la web y quiero consultar por este destino. (Web - Destacados Home)",
     );
+    assert.doesNotMatch(imbassai, /Salida del|USD|\$/);
   });
 
-  it("builds the Salvador home card from the departure the card shows", () => {
-    const [card] = selectHomeDepartures(buildDestinationsData("2026-12-06"), {
-      today: "2026-12-06",
-      zoneOf: homeDepartureZone,
-    });
-    assert.equal(card.slug, "salvador-de-bahia");
+  it("builds a home-card message for a featured destination from the seed without prices or dates", () => {
+    const today = getTodayIsoInBuenosAires();
+    const [card] = selectFeaturedDestinations(buildDestinationsData(today), { today });
+    assert.ok(card);
     const text = textOf({
       id: "home-card",
       destinationName: card.name,
-      displayDate: formatDepartureDay(card.departure.displayDate),
     });
     assert.equal(
       text,
-      "Hola, vi Salvador de Bahía en la web. Salida del 26 de diciembre. (Web - Inicio Salvador)",
+      `Hola, vi ${card.name} en la web y quiero consultar por este destino. (Web - Destacados Home)`,
     );
-    assert.doesNotMatch(text, /USD|\$/);
+    assert.doesNotMatch(text, /Salida del|USD|\$/);
   });
 
   it("tags the ficha with the short name and drops a blank date", () => {
@@ -144,12 +144,7 @@ describe("waHref", () => {
   });
 
   it("rejects an empty destination or date", () => {
-    assert.throws(() =>
-      waHref({ id: "home-card", destinationName: "  ", displayDate: "8 de enero" }),
-    );
-    assert.throws(() =>
-      waHref({ id: "home-card", destinationName: "Porto de Galinhas", displayDate: " " }),
-    );
+    assert.throws(() => waHref({ id: "home-card", destinationName: "  " }));
     assert.throws(() =>
       waHref({ id: "ficha", destinationName: "", displayDate: null }),
     );
@@ -162,7 +157,7 @@ describe("waHref", () => {
     const recipes: WaRecipe[] = [
       { id: "home-hero" },
       { id: "footer" },
-      { id: "home-card", destinationName: "Porto de Galinhas", displayDate: "8 de enero" },
+      { id: "home-card", destinationName: "Porto de Galinhas" },
       { id: "ficha", destinationName: "Cancún", displayDate: null },
       { id: "detail-bespoke", destinationName: "Imbassaí" },
       { id: "cluster", clusterId: "caribe" },
@@ -171,7 +166,7 @@ describe("waHref", () => {
     for (const recipe of recipes) {
       assert.ok(textOf(recipe).endsWith(` (Web - ${waOrigin(recipe)})`));
     }
-    assert.equal(waOrigin(recipes[2]), "Inicio Porto");
+    assert.equal(waOrigin(recipes[2]), "Destacados Home");
     assert.equal(waOrigin({ id: "footer" }), "Pie");
   });
 });

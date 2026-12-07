@@ -66,10 +66,10 @@ describe("buildQuoteWhatsAppMessage", () => {
     );
   });
 
-  it("ends with Salidas Home when the Próximas salidas closing opened the modal", () => {
+  it("ends with Destacados Home - Armar viaje when the Destinos destacados closing opened the modal", () => {
     assert.equal(
-      buildQuoteWhatsAppMessage({ ...input, origin: "Salidas Home" }),
-      `${untagged}\n(Web - Salidas Home)`,
+      buildQuoteWhatsAppMessage({ ...input, origin: "Destacados Home - Armar viaje" }),
+      `${untagged}\n(Web - Destacados Home - Armar viaje)`,
     );
   });
 });

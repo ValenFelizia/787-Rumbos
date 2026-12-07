@@ -1,19 +1,17 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Bus, Plane } from "lucide-react";
+import { ArrowRight, Bus, Calendar, Plane } from "lucide-react";
 import {
-  formatDepartureDay,
-  formatHomeDepartureFacts,
-  formatHomeDepartureOrigin,
-  type HomeDepartureCard,
+  formatFeaturedDepartureFacts,
+  formatFeaturedDepartureOrigin,
+  type FeaturedDestinationCard,
 } from "@/lib/catalog/logic";
 import {
-  ProximasLink,
-  ProximasWaCta,
-  SalidasQuoteButton,
-} from "./ProximasActions";
+  FeaturedDestinationLink,
+  FeaturedDestinationWaCta,
+  FeaturedQuoteButton,
+} from "./FeaturedDestinationsActions";
 
-/** Columns follow the card count so three cards never leave an empty fourth slot. */
 const GRID_LAYOUT = {
   1: { grid: "sm:max-w-sm", sizes: "(max-width: 640px) 100vw, 384px" },
   2: { grid: "sm:grid-cols-2 lg:max-w-3xl", sizes: "(max-width: 640px) 100vw, 384px" },
@@ -21,13 +19,9 @@ const GRID_LAYOUT = {
     grid: "sm:grid-cols-2 lg:grid-cols-3",
     sizes: "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw",
   },
-  4: {
-    grid: "sm:grid-cols-2 lg:grid-cols-4",
-    sizes: "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw",
-  },
 } as const;
 
-export function FeaturedDestinations({ cards }: { cards: HomeDepartureCard[] }) {
+export function FeaturedDestinations({ cards }: { cards: FeaturedDestinationCard[] }) {
   const layout = GRID_LAYOUT[cards.length as keyof typeof GRID_LAYOUT];
 
   return (
@@ -35,33 +29,24 @@ export function FeaturedDestinations({ cards }: { cards: HomeDepartureCard[] }) 
       <div className="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div className="space-y-3">
           <h2 className="font-[family-name:var(--font-brand-heading)] text-3xl font-extrabold tracking-tight md:text-4xl text-[#0b4058] text-balance">
-            Próximas salidas
+            Destinos destacados
           </h2>
           <p className="max-w-xl text-[#0b4058]/80 text-sm md:text-base leading-relaxed text-pretty">
-            Salidas grupales con fecha. Si no está el destino que buscás, lo armamos a medida.
+            Algunos destinos para arrancar. Si no está el que buscás, lo armamos a medida.
           </p>
-          {layout ? (
-            <p className="text-xs md:text-sm text-[#0b4058]/70">
-              Fechas y cupos en la ficha o por WhatsApp.
-            </p>
-          ) : null}
         </div>
         <Link
           href="/destinos"
           className="font-[family-name:var(--font-brand-heading)] inline-flex shrink-0 items-center gap-2 self-start md:self-auto rounded-xl border-2 border-[#0b4058] bg-transparent px-5 py-2.5 text-xs font-bold text-[#0b4058] transition-all duration-200 hover:bg-[#0b4058] hover:text-white active:scale-[0.96]"
         >
           <span>Explorar todos</span>
-          <ArrowRight className="h-3.5 w-3.5 shrink-0" />
+          <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden />
         </Link>
       </div>
 
       {layout ? (
         <div className={`grid gap-8 ${layout.grid}`}>
           {cards.map((card, index) => {
-            const { departure } = card;
-            const [dateFact, ...details] = formatHomeDepartureFacts(departure);
-            const originLine = formatHomeDepartureOrigin(departure.origin);
-            const TransportIcon = departure.transport === "aereo" || departure.transport === "mix" ? Plane : Bus;
             const track = { destino: card.slug, slot: index + 1, href: `/destinos/${card.slug}` };
 
             return (
@@ -69,61 +54,88 @@ export function FeaturedDestinations({ cards }: { cards: HomeDepartureCard[] }) 
                 key={card.slug}
                 className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[#0b4058]/10 bg-white shadow-sm shadow-[#0b4058]/5 transition-colors duration-200 hover:border-[#0b4058]/25"
               >
-                <ProximasLink
-                  {...track}
-                  className="relative block h-56 w-full overflow-hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b4058]"
-                >
-                  <Image
-                    src={card.heroImage}
-                    alt={`Ver detalles de ${card.name}`}
-                    fill
-                    sizes={layout.sizes}
-                    className="object-cover"
-                  />
-                  <div className="absolute inset-0 border border-black/5 rounded-t-2xl pointer-events-none" aria-hidden />
-                  <div
-                    aria-hidden
-                    className="absolute top-3 left-3 bg-[#0b4058]/90 backdrop-blur-sm text-white px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider"
+                <div className="relative h-56 w-full overflow-hidden">
+                  <FeaturedDestinationLink
+                    {...track}
+                    className="relative block h-full w-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b4058]"
                   >
+                    <Image
+                      src={card.heroImage}
+                      alt={`Ver destino: ${card.name}`}
+                      fill
+                      sizes={layout.sizes}
+                      className="object-cover"
+                    />
+                    <div className="absolute inset-0 border border-black/5 rounded-t-2xl pointer-events-none" aria-hidden />
+                  </FeaturedDestinationLink>
+                  <span className="pointer-events-none absolute top-3 left-3 bg-[#0b4058]/90 backdrop-blur-sm text-white px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider">
                     {card.region === "nacional" ? "Nacional" : "Internacional"}
-                  </div>
-                </ProximasLink>
+                  </span>
+                </div>
 
                 <div className="p-5 flex-1 flex flex-col justify-between gap-5">
                   <div className="space-y-2.5">
                     <h3 className="font-[family-name:var(--font-brand-heading)] text-xl font-bold tracking-tight text-[#0b4058] group-hover:text-[#006183] transition-colors duration-200">
-                      <ProximasLink
+                      <FeaturedDestinationLink
                         {...track}
                         className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b4058]"
                       >
                         {card.name}
-                      </ProximasLink>
+                      </FeaturedDestinationLink>
                     </h3>
-                    <div className="space-y-0.5">
-                      <p className="flex items-center gap-1.5 text-sm font-bold text-[#0b4058]">
-                        <TransportIcon className="h-3.5 w-3.5 shrink-0 text-[#006183]" aria-hidden />
-                        {dateFact}
-                      </p>
-                      <p className="pl-5 text-sm text-[#0b4058]/80">{details.join(" · ")}</p>
-                      {originLine ? (
-                        <p className="pl-5 text-xs text-[#0b4058]/70">{originLine}</p>
-                      ) : null}
-                    </div>
+                    {card.availability.kind === "upcoming" ? (() => {
+                      const { departure } = card.availability;
+                      const [dateFact, ...details] = formatFeaturedDepartureFacts(departure);
+                      const originLine = formatFeaturedDepartureOrigin(departure.origin);
+                      const TransportIcon =
+                        departure.transport === "aereo" || departure.transport === "mix"
+                          ? Plane
+                          : Bus;
+
+                      return (
+                        <div className="space-y-0.5">
+                          <p className="flex items-center gap-1.5 text-sm font-bold text-[#0b4058]">
+                            <TransportIcon
+                              className="h-3.5 w-3.5 shrink-0 text-[#006183]"
+                              aria-hidden
+                            />
+                            {dateFact}
+                          </p>
+                          <p className="pl-5 text-sm text-[#0b4058]/80">{details.join(" · ")}</p>
+                          {originLine ? (
+                            <p className="pl-5 text-xs text-[#0b4058]/70">{originLine}</p>
+                          ) : null}
+                        </div>
+                      );
+                    })() : (
+                      <div className="space-y-0.5">
+                        <p className="flex items-center gap-1.5 text-sm font-bold text-[#0b4058]">
+                          <Calendar
+                            className="h-3.5 w-3.5 shrink-0 text-[#006183]"
+                            aria-hidden
+                          />
+                          {card.availability.label}
+                        </p>
+                      </div>
+                    )}
                   </div>
 
                   <div className="space-y-3 pt-4 border-t border-[#0b4058]/5">
-                    <ProximasLink
+                    <FeaturedDestinationLink
                       {...track}
-                      className="font-[family-name:var(--font-brand-heading)] flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#0b4058] hover:bg-[#006183] text-white py-2.5 text-xs font-bold transition-all duration-200 active:scale-[0.96]"
+                      aria-label={`Ver destino: ${card.name}`}
+                      className="font-[family-name:var(--font-brand-heading)] flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[#0b4058] hover:bg-[#006183] text-white py-2.5 text-xs font-bold transition-all duration-200 active:scale-[0.96]"
                     >
-                      <span>Ver fechas y detalles</span>
-                      <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
-                    </ProximasLink>
-                    <ProximasWaCta
+                      <span>Ver destino</span>
+                      <ArrowRight
+                        className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5"
+                        aria-hidden
+                      />
+                    </FeaturedDestinationLink>
+                    <FeaturedDestinationWaCta
                       destino={card.slug}
                       slot={index + 1}
                       destinationName={card.name}
-                      displayDate={formatDepartureDay(departure.displayDate)}
                     />
                   </div>
                 </div>
@@ -143,7 +155,7 @@ export function FeaturedDestinations({ cards }: { cards: HomeDepartureCard[] }) 
           </p>
         </div>
         <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-6">
-          <SalidasQuoteButton />
+          <FeaturedQuoteButton />
           <Link
             href="/destinos"
             className="font-[family-name:var(--font-brand-heading)] inline-flex min-h-[40px] items-center gap-2 whitespace-nowrap py-2 text-sm font-bold text-[#006183] transition-colors hover:text-[#0b4058] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b4058]"

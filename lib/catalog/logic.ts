@@ -424,10 +424,8 @@ export function departureBadgeSelectable(badge: DepartureBadge): boolean {
   return badge.kind !== "past" && badge.kind !== "sold-out";
 }
 
-/** Próximas salidas (D-015). */
-export const HOME_DEPARTURE_LEAD_DAYS = 7;
-export const HOME_DEPARTURE_LIMIT = 4;
-export const HOME_DEPARTURE_ZONE_CAP = 2;
+/** Destinos destacados en la home (D-020). */
+export const HOME_FEATURED_LIMIT = 3;
 
 /** Calendar day (`YYYY-MM-DD`) in Buenos Aires, whatever the server timezone. */
 export function getTodayIsoInBuenosAires(now = new Date()): string {
@@ -452,9 +450,29 @@ export function formatDepartureDay(displayDate: string): string {
   return displayDate.trim().replace(MONTH_NAME, (month) => month.toLowerCase());
 }
 
+export type FeaturedDestinationDeparture = {
+  date: string;
+  displayDate: string;
+  transport: TransportType;
+  nights: number;
+  origin: CardOrigin;
+};
+
+export type FeaturedDestinationAvailability =
+  | { kind: "upcoming"; departure: FeaturedDestinationDeparture }
+  | { kind: "consult"; label: typeof CONSULT_DATES_LABEL };
+
+export type FeaturedDestinationCard = {
+  slug: string;
+  name: string;
+  region: DestinationListing["region"];
+  heroImage: string;
+  availability: FeaturedDestinationAvailability;
+};
+
 /** `Sale el 8 de enero`, transport, nights. Joined with ` · ` in the card. */
-export function formatHomeDepartureFacts(
-  dep: Pick<HomeDepartureCard["departure"], "displayDate" | "transport" | "nights">,
+export function formatFeaturedDepartureFacts(
+  dep: Pick<FeaturedDestinationDeparture, "displayDate" | "transport" | "nights">,
 ): string[] {
   const facts = [`Sale el ${formatDepartureDay(dep.displayDate)}`, getTransportLabel(dep.transport)];
   if (dep.nights > 0) facts.push(`${dep.nights} ${dep.nights === 1 ? "noche" : "noches"}`);
@@ -462,7 +480,7 @@ export function formatHomeDepartureFacts(
 }
 
 /** Only the note phrase earns a city line. Bus already says Bus. */
-export function formatHomeDepartureOrigin(origin: CardOrigin): string | null {
+export function formatFeaturedDepartureOrigin(origin: CardOrigin): string | null {
   return origin === "cordoba-or-ezeiza" ? `Desde ${formatCardOriginLine(origin)}` : null;
 }
 
@@ -472,62 +490,64 @@ export function addDaysIso(isoDay: string, days: number): string {
   return date.toISOString().slice(0, 10);
 }
 
-export type HomeDepartureCard = {
-  slug: string;
-  name: string;
-  region: DestinationListing["region"];
-  heroImage: string;
-  departure: {
-    date: string;
-    displayDate: string;
-    transport: TransportType;
-    nights: number;
-    origin: CardOrigin;
-  };
-};
-
-/**
- * One card per destination: its nearest open departure at least
- * HOME_DEPARTURE_LEAD_DAYS away. Nearest first, catalog order breaks ties.
- * At most HOME_DEPARTURE_ZONE_CAP per zone; the cap never relaxes to fill.
- */
-export function selectHomeDepartures<T extends DestinationListing>(
+export function selectFeaturedDestinations<T extends DestinationListing>(
   destinations: readonly T[],
-  { today, zoneOf }: { today: string; zoneOf: (dest: T) => string },
-): HomeDepartureCard[] {
-  const earliest = addDaysIso(today, HOME_DEPARTURE_LEAD_DAYS);
-  const candidates = destinations.flatMap((dest) => {
-    const eligible = dest.departures.filter(
-      (dep) => dep.status !== "sold-out" && dep.date >= earliest,
-    );
-    if (eligible.length === 0) return [];
-    const date = eligible.reduce((min, dep) => (dep.date < min ? dep.date : min), eligible[0].date);
-    const dep = eligible.filter((d) => d.date === date).sort(compareHotelBeforeSoloAir)[0];
-    return [{ dest, dep }];
-  });
-  candidates.sort((a, b) => a.dep.date.localeCompare(b.dep.date));
+  options?: { today?: string },
+): FeaturedDestinationCard[] {
+  const today = options?.today ?? getTodayIsoInBuenosAires();
 
-  const perZone = new Map<string, number>();
-  const cards: HomeDepartureCard[] = [];
-  for (const { dest, dep } of candidates) {
-    if (cards.length === HOME_DEPARTURE_LIMIT) break;
-    const zone = zoneOf(dest);
-    const taken = perZone.get(zone) ?? 0;
-    if (taken === HOME_DEPARTURE_ZONE_CAP) continue;
-    perZone.set(zone, taken + 1);
-    cards.push({
-      slug: dest.slug,
-      name: dest.name,
-      region: dest.region,
-      heroImage: dest.heroImage,
-      departure: {
-        date: dep.date,
-        displayDate: dep.displayDate,
-        transport: dep.transport,
-        nights: dep.nights,
-        origin: getCardOrigin(dep),
-      },
-    });
+  const seen = new Set<string>();
+  const upcoming: Array<
+    FeaturedDestinationCard & {
+      availability: { kind: "upcoming"; departure: FeaturedDestinationDeparture };
+    }
+  > = [];
+  const consult: FeaturedDestinationCard[] = [];
+
+  for (const dest of destinations) {
+    if (seen.has(dest.slug)) continue;
+    seen.add(dest.slug);
+
+    const eligible = dest.departures.filter(
+      (dep) => dep.status !== "sold-out" && dep.date >= today,
+    );
+
+    if (eligible.length > 0) {
+      const date = eligible.reduce(
+        (min, dep) => (dep.date < min ? dep.date : min),
+        eligible[0].date,
+      );
+      const dep = eligible.filter((d) => d.date === date).sort(compareHotelBeforeSoloAir)[0];
+      upcoming.push({
+        slug: dest.slug,
+        name: dest.name,
+        region: dest.region,
+        heroImage: dest.heroImage,
+        availability: {
+          kind: "upcoming",
+          departure: {
+            date: dep.date,
+            displayDate: dep.displayDate,
+            transport: dep.transport,
+            nights: dep.nights,
+            origin: getCardOrigin(dep),
+          },
+        },
+      });
+    } else {
+      consult.push({
+        slug: dest.slug,
+        name: dest.name,
+        region: dest.region,
+        heroImage: dest.heroImage,
+        availability: { kind: "consult", label: CONSULT_DATES_LABEL },
+      });
+    }
   }
-  return cards;
+
+  upcoming.sort((a, b) =>
+    a.availability.departure.date.localeCompare(b.availability.departure.date),
+  );
+
+  return [...upcoming, ...consult].slice(0, HOME_FEATURED_LIMIT);
 }

@@ -4,55 +4,62 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { PrimaryCta, SecondaryCta } from "@/components/conversion";
 import { useModal } from "@/lib/context/ModalContext";
-import { trackProximasClick, trackWaOrigin } from "@/lib/wa-analytics";
+import { trackDestacadosClick, trackWaOrigin } from "@/lib/wa-analytics";
 import { waHref, waOrigin, type WaRecipe } from "@/lib/wa-recipe";
 
 type Slot = { destino: string; slot: number };
 
-export function ProximasLink({
+export function FeaturedDestinationLink({
   destino,
   slot,
   href,
   className,
+  "aria-label": ariaLabel,
   children,
-}: Slot & { href: string; className: string; children: ReactNode }) {
+}: Slot & {
+  href: string;
+  className: string;
+  "aria-label"?: string;
+  children: ReactNode;
+}) {
   return (
     <Link
       href={href}
       className={className}
-      onClick={() => trackProximasClick({ destino, slot, accion: "ficha" })}
+      aria-label={ariaLabel}
+      onClick={() => trackDestacadosClick({ destino, slot, accion: "ficha" })}
     >
       {children}
     </Link>
   );
 }
 
-export function ProximasWaCta({
+export function FeaturedDestinationWaCta({
   destino,
   slot,
   destinationName,
-  displayDate,
-}: Slot & { destinationName: string; displayDate: string }) {
-  const recipe: WaRecipe = { id: "home-card", destinationName, displayDate };
+}: Slot & { destinationName: string }) {
+  const recipe: WaRecipe = { id: "home-card", destinationName };
   return (
     <SecondaryCta
       size="full"
-      label="Consultar esta salida"
+      label="Consultar este destino"
       href={waHref(recipe)}
-      aria-label={`Consultar esta salida a ${destinationName} por WhatsApp`}
+      aria-label={`Consultar este destino: ${destinationName} por WhatsApp`}
+      className="whitespace-nowrap"
       onClick={() => {
-        trackProximasClick({ destino, slot, accion: "wa" });
+        trackDestacadosClick({ destino, slot, accion: "wa" });
         trackWaOrigin({ origin: waOrigin(recipe), route: window.location.pathname });
       }}
     />
   );
 }
 
-export function SalidasQuoteButton() {
+export function FeaturedQuoteButton() {
   const { openModal } = useModal();
   return (
     <PrimaryCta
-      onClick={() => openModal(undefined, "Salidas Home")}
+      onClick={() => openModal(undefined, "Destacados Home - Armar viaje")}
       aria-label="Armar viaje — abre el cotizador personalizado"
       className="font-bold"
     />

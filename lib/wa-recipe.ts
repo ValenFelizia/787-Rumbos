@@ -11,7 +11,6 @@ export type WaRecipe =
   | {
       id: "home-card";
       destinationName: string;
-      displayDate: string;
     }
   | {
       id: "ficha";
@@ -30,7 +29,7 @@ export type WaRecipe =
 
 type WebTag =
   | { kind: "inicio" }
-  | { kind: "inicio-departure"; destination: string }
+  | { kind: "destacados-home" }
   | { kind: "pie" }
   | { kind: "ficha"; destination: string }
   | { kind: "detalle-destino" }
@@ -59,8 +58,8 @@ function tagLabel(tag: WebTag): string {
   switch (tag.kind) {
     case "inicio":
       return "Inicio";
-    case "inicio-departure":
-      return `Inicio ${tag.destination}`;
+    case "destacados-home":
+      return "Destacados Home";
     case "pie":
       return "Pie";
     case "ficha":
@@ -104,11 +103,9 @@ function messageFor(recipe: WaRecipe): [body: string, tag: WebTag] {
       return [GENERAL_BODY, { kind: "pie" }];
     case "home-card": {
       const name = requireName(recipe.destinationName);
-      const date = present(recipe.displayDate);
-      if (!date) throw new Error("home-card date is empty");
       return [
-        `Hola, vi ${name} en la web. Salida del ${date}.`,
-        { kind: "inicio-departure", destination: destinationShortName(name) },
+        `Hola, vi ${name} en la web y quiero consultar por este destino.`,
+        { kind: "destacados-home" },
       ];
     }
     case "ficha": {
@@ -153,7 +150,7 @@ export function waHref(recipe: WaRecipe): string {
   return whatsappLink(AGENCY_PHONE.whatsapp, `${body} (Web - ${tagLabel(tag)})`);
 }
 
-/** The recipe's tag as `trackWaOrigin` expects it: `Inicio Porto`, `Pie`. */
+/** The recipe's tag as `trackWaOrigin` expects it: `Destacados Home`, `Pie`. */
 export function waOrigin(recipe: WaRecipe): string {
   return tagLabel(messageFor(recipe)[1]);
 }

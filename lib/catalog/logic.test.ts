@@ -3,14 +3,15 @@ import { describe, it } from "node:test";
 import {
   CONSULT_DATES_LABEL,
   DESTINOS_SORT_OPTIONS,
+  HOME_FEATURED_LIMIT,
   departureBadgeSelectable,
   destinationHasActiveDepartureInMonth,
   filterDestinationsByDepartureMonth,
   formatCardOriginLine,
   formatDepartureDay,
   formatDepartureMonthLabel,
-  formatHomeDepartureFacts,
-  formatHomeDepartureOrigin,
+  formatFeaturedDepartureFacts,
+  formatFeaturedDepartureOrigin,
   getActiveUpcomingDepartures,
   getCardOrigin,
   getDepartureBadge,
@@ -25,10 +26,9 @@ import {
   listAvailableDepartureMonths,
   readHomeDeparture,
   resolveSelectedDepartureMonth,
-  selectHomeDepartures,
+  selectFeaturedDestinations,
   sortDestinations,
 } from "./logic";
-import { homeDepartureZone } from "../clusters-data";
 import type { Departure, DestinationPage } from "./types";
 import {
   buildCataratasInquireDepartures,
@@ -396,11 +396,23 @@ describe("destination availability and past-only fixtures", () => {
     }
 
     assert.deepEqual(
-      selectHomeDepartures([cancunPast, saltaPast], {
-        today: decTodayIso,
-        zoneOf: homeDepartureZone,
-      }),
-      [],
+      selectFeaturedDestinations([cancunPast, saltaPast], { today: decTodayIso }),
+      [
+        {
+          slug: "cancun",
+          name: "Cancún",
+          region: "internacional",
+          heroImage: "/destinos/cataratas.jpg",
+          availability: { kind: "consult", label: CONSULT_DATES_LABEL },
+        },
+        {
+          slug: "salta",
+          name: "Salta",
+          region: "nacional",
+          heroImage: "/destinos/cataratas.jpg",
+          availability: { kind: "consult", label: CONSULT_DATES_LABEL },
+        },
+      ],
     );
 
     const sorted = sortDestinations([cancunPast, saltaPast, laterUpcoming], "next-departure", {
@@ -430,29 +442,31 @@ describe("destination availability and past-only fixtures", () => {
       ["rio-de-janeiro", "bariloche"],
     );
 
-    const homeCards = selectHomeDepartures([mixed], {
-      today: decTodayIso,
-      zoneOf: homeDepartureZone,
-    });
+    const featuredCards = selectFeaturedDestinations([mixed], { today: decTodayIso });
     assert.deepEqual(
-      homeCards.map((c) => [c.slug, c.departure.date]),
+      featuredCards.map((c) => [
+        c.slug,
+        c.availability.kind === "upcoming" ? c.availability.departure.date : c.availability.kind,
+      ]),
       [["rio-de-janeiro", "2027-01-10"]],
     );
 
-    const mixedWithLeadBlocked = destination({
+    const mixedWithNearDeparture = destination({
       ...mixed,
       departures: [
         departure({ date: "2026-12-10", displayDate: "10 de Diciembre", status: "confirmed" }),
         ...mixed.departures,
       ],
     });
-    const leadHomeCards = selectHomeDepartures([mixedWithLeadBlocked], {
+    const nearFeaturedCards = selectFeaturedDestinations([mixedWithNearDeparture], {
       today: decTodayIso,
-      zoneOf: homeDepartureZone,
     });
     assert.deepEqual(
-      leadHomeCards.map((c) => [c.slug, c.departure.date]),
-      [["rio-de-janeiro", "2027-01-10"]],
+      nearFeaturedCards.map((c) => [
+        c.slug,
+        c.availability.kind === "upcoming" ? c.availability.departure.date : c.availability.kind,
+      ]),
+      [["rio-de-janeiro", "2026-12-10"]],
     );
   });
 
@@ -462,13 +476,15 @@ describe("destination availability and past-only fixtures", () => {
       label: "Fechas a consultar",
     });
     assert.equal(readHomeDeparture(noDepartures, decToday), null);
-    assert.deepEqual(
-      selectHomeDepartures([noDepartures], {
-        today: decTodayIso,
-        zoneOf: homeDepartureZone,
-      }),
-      [],
-    );
+    assert.deepEqual(selectFeaturedDestinations([noDepartures], { today: decTodayIso }), [
+      {
+        slug: "a-medida",
+        name: "Viaje a medida",
+        region: "nacional",
+        heroImage: "/destinos/cataratas.jpg",
+        availability: { kind: "consult", label: CONSULT_DATES_LABEL },
+      },
+    ]);
 
     const sorted = sortDestinations([noDepartures, cancunPast, laterUpcoming], "next-departure", {
       today: decToday,
@@ -642,120 +658,227 @@ describe("getTodayIsoInBuenosAires", () => {
   });
 });
 
-describe("selectHomeDepartures", () => {
-  const homeToday = "2026-12-06";
-  const select = (destinations: DestinationPage[]) =>
-    selectHomeDepartures(destinations, { today: homeToday, zoneOf: homeDepartureZone });
-  const slugs = (destinations: DestinationPage[]) => select(destinations).map((card) => card.slug);
-  const dest = (slug: string, dates: string[], overrides: Partial<DestinationPage> = {}) =>
+describe("selectFeaturedDestinations", () => {
+  const baseToday = getTodayIsoInBuenosAires();
+  const relDate = (offsetDays: number) => addDaysIso(baseToday, offsetDays);
+  const select = (
+    destinations: DestinationPage[],
+    options?: { today?: string },
+  ) => selectFeaturedDestinations(destinations, { today: baseToday, ...options });
+  const dest = (slug: string, offsets: number[], overrides: Partial<DestinationPage> = {}) =>
     destination({
       slug,
       name: slug,
       region: "internacional",
       country: slug,
-      departures: dates.map((date) => departure({ date, displayDate: date })),
+      departures: offsets.map((offset) => {
+        const date = relDate(offset);
+        return departure({ date, displayDate: formatSeedDisplayDate(date) });
+      }),
       ...overrides,
     });
 
-  it("includes a departure exactly seven days out and drops one six days out", () => {
-    const cards = select([dest("seis", ["2026-12-12"]), dest("siete", ["2026-12-13"])]);
-    assert.deepEqual(cards.map((card) => [card.slug, card.departure.date]), [
-      ["siete", "2026-12-13"],
-    ]);
-  });
-
-  it("shows the nearest eligible departure, not the nearest overall", () => {
-    const [card] = select([dest("lima", ["2026-12-10", "2027-01-20", "2026-12-20"])]);
-    assert.equal(card.departure.date, "2026-12-20");
-  });
-
-  it("skips sold-out departures and destinations with only sold-out dates", () => {
+  it("picks the 3 nearest upcoming destinations by date and breaks ties by catalog order", () => {
+    assert.equal(HOME_FEATURED_LIMIT, 3);
     const cards = select([
-      dest("lima", ["2026-12-20", "2026-12-27"], {
+      dest("tarde", [30]),
+      dest("empate-a", [10]),
+      dest("temprano", [3]),
+      dest("empate-b", [10]),
+      dest("muy-tarde", [60]),
+    ]);
+    assert.deepEqual(
+      cards.map((c) => [
+        c.slug,
+        c.availability.kind === "upcoming" ? c.availability.departure.date : c.availability.kind,
+      ]),
+      [
+        ["temprano", relDate(3)],
+        ["empate-a", relDate(10)],
+        ["empate-b", relDate(10)],
+      ],
+    );
+  });
+
+  it("fills remaining slots with consult destinations in catalog order when only 2 have future departures", () => {
+    const cards = select([
+      dest("sin-fecha-1", []),
+      dest("futuro-tarde", [15]),
+      dest("sin-fecha-2", [-5]),
+      dest("futuro-cerca", [2]),
+      dest("sin-fecha-3", []),
+    ]);
+    assert.deepEqual(
+      cards.map((c) => [
+        c.slug,
+        c.availability.kind === "upcoming" ? c.availability.departure.date : c.availability.label,
+      ]),
+      [
+        ["futuro-cerca", relDate(2)],
+        ["futuro-tarde", relDate(15)],
+        ["sin-fecha-1", CONSULT_DATES_LABEL],
+      ],
+    );
+  });
+
+  it("returns 3 consult fillers in catalog order when no destination has future departures", () => {
+    const cards = select([
+      dest("primero", [-10]),
+      dest("segundo", []),
+      dest("tercero", [-1]),
+      dest("cuarto", []),
+    ]);
+    assert.deepEqual(
+      cards.map((c) => [c.slug, c.availability]),
+      [
+        ["primero", { kind: "consult", label: CONSULT_DATES_LABEL }],
+        ["segundo", { kind: "consult", label: CONSULT_DATES_LABEL }],
+        ["tercero", { kind: "consult", label: CONSULT_DATES_LABEL }],
+      ],
+    );
+  });
+
+  it("returns all destinations when the catalog has fewer than 3 (2, 1, 0)", () => {
+    const two = select([dest("solo-consulta", []), dest("con-fecha", [5])]);
+    assert.deepEqual(
+      two.map((c) => [c.slug, c.availability.kind]),
+      [
+        ["con-fecha", "upcoming"],
+        ["solo-consulta", "consult"],
+      ],
+    );
+
+    const one = select([dest("unico", [])]);
+    assert.deepEqual(
+      one.map((c) => [c.slug, c.availability.kind]),
+      [["unico", "consult"]],
+    );
+
+    assert.deepEqual(select([]), []);
+  });
+
+  it("deduplicates slugs and picks only one card per destination with multiple departures", () => {
+    const cards = select([
+      dest("lima", [20, 4, 12]),
+      dest("lima", [1]),
+      dest("quito", []),
+      dest("quito", [2]),
+      dest("cusco", [8]),
+    ]);
+    assert.deepEqual(
+      cards.map((c) => [
+        c.slug,
+        c.availability.kind === "upcoming" ? c.availability.departure.date : c.availability.kind,
+      ]),
+      [
+        ["lima", relDate(4)],
+        ["cusco", relDate(8)],
+        ["quito", "consult"],
+      ],
+    );
+  });
+
+  it("excludes sold-out departures from upcoming and falls back to consult when only sold-out remain", () => {
+    const cards = select([
+      dest("lima", [], {
         departures: [
-          departure({ date: "2026-12-20", status: "sold-out" }),
-          departure({ date: "2026-12-27" }),
+          departure({ date: relDate(2), displayDate: formatSeedDisplayDate(relDate(2)), status: "sold-out" }),
+          departure({ date: relDate(9), displayDate: formatSeedDisplayDate(relDate(9)), status: "confirmed" }),
         ],
       }),
-      dest("quito", [], { departures: [departure({ date: "2026-12-15", status: "sold-out" })] }),
+      dest("quito", [], {
+        departures: [
+          departure({ date: relDate(1), displayDate: formatSeedDisplayDate(relDate(1)), status: "sold-out" }),
+        ],
+      }),
     ]);
-    assert.deepEqual(cards.map((card) => [card.slug, card.departure.date]), [
-      ["lima", "2026-12-27"],
-    ]);
-  });
-
-  it("orders by nearest date and keeps catalog order on a tie", () => {
     assert.deepEqual(
-      slugs([
-        dest("tarde", ["2027-02-01"]),
-        dest("empate-a", ["2026-12-20"]),
-        dest("temprano", ["2026-12-14"]),
-        dest("empate-b", ["2026-12-20"]),
+      cards.map((c) => [
+        c.slug,
+        c.availability.kind === "upcoming" ? c.availability.departure.date : c.availability.label,
       ]),
-      ["temprano", "empate-a", "empate-b", "tarde"],
+      [
+        ["lima", relDate(9)],
+        ["quito", CONSULT_DATES_LABEL],
+      ],
     );
   });
 
-  it("keeps two per fixed cluster and leaves the cap unrelaxed when fewer than four remain", () => {
+  it("counts a departure on today (0 days lead) as upcoming and yesterday as consult", () => {
+    const cards = select([dest("ayer", [-1]), dest("hoy", [0])]);
     assert.deepEqual(
-      slugs([
-        dest("rio-de-janeiro", ["2026-12-14"]),
-        dest("salvador-de-bahia", ["2026-12-15"]),
-        dest("porto-de-galinhas", ["2026-12-16"]),
-        dest("imbassai", ["2026-12-17"]),
-        dest("punta-cana", ["2026-12-18"]),
+      cards.map((c) => [
+        c.slug,
+        c.availability.kind === "upcoming" ? c.availability.departure.date : c.availability.kind,
       ]),
-      ["rio-de-janeiro", "salvador-de-bahia", "punta-cana"],
+      [
+        ["hoy", relDate(0)],
+        ["ayer", "consult"],
+      ],
     );
-  });
-
-  it("caps destinations outside any hub by region and country", () => {
-    const argentina = { region: "nacional" as const, country: "Argentina" };
-    assert.deepEqual(
-      slugs([
-        dest("salta", ["2026-12-14"], argentina),
-        dest("ushuaia", ["2026-12-15"], argentina),
-        dest("mendoza", ["2026-12-16"], argentina),
-        dest("peru", ["2026-12-17"], { country: "Perú" }),
-      ]),
-      ["salta", "ushuaia", "peru"],
-    );
-  });
-
-  it("stops at four cards", () => {
-    assert.deepEqual(
-      slugs(["a", "b", "c", "d", "e"].map((slug, i) => dest(slug, [`2026-12-2${i}`]))),
-      ["a", "b", "c", "d"],
-    );
-  });
-
-  it("returns no cards when nothing is seven days out", () => {
-    assert.deepEqual(select([dest("lima", ["2026-12-01", "2026-12-12"])]), []);
   });
 
   it("prefers the hotel package over solo aéreo on the same date", () => {
+    const date = relDate(5);
+    const displayDate = formatSeedDisplayDate(date);
     const [card] = select([
       dest("salvador-de-bahia", [], {
         departures: [
-          departure({ date: "2027-01-02", nights: 0, stayLabel: "Solo aéreo" }),
-          departure({ date: "2027-01-02", nights: 8 }),
+          departure({ date, displayDate, nights: 0, stayLabel: "Solo aéreo" }),
+          departure({ date, displayDate, nights: 8 }),
         ],
       }),
     ]);
-    assert.equal(card.departure.nights, 8);
+    assert.equal(card.availability.kind, "upcoming");
+    assert.equal(card.availability.departure.nights, 8);
   });
 
-  it("picks Salvador, Punta Cana and Río from the seed on 2026-12-06", () => {
-    const cards = selectHomeDepartures(buildDestinationsData(homeToday), {
-      today: homeToday,
-      zoneOf: homeDepartureZone,
+  it("has no zone cap so 3 destinations from the same hub or country all appear", () => {
+    const cards = select([
+      dest("rio-de-janeiro", [2], { country: "Brasil" }),
+      dest("salvador-de-bahia", [3], { country: "Brasil" }),
+      dest("porto-de-galinhas", [4], { country: "Brasil" }),
+      dest("punta-cana", [10], { country: "República Dominicana" }),
+    ]);
+    assert.deepEqual(
+      cards.map((c) => c.slug),
+      ["rio-de-janeiro", "salvador-de-bahia", "porto-de-galinhas"],
+    );
+  });
+
+  it("selects 3 unique cards from the relative seed in valid order on any date, filling with consult cards once fixed dates expire", () => {
+    const cards = selectFeaturedDestinations(buildDestinationsData(baseToday), {
+      today: baseToday,
+    });
+    assert.equal(cards.length, HOME_FEATURED_LIMIT);
+    assert.equal(new Set(cards.map((c) => c.slug)).size, HOME_FEATURED_LIMIT);
+
+    const firstConsultIndex = cards.findIndex((c) => c.availability.kind === "consult");
+    const upcomingCards =
+      firstConsultIndex === -1 ? cards : cards.slice(0, firstConsultIndex);
+    const tailCards = firstConsultIndex === -1 ? [] : cards.slice(firstConsultIndex);
+    assert.ok(tailCards.every((c) => c.availability.kind === "consult"));
+    const upcomingDates = upcomingCards.map((c) => {
+      assert.equal(c.availability.kind, "upcoming");
+      assert.ok(c.availability.departure.date >= baseToday);
+      return c.availability.departure.date;
+    });
+    assert.deepEqual(upcomingDates, upcomingDates.slice().sort());
+
+    const fixedDates = destinationsData
+      .filter((d) => d.slug !== "cataratas-del-iguazu")
+      .flatMap((d) => d.departures.map((dep) => dep.date));
+    const maxFixedDate = fixedDates.reduce((max, d) => (d > max ? d : max), baseToday);
+    const futureToday = addDaysIso(maxFixedDate, 30);
+    const futureCards = selectFeaturedDestinations(buildDestinationsData(futureToday), {
+      today: futureToday,
     });
     assert.deepEqual(
-      cards.map((card) => [card.slug, card.departure.date, card.departure.origin]),
+      futureCards.map((c) => [c.slug, c.availability.kind]),
       [
-        ["salvador-de-bahia", "2026-12-26", "cordoba-or-ezeiza"],
-        ["punta-cana", "2026-12-28", "cordoba-or-ezeiza"],
-        ["rio-de-janeiro", "2026-12-30", "cordoba-or-ezeiza"],
+        ["cataratas-del-iguazu", "upcoming"],
+        ["salta", "consult"],
+        ["mendoza", "consult"],
       ],
     );
   });
@@ -787,8 +910,8 @@ describe("cataratas relative seed departures", () => {
     assert.equal(formatSeedDisplayDate("2027-02-05"), "5 de Febrero");
   });
 
-  it("renders Consultar disponibilidad (never Salida Confirmada) and stays outside home Próximas salidas", () => {
-    const seedTodayIso = "2026-12-07";
+  it("renders Consultar disponibilidad (never Salida Confirmada) and enters home Destinos destacados", () => {
+    const seedTodayIso = getTodayIsoInBuenosAires();
     const seedToday = new Date(`${seedTodayIso}T00:00:00`);
     const nextDay = new Date(`${addDaysIso(seedTodayIso, 1)}T00:00:00`);
     const catalog = buildDestinationsData(seedTodayIso);
@@ -811,18 +934,26 @@ describe("cataratas relative seed departures", () => {
     assert.ok(nextDayBadges.some((badge) => badge.kind === "inquire"));
     assert.ok(nextDayBadges.every((badge) => badge.kind !== "confirmed"));
 
-    const homeCards = selectHomeDepartures(catalog, {
-      today: seedTodayIso,
-      zoneOf: homeDepartureZone,
+    const laterDest = destination({
+      slug: "later-dest",
+      name: "Destino posterior",
+      departures: [
+        departure({
+          date: addDaysIso(seedTodayIso, 20),
+          displayDate: formatSeedDisplayDate(addDaysIso(seedTodayIso, 20)),
+        }),
+      ],
     });
-    assert.equal(
-      homeCards.some((card) => card.slug === "cataratas-del-iguazu"),
-      false,
-    );
+    const featuredCards = selectFeaturedDestinations([laterDest, cataratas], {
+      today: seedTodayIso,
+    });
+    assert.equal(featuredCards[0]?.slug, "cataratas-del-iguazu");
+    assert.equal(featuredCards[0]?.availability.kind, "upcoming");
+    assert.equal(featuredCards[0]?.availability.departure.date, addDaysIso(seedTodayIso, 4));
   });
 });
 
-describe("Próximas salidas card copy", () => {
+describe("Destinos destacados card copy", () => {
   it("lowercases the month and leaves the rest of the date alone", () => {
     assert.equal(formatDepartureDay("8 de Enero"), "8 de enero");
     assert.equal(formatDepartureDay(" 26 de DICIEMBRE "), "26 de diciembre");
@@ -830,8 +961,8 @@ describe("Próximas salidas card copy", () => {
   });
 
   it("joins the date, the real transport and the nights", () => {
-    const line = (dep: Parameters<typeof formatHomeDepartureFacts>[0]) =>
-      formatHomeDepartureFacts(dep).join(" · ");
+    const line = (dep: Parameters<typeof formatFeaturedDepartureFacts>[0]) =>
+      formatFeaturedDepartureFacts(dep).join(" · ");
     assert.equal(
       line({ displayDate: "26 de Diciembre", transport: "aereo", nights: 8 }),
       "Sale el 26 de diciembre · Aéreo · 8 noches",
@@ -851,8 +982,8 @@ describe("Próximas salidas card copy", () => {
   });
 
   it("prints Desde Córdoba o Ezeiza only when the departure note says so", () => {
-    assert.equal(formatHomeDepartureOrigin("cordoba-or-ezeiza"), "Desde Córdoba o Ezeiza");
-    assert.equal(formatHomeDepartureOrigin("bus"), null);
-    assert.equal(formatHomeDepartureOrigin("omit"), null);
+    assert.equal(formatFeaturedDepartureOrigin("cordoba-or-ezeiza"), "Desde Córdoba o Ezeiza");
+    assert.equal(formatFeaturedDepartureOrigin("bus"), null);
+    assert.equal(formatFeaturedDepartureOrigin("omit"), null);
   });
 });
