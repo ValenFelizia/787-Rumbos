@@ -24,7 +24,71 @@ export type SeedDestination = Omit<DestinationPage, "departures"> & {
 
 /** Claves que el seed escribe en la base y el modelo público no tiene. */
 export const SEED_PRICE_KEYS = ["priceFrom", "currency", "priceNote", "priceIsFinal"] as const;
-import { whatsappDestinoFaq } from "../../lib/catalog/logic";
+import {
+  addDaysIso,
+  getTodayIsoInBuenosAires,
+  whatsappDestinoFaq,
+} from "../../lib/catalog/logic";
+
+const MONTHS_ES = [
+  "Enero",
+  "Febrero",
+  "Marzo",
+  "Abril",
+  "Mayo",
+  "Junio",
+  "Julio",
+  "Agosto",
+  "Septiembre",
+  "Octubre",
+  "Noviembre",
+  "Diciembre",
+] as const;
+
+const CATARATAS_SLUG = "cataratas-del-iguazu";
+
+/**
+ * Offsets relativos (en días desde hoy en Buenos Aires) para las salidas `inquire` de Cataratas:
+ * > 3 días para mostrar «Consultar disponibilidad» (no «Consultar Lugares») y
+ * < HOME_DEPARTURE_LEAD_DAYS (7) para no alterar «Próximas salidas» en la home (D-015).
+ */
+export const CATARATAS_INQUIRE_DAYS_AHEAD = [4, 5, 6] as const;
+
+export function formatSeedDisplayDate(isoDate: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate);
+  if (!match) {
+    throw new Error(`Invalid seed ISO date: "${isoDate}"`);
+  }
+  const monthName = MONTHS_ES[Number(match[2]) - 1];
+  const day = Number(match[3]);
+  if (!monthName || day < 1 || day > 31) {
+    throw new Error(`Out-of-range seed ISO date: "${isoDate}"`);
+  }
+  return `${day} de ${monthName}`;
+}
+
+function relativeDepartureDates(
+  todayIso: string,
+  offsets: readonly number[],
+): { date: string; displayDate: string }[] {
+  return offsets.map((daysAhead) => {
+    const date = addDaysIso(todayIso, daysAhead);
+    return { date, displayDate: formatSeedDisplayDate(date) };
+  });
+}
+
+export function buildCataratasInquireDepartures(
+  todayIso = getTodayIsoInBuenosAires(),
+): SeedDeparture[] {
+  return repetirSalidas(
+    relativeDepartureDates(todayIso, CATARATAS_INQUIRE_DAYS_AHEAD),
+    {
+      status: "inquire",
+      transport: "bus-cama",
+      nights: 3,
+    },
+  );
+}
 
 const CIUDAD_DE_SALIDA =
   "La ciudad de salida puede ser Córdoba o Ezeiza. Se confirma al consultar.";
@@ -377,29 +441,7 @@ export const destinationsData: SeedDestination[] = [
     priceFrom: 620000,
     currency: "ARS",
     priceNote: "por persona en base doble",
-    departures: [
-      {
-        date: "2026-11-18",
-        displayDate: "18 de Noviembre",
-        status: "inquire",
-        transport: "bus-cama",
-        nights: 3
-      },
-      {
-        date: "2026-11-25",
-        displayDate: "25 de Noviembre",
-        status: "inquire",
-        transport: "bus-cama",
-        nights: 3
-      },
-      {
-        date: "2026-11-26",
-        displayDate: "26 de Noviembre",
-        status: "inquire",
-        transport: "bus-cama",
-        nights: 3
-      }
-    ],
+    departures: buildCataratasInquireDepartures(),
     faq: [
       {
         id: "iguazu-incluye",
@@ -1682,3 +1724,14 @@ export const destinationsData: SeedDestination[] = [
     ]
   }
 ];
+
+/** Copia del catálogo seed con las fechas relativas calculadas respecto de `todayIso`. */
+export function buildDestinationsData(
+  todayIso = getTodayIsoInBuenosAires(),
+): SeedDestination[] {
+  return destinationsData.map((dest) =>
+    dest.slug === CATARATAS_SLUG
+      ? { ...dest, departures: buildCataratasInquireDepartures(todayIso) }
+      : dest,
+  );
+}
