@@ -134,6 +134,53 @@ test.describe("rutas críticas", () => {
     expect(imageResponse.headers()["content-type"]).toContain("image/webp");
   });
 
+  test("si una imagen de destino devuelve 503, la card y el hero mantienen fondo petróleo sin layout shift", async ({
+    page,
+  }) => {
+    const failedUrls: string[] = [];
+    await page.route(
+      (url) =>
+        url.pathname.startsWith("/api/media/file/") ||
+        url.hostname.endsWith(".public.blob.vercel-storage.com"),
+      (route) => {
+        failedUrls.push(route.request().url());
+        return route.fulfill({
+          status: 503,
+          headers: { "cache-control": "no-store" },
+          body: "",
+        });
+      },
+    );
+
+    await page.goto("/");
+    const firstCard = page.locator("#destinos article").first();
+    await firstCard.scrollIntoViewIfNeeded();
+    await expect(firstCard).toBeVisible();
+    await expect(firstCard.locator("h3")).toBeVisible();
+    const cardMediaBox = firstCard.locator("div.relative").first();
+    const cardBoxBefore = await cardMediaBox.boundingBox();
+    expect(cardBoxBefore).not.toBeNull();
+    await expect.poll(() => failedUrls.length).toBeGreaterThan(0);
+    const cardBoxAfter = await cardMediaBox.boundingBox();
+    expect(cardBoxAfter).not.toBeNull();
+    expect(Math.round(cardBoxAfter!.height)).toBe(Math.round(cardBoxBefore!.height));
+    expect(cardBoxAfter!.height).toBeGreaterThanOrEqual(220);
+    await expect(cardMediaBox).toHaveCSS("background-color", "rgb(11, 64, 88)");
+
+    failedUrls.length = 0;
+    await page.goto("/destinos/bariloche");
+    const heroSection = page.locator("main > section").first();
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const heroBoxBefore = await heroSection.boundingBox();
+    expect(heroBoxBefore).not.toBeNull();
+    await expect.poll(() => failedUrls.length).toBeGreaterThan(0);
+    const heroBoxAfter = await heroSection.boundingBox();
+    expect(heroBoxAfter).not.toBeNull();
+    expect(Math.round(heroBoxAfter!.height)).toBe(Math.round(heroBoxBefore!.height));
+    expect(heroBoxAfter!.height).toBeGreaterThanOrEqual(300);
+    await expect(heroSection).toHaveCSS("background-color", "rgb(11, 64, 88)");
+  });
+
   test("salvador publica enero, morro y el solo aéreo", async ({ page }) => {
     await page.goto("/destinos/salvador-de-bahia");
     await expect(page.getByText("Vila Galé Salvador").first()).toBeVisible();

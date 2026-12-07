@@ -50,6 +50,65 @@ describe("imageLoader", () => {
     );
   });
 
+  it("maps absolute public Vercel Blob URLs to pre-generated WebP variants by width", () => {
+    const blob = "https://abc123.public.blob.vercel-storage.com/puerto-madryn.png";
+    assert.equal(
+      imageLoader({ src: blob, width: 320 }),
+      "https://abc123.public.blob.vercel-storage.com/puerto-madryn-w640.webp",
+    );
+    assert.equal(
+      imageLoader({ src: blob, width: 640 }),
+      "https://abc123.public.blob.vercel-storage.com/puerto-madryn-w640.webp",
+    );
+    assert.equal(
+      imageLoader({ src: blob, width: 641 }),
+      "https://abc123.public.blob.vercel-storage.com/puerto-madryn-w1280.webp",
+    );
+    assert.equal(
+      imageLoader({ src: blob, width: 1280 }),
+      "https://abc123.public.blob.vercel-storage.com/puerto-madryn-w1280.webp",
+    );
+    assert.equal(
+      imageLoader({ src: blob, width: 1281 }),
+      "https://abc123.public.blob.vercel-storage.com/puerto-madryn-w1920.webp",
+    );
+    assert.equal(
+      imageLoader({ src: blob, width: 3840 }),
+      "https://abc123.public.blob.vercel-storage.com/puerto-madryn-w1920.webp",
+    );
+    assert.equal(
+      imageLoader({
+        src: "https://Store42.public.blob.vercel-storage.com/rio.de.janeiro.AVIF",
+        width: 1280,
+      }),
+      "https://store42.public.blob.vercel-storage.com/rio.de.janeiro-w1280.webp",
+    );
+    assert.equal(
+      imageLoader({
+        src: "https://abc123.public.blob.vercel-storage.com/bayahibe.webp",
+        width: 640,
+      }),
+      "https://abc123.public.blob.vercel-storage.com/bayahibe-w640.webp",
+    );
+  });
+
+  it("leaves already-sized WebP variants unchanged", () => {
+    assert.equal(
+      imageLoader({
+        src: "https://abc123.public.blob.vercel-storage.com/bayahibe-w640.webp",
+        width: 1280,
+      }),
+      "https://abc123.public.blob.vercel-storage.com/bayahibe-w640.webp",
+    );
+    assert.equal(
+      imageLoader({
+        src: "/api/media/file/bayahibe-w1280.webp",
+        width: 640,
+      }),
+      "/api/media/file/bayahibe-w1280.webp",
+    );
+  });
+
   it("maps local public/ rasters to pre-generated WebP variants", () => {
     assert.equal(imageLoader({ src: "/hero-bg.jpg", width: 320 }), "/hero-bg-w640.webp");
     assert.equal(imageLoader({ src: "/hero-bg.jpg", width: 640 }), "/hero-bg-w640.webp");
@@ -94,7 +153,11 @@ describe("imageLoader", () => {
       "/partners/latam.svg",
       "/favicon.svg",
       "/api/media/file/icon.svg",
-      "https://abc123.public.blob.vercel-storage.com/puerto-madryn.png",
+      "https://abc123.public.blob.vercel-storage.com/icon.svg",
+      "https://abc123.public.blob.vercel-storage.com/bayahibe.webp?v=2",
+      "https://abc123.public.blob.vercel-storage.com/nested/bayahibe.webp",
+      "http://abc123.public.blob.vercel-storage.com/bayahibe.webp",
+      "https://abc123.public.blob.vercel-storage.com.evil.example/bayahibe.webp",
       "https://example.com/images/photo.jpg",
       "https://www.787rumbos.com.ar/hero-bg.jpg",
       "//example.com/hero-bg.jpg",

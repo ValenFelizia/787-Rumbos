@@ -11,8 +11,11 @@ import { Media } from "./payload/collections/Media";
 import { Users } from "./payload/collections/Users";
 import { FeaturedPromo } from "./payload/globals/FeaturedPromo";
 import { mcp } from "./payload/mcp/plugin";
+import { resolveVercelBlobBaseUrl } from "./lib/media/blob-url.mjs";
+import { restoreMediaSafeFetch } from "./lib/media/media-file-handler";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
+const blobBaseUrl = resolveVercelBlobBaseUrl(process.env.BLOB_READ_WRITE_TOKEN);
 
 export default buildConfig({
   admin: {
@@ -55,13 +58,17 @@ export default buildConfig({
     mcp,
     vercelBlobStorage({
       // Sin token (dev y CI) los archivos quedan en disco (`media/`).
-      // alwaysInsertFields deja el esquema igual cuando en prod el plugin se enciende.
-      enabled: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
+      // Con token, `disablePayloadAccessControl` sirve directo desde el CDN de
+      // Blob y evita el proxy `staticHandler` (Simple Ops sin cache CDN y 204 en error).
+      enabled: Boolean(blobBaseUrl),
       alwaysInsertFields: true,
       collections: {
-        media: true,
+        media: {
+          disablePayloadAccessControl: true,
+        },
       },
       token: process.env.BLOB_READ_WRITE_TOKEN,
     }),
+    restoreMediaSafeFetch,
   ],
 });

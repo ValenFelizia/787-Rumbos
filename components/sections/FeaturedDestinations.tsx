@@ -54,7 +54,7 @@ export function FeaturedDestinations({ cards }: { cards: FeaturedDestinationCard
                 key={card.slug}
                 className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[#0b4058]/10 bg-white shadow-sm shadow-[#0b4058]/5 transition-colors duration-200 hover:border-[#0b4058]/25"
               >
-                <div className="relative h-56 w-full overflow-hidden">
+                <div className="relative h-56 w-full overflow-hidden bg-[#0b4058]">
                   <FeaturedDestinationLink
                     {...track}
                     className="relative block h-full w-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b4058]"

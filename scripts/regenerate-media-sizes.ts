@@ -236,7 +236,7 @@ async function loadOriginalFile(
       headers: new Headers(),
       params: { collection: "media", filename },
     });
-    if (response instanceof Response) {
+    if (response instanceof Response && (response.status < 300 || response.status >= 400)) {
       return fileFromResponse(filename, mimeType, response, "Storage handler");
     }
   }
