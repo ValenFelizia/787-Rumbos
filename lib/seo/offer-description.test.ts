@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 import type { DepartureListing } from "@/lib/catalog/listing";
 import { getClusterBySlug, getClusterDestinations } from "@/lib/clusters-data";
 import { buildPageMetadata } from "@/lib/seo-metadata";
-import { destinationsData } from "../../scripts/seed-data/destinations";
+import { buildDestinationsData } from "../../scripts/seed-data/destinations";
 import {
   describeClusterListings,
   describeDestinationListing,
@@ -11,14 +11,16 @@ import {
   type OfferDescriptionInput,
 } from "./offer-description";
 
+const TODAY_ISO = "2026-10-21";
 const TODAY = new Date(2026, 9, 21);
+const SEED_ON_TODAY = buildDestinationsData(TODAY_ISO);
 
 const PORTO =
   "Porto de Galinhas: salida 8 de enero. Aéreo, hotel y traslados incluidos. Consultanos por WhatsApp.";
 const RIO =
   "Río de Janeiro: salida 30 de diciembre. Aéreo, hotel y traslados incluidos. Consultanos por WhatsApp.";
 const CATARATAS =
-  "Cataratas del Iguazú: salida 18 de noviembre. Hotel y traslados incluidos. Consultanos por WhatsApp.";
+  "Cataratas del Iguazú: salida 25 de octubre. Hotel y traslados incluidos. Consultanos por WhatsApp.";
 const BRASIL =
   "Paquetes a Brasil: Río, Porto de Galinhas, Camboriú y Salvador. Próxima salida: Salvador, 26 de diciembre. Aéreo, hotel y traslados.";
 
@@ -46,7 +48,7 @@ function listing(overrides: Partial<OfferDescriptionInput> = {}): OfferDescripti
 }
 
 function seed(slug: string) {
-  const dest = destinationsData.find((row) => row.slug === slug);
+  const dest = SEED_ON_TODAY.find((row) => row.slug === slug);
   assert.ok(dest, slug);
   return dest;
 }
@@ -71,8 +73,8 @@ describe("describeDestinationListing", () => {
       assert.ok(text.length >= 90 && text.length <= META_DESCRIPTION_MAX);
       assert.equal(META_DESCRIPTION_MAX, 155);
       assert.match(text, /: salida /);
-      assert.match(text, / de (enero|noviembre|diciembre)/);
-      assert.doesNotMatch(text, / de (Enero|Noviembre|Diciembre)/);
+      assert.match(text, / de (enero|octubre|diciembre)/);
+      assert.doesNotMatch(text, / de (Enero|Octubre|Diciembre)/);
       assert.doesNotMatch(text, /Paquete a |Paquete con/);
       assert.doesNotMatch(text, /desde córdoba/i);
       assert.doesNotMatch(text, /ezeiza/i);
@@ -374,7 +376,7 @@ describe("describeClusterListings", () => {
   it("quotes the earliest departure, names that destination, and lists hub beaches", () => {
     const cluster = getClusterBySlug("brasil-desde-cordoba");
     assert.ok(cluster);
-    const members = getClusterDestinations(cluster, destinationsData);
+    const members = getClusterDestinations(cluster, SEED_ON_TODAY);
     const before = members.map((member) => member.slug);
     const text = describeClusterListings(members, TODAY);
     assert.equal(text, BRASIL);

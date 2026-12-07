@@ -30,7 +30,13 @@ import {
 } from "./logic";
 import { homeDepartureZone } from "../clusters-data";
 import type { Departure, DestinationPage } from "./types";
-import { destinationsData } from "../../scripts/seed-data/destinations";
+import {
+  buildCataratasInquireDepartures,
+  buildDestinationsData,
+  CATARATAS_INQUIRE_DAYS_AHEAD,
+  destinationsData,
+  formatSeedDisplayDate,
+} from "../../scripts/seed-data/destinations";
 
 const today = new Date(2026, 8, 23);
 
@@ -740,7 +746,7 @@ describe("selectHomeDepartures", () => {
   });
 
   it("picks Salvador, Punta Cana and Río from the seed on 2026-12-06", () => {
-    const cards = selectHomeDepartures(destinationsData, {
+    const cards = selectHomeDepartures(buildDestinationsData(homeToday), {
       today: homeToday,
       zoneOf: homeDepartureZone,
     });
@@ -751,6 +757,67 @@ describe("selectHomeDepartures", () => {
         ["punta-cana", "2026-12-28", "cordoba-or-ezeiza"],
         ["rio-de-janeiro", "2026-12-30", "cordoba-or-ezeiza"],
       ],
+    );
+  });
+});
+
+describe("cataratas relative seed departures", () => {
+  it("computes inquire departures with synced Spanish displayDate across month and year boundaries", () => {
+    assert.deepEqual(CATARATAS_INQUIRE_DAYS_AHEAD, [4, 5, 6]);
+    assert.deepEqual(
+      buildCataratasInquireDepartures("2026-12-07").map((dep) => [
+        dep.date,
+        dep.displayDate,
+        dep.status,
+      ]),
+      [
+        ["2026-12-11", "11 de Diciembre", "inquire"],
+        ["2026-12-12", "12 de Diciembre", "inquire"],
+        ["2026-12-13", "13 de Diciembre", "inquire"],
+      ],
+    );
+    assert.deepEqual(
+      buildCataratasInquireDepartures("2026-12-29").map((dep) => [dep.date, dep.displayDate]),
+      [
+        ["2027-01-02", "2 de Enero"],
+        ["2027-01-03", "3 de Enero"],
+        ["2027-01-04", "4 de Enero"],
+      ],
+    );
+    assert.equal(formatSeedDisplayDate("2027-02-05"), "5 de Febrero");
+  });
+
+  it("renders Consultar disponibilidad (never Salida Confirmada) and stays outside home Próximas salidas", () => {
+    const seedTodayIso = "2026-12-07";
+    const seedToday = new Date(`${seedTodayIso}T00:00:00`);
+    const nextDay = new Date(`${addDaysIso(seedTodayIso, 1)}T00:00:00`);
+    const catalog = buildDestinationsData(seedTodayIso);
+    const cataratas = catalog.find((dest) => dest.slug === "cataratas-del-iguazu");
+    assert.ok(cataratas);
+
+    const active = getActiveUpcomingDepartures(cataratas, seedToday);
+    assert.equal(active.length, 3);
+    for (const dep of active) {
+      assert.deepEqual(getDepartureBadge(dep, seedToday), {
+        kind: "inquire",
+        label: "Consultar disponibilidad",
+      });
+    }
+
+    // Even after a midnight rollover (day + 1), inquire rows still render Consultar disponibilidad.
+    const nextDayBadges = getActiveUpcomingDepartures(cataratas, nextDay).map((dep) =>
+      getDepartureBadge(dep, nextDay),
+    );
+    assert.ok(nextDayBadges.some((badge) => badge.kind === "inquire"));
+    assert.ok(nextDayBadges.every((badge) => badge.kind !== "confirmed"));
+
+    const homeCards = selectHomeDepartures(catalog, {
+      today: seedTodayIso,
+      zoneOf: homeDepartureZone,
+    });
+    assert.equal(
+      homeCards.some((card) => card.slug === "cataratas-del-iguazu"),
+      false,
     );
   });
 });

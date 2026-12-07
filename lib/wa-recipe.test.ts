@@ -4,7 +4,7 @@ import type { ClusterId } from "./clusters-data";
 import { AGENCY_PHONE } from "./constants";
 import { formatDepartureDay, selectHomeDepartures } from "./catalog/logic";
 import { homeDepartureZone } from "./clusters-data";
-import { destinationsData } from "../scripts/seed-data/destinations";
+import { buildDestinationsData } from "../scripts/seed-data/destinations";
 import { destinationShortName, waHref, waOrigin, type WaRecipe } from "./wa-recipe";
 
 function textOf(recipe: WaRecipe): string {
@@ -59,7 +59,7 @@ describe("waHref", () => {
   });
 
   it("builds the Salvador home card from the departure the card shows", () => {
-    const [card] = selectHomeDepartures(destinationsData, {
+    const [card] = selectHomeDepartures(buildDestinationsData("2026-12-06"), {
       today: "2026-12-06",
       zoneOf: homeDepartureZone,
     });
