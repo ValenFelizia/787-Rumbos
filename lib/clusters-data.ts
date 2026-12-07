@@ -124,20 +124,19 @@ export const clustersData: ClusterPage[] = [
     shortTitle: "Salidas grupales",
     cardLine: "Fechas publicadas y a consultar",
     cardImage: "/rumbos/grupal.jpg",
-    cardImageAlt: "Salidas grupales confirmadas desde Córdoba",
-    metaTitle: "Salidas grupales confirmadas desde Córdoba | 787 Rumbos",
+    cardImageAlt: "Salidas grupales desde Córdoba",
+    metaTitle: "Salidas grupales desde Córdoba | 787 Rumbos",
     metaDescription:
-      "Próximas salidas grupales de 787 Rumbos desde Córdoba: fechas, cupos y destinos. Cotizá por WhatsApp con atención humana.",
+      "Salidas grupales de 787 Rumbos desde Córdoba: fechas publicadas o a consultar y asesoramiento por WhatsApp.",
     intro:
       "Acá reunimos nuestros destinos de salidas grupales, con fechas publicadas o a consultar. Si buscás otra fecha, igual armamos tu viaje a medida.",
     howWeWork: [
-      "Fecha, noches y transporte ya definidos: viajás con el grupo.",
-      "Cupos limitados: te confirmamos disponibilidad al instante por WhatsApp.",
-      "Si la salida se agotó, te proponemos la siguiente o un paquete a medida.",
+      "Viajás en grupo con fechas publicadas o próximas salidas a confirmar.",
+      "Te confirmamos fechas, itinerario y disponibilidad por WhatsApp.",
+      "Si buscás otra fecha o una salida se completó, te proponemos alternativas o un viaje a medida.",
     ],
     ctaLabel: "Consultar salidas grupales",
     ctaPlacement: "closing",
-    // destinationSlugs omitido → se resuelve dinámicamente con destinos que tienen salidas configuradas
   },
 ];
 
@@ -185,7 +184,7 @@ export function getClusterCardStats(
 
 /**
  * Pares de cluster fijo (QOL-09): slugs que comparten hub con `slug`.
- * Omite `salidas-grupales` (membership dinámica por cupos, no lista fija).
+ * Omite `salidas-grupales` (pertenencia dinámica por destinos con salidas cargadas, no lista fija).
  * Fuente única: `destinationSlugs` en `clustersData` — sin arrays mágicos duplicados.
  */
 export function getClusterMateSlugs(slug: string): string[] {

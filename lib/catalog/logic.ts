@@ -231,24 +231,14 @@ export function getDestinationAvailability<T extends DestinationListing>(
 export const QUOTE_SUGGESTION_LIMIT = 6;
 
 /**
- * Nombres para chips del cotizador: prioriza destinos con salidas activas en orden de catálogo
- * y completa con el resto de publicados para que las fichas sin fechas vigentes sigan consultables.
+ * Nombres para chips del cotizador: destinos publicados en orden de catálogo (`sortOrder`),
+ * sin excluir destinos cuyas salidas vencieron.
  */
 export function getQuoteSuggestionNames(
   destinations: DestinationListing[],
   limit = QUOTE_SUGGESTION_LIMIT,
-  today = getTodayInBuenosAires(),
 ): string[] {
-  const withActive: DestinationListing[] = [];
-  const rest: DestinationListing[] = [];
-  for (const dest of destinations) {
-    if (getActiveUpcomingDepartures(dest, today).length > 0) {
-      withActive.push(dest);
-    } else {
-      rest.push(dest);
-    }
-  }
-  return [...withActive, ...rest].slice(0, limit).map((dest) => dest.name);
+  return destinations.slice(0, limit).map((dest) => dest.name);
 }
 
 export function getDestinationBySlug(

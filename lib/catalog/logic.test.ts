@@ -272,7 +272,7 @@ describe("departure month helpers", () => {
 });
 
 describe("getQuoteSuggestionNames", () => {
-  it("prioritizes active upcoming in catalog order and backfills remaining published up to limit", () => {
+  it("keeps catalog order for all published destinations regardless of departure status and respects the limit", () => {
     const catalog = [
       destination({ slug: "a", name: "Alpha", departures: [departure({ status: "sold-out" })] }),
       destination({ slug: "b", name: "Bravo", departures: [departure()] }),
@@ -286,19 +286,19 @@ describe("getQuoteSuggestionNames", () => {
       destination({ slug: "f", name: "Foxtrot", departures: [departure({ date: "2026-08-01" })] }),
     ];
 
-    assert.deepEqual(getQuoteSuggestionNames(catalog, 2, today), ["Bravo", "Delta"]);
-    assert.deepEqual(getQuoteSuggestionNames(catalog, 4, today), [
-      "Bravo",
-      "Delta",
-      "Echo",
+    assert.deepEqual(getQuoteSuggestionNames(catalog, 2), ["Alpha", "Bravo"]);
+    assert.deepEqual(getQuoteSuggestionNames(catalog, 4), [
       "Alpha",
-    ]);
-    assert.deepEqual(getQuoteSuggestionNames(catalog, 10, today), [
       "Bravo",
-      "Delta",
-      "Echo",
-      "Alpha",
       "Charlie",
+      "Delta",
+    ]);
+    assert.deepEqual(getQuoteSuggestionNames(catalog, 10), [
+      "Alpha",
+      "Bravo",
+      "Charlie",
+      "Delta",
+      "Echo",
       "Foxtrot",
     ]);
   });
@@ -320,11 +320,10 @@ describe("getQuoteSuggestionNames", () => {
           destination({ slug: "empty", name: "Sin Salidas", departures: [] }),
         ],
         6,
-        today,
       ),
       ["Sold Out", "Solo Pasadas", "Sin Salidas"],
     );
-    assert.deepEqual(getQuoteSuggestionNames([], 6, today), []);
+    assert.deepEqual(getQuoteSuggestionNames([], 6), []);
   });
 });
 
@@ -406,9 +405,9 @@ describe("destination availability and past-only fixtures", () => {
       ["bariloche", "cancun", "salta"],
     );
 
-    assert.deepEqual(getQuoteSuggestionNames([cancunPast, laterUpcoming, saltaPast], 6, decToday), [
-      "Bariloche",
+    assert.deepEqual(getQuoteSuggestionNames([cancunPast, laterUpcoming, saltaPast], 6), [
       "Cancún",
+      "Bariloche",
       "Salta",
     ]);
   });
@@ -473,9 +472,9 @@ describe("destination availability and past-only fixtures", () => {
       ["bariloche", "a-medida", "cancun"],
     );
 
-    assert.deepEqual(getQuoteSuggestionNames([noDepartures, laterUpcoming], 6, decToday), [
-      "Bariloche",
+    assert.deepEqual(getQuoteSuggestionNames([noDepartures, laterUpcoming], 6), [
       "Viaje a medida",
+      "Bariloche",
     ]);
   });
 });

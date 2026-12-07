@@ -373,7 +373,7 @@ export default async function DestinoDetailPage({ params }: Props) {
                   href={waHref({ id: "ficha", destinationName: dest.name, displayDate: null })}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-[family-name:var(--font-brand-heading)] inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0b4058] hover:bg-[#006183] text-white py-3.5 px-4 text-sm font-bold shadow-md transition-all duration-200 active:scale-[0.96] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7a92a] cursor-pointer"
+                  className="font-[family-name:var(--font-brand-heading)] inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0b4058] hover:bg-[#006183] text-white py-3.5 px-4 text-sm font-bold shadow-md transition-all duration-200 active:scale-[0.96] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b4058] cursor-pointer"
                 >
                   <WhatsAppIcon size={16} className="h-4 w-4 shrink-0" aria-hidden />
                   Consultar fechas por WhatsApp

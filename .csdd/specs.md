@@ -156,8 +156,8 @@ CMS ni scraping solo para sostener esa sección.
   «Viaje Realizado» (D-019). El hub de salidas grupales conserva los destinos
   con salidas cargadas ordenando los vigentes primero y el resto después (con
   `departureCount` contando solo salidas vigentes), y las sugerencias del
-  cotizador priorizan destinos con salidas vigentes completando con el resto de
-  publicados hasta el tope.
+  cotizador conservan los destinos publicados en orden de catálogo hasta el
+  tope sin excluir destinos con salidas vencidas.
 - La ficha de destino publica JSON-LD `TouristTrip` sin `Offer`, sin `Event` ni
   `startDate` (D-016, D-019). La nota aclaratoria dice que fechas, cupos y
   servicios se confirman al consultar.
