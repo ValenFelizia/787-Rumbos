@@ -367,9 +367,13 @@ el sitio no los muestra (D-016). La promo del seed no trae precio.
 - Usar `next/image` y assets reales, optimizados y con texto alternativo
   descriptivo. No usar placeholders en contenido publicado.
 - Las imágenes de Payload se resuelven con `resolveMediaUrl` (`lib/catalog/media-url.ts`):
-  URL absoluta de Blob o `/api/media/file/...` primero; `legacyPath` solo si ese
-  archivo sigue existiendo bajo `public/` (seed). Las cargas nuevas en `/admin`
-  no deben rellenar `legacyPath`. `og:image` se publica como URL absoluta.
+  con `BLOB_READ_WRITE_TOKEN` configurado, `disablePayloadAccessControl: true`
+  entrega URLs absolutas directas al CDN público de Vercel Blob y `next.config.mjs`
+  redirige con `307` las rutas viejas `/api/media/file/:file` (D-021); sin token
+  (dev y CI), Payload sirve desde `media/` bajo `/api/media/file/...`.
+  `lib/image-loader.ts` selecciona las variantes WebP `-w640/-w1280/-w1920` en
+  ambos casos sin usar `/_next/image`. Las cargas nuevas en `/admin` no deben
+  rellenar `legacyPath`. `og:image` se publica como URL absoluta.
 - Mantener Elaine Sans para títulos, CTAs y texto destacado; Zalando Sans para
   cuerpo y etiquetas.
 - Conservar la identidad visual premium: azul petróleo, acentos dorados y verde
