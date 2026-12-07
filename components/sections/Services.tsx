@@ -1,10 +1,3 @@
-/**
- * components/sections/Services.tsx
- *
- * Grid de servicios — tiles con affordance visual de catálogo.
- * Los datos vienen de `lib/constants.ts` (services).
- * Si un servicio tiene `href`, el tile es un enlace (p. ej. Pasajes Aéreos → /aereos).
- */
 import Link from "next/link";
 import { services } from "@/lib/constants";
 

@@ -6,7 +6,7 @@
       "country": "Argentina",
       "region": "nacional",
       "metaTitle": "Paquetes a Salta desde Córdoba en Aéreo | 787 Rumbos",
-      "metaDescription": "Viajá a Salta con salida desde Córdoba. Incluye aéreos, alojamiento con desayuno, traslados y city tour. Salidas confirmadas y financiación.",
+      "metaDescription": "Viajá a Salta con salida desde Córdoba. Incluye aéreos, alojamiento con desayuno, traslados y city tour. Salidas confirmadas.",
       "heroImage": "/destinos/salta.png",
       "description": "Conocida como 'La Linda', Salta ofrece una mezcla única de historia colonial, peñas folclóricas y paisajes andinos de ensueño. Podrás recorrer sus iglesias coloniales, subir al Cerro San Bernardo en teleférico y saborear las mejores empanadas del país en sus históricas peñas.",
       "highlights": [
@@ -30,9 +30,6 @@
         "Quebrada de Humahuaca (Jujuy)"
       ],
       "travelTip": "Las empanadas salteñas tradicionales son más pequeñas y se comen calientes acompañadas con una copa de vino Torrontés local en Cafayate.",
-      "priceFrom": 587000,
-      "currency": "ARS",
-      "priceNote": "por persona en base doble",
       "departures": [
         {
           "date": "2026-08-15",
@@ -88,9 +85,6 @@
         "Cañón del Atuel y San Rafael (excursión de varios días)"
       ],
       "travelTip": "En las bodegas, el sol mendocino es intenso: usá sombrero, protector solar y ropa cómoda. Si vas en temporada alta, reservá con anticipación las degustaciones y cenas en viñedos.",
-      "priceFrom": 460029,
-      "currency": "ARS",
-      "priceNote": "por persona en base doble",
       "departures": []
     },
     {
@@ -116,9 +110,6 @@
         "Asistencia médica nacional (InterAssist)"
       ],
       "travelTip": "Las aguas de Río Hondo son ricas en sales minerales y sodio. Se recomienda tomar baños de inmersión cortos (15-20 min) para un efecto óptimo de relajación.",
-      "priceFrom": 329000,
-      "currency": "ARS",
-      "priceNote": "por persona en base doble",
       "departures": [
         {
           "date": "2026-07-11",
@@ -229,9 +220,6 @@
         "Asistencia al viajero nacional (InterAssist)"
       ],
       "travelTip": "No dejes de subir al Cerro Campanario: National Geographic la calificó como una de las 8 vistas panorámicas más bellas del mundo.",
-      "priceFrom": 597000,
-      "currency": "ARS",
-      "priceNote": "por persona en base doble",
       "departures": [],
       "faq": [
         {
@@ -319,9 +307,6 @@
         "Asistencia médica nacional (InterAssist)"
       ],
       "travelTip": "Llevá siempre una muda de ropa extra y protector para el celular en la excursión del lado argentino, ¡la bruma de la Garganta del Diablo te va a mojar por completo!",
-      "priceFrom": 620000,
-      "currency": "ARS",
-      "priceNote": "por persona en base doble",
       "departures": [
         {
           "date": "2026-11-18",
@@ -431,9 +416,6 @@
         "Asistencia al viajero nacional (InterAssist)"
       ],
       "travelTip": "Los domingos no te pierdas la Feria de San Telmo, repleta de antigüedades, artistas callejeros y bailarines de tango al aire libre.",
-      "priceFrom": 360000,
-      "currency": "ARS",
-      "priceNote": "por persona en base doble",
       "departures": []
     },
     {
@@ -459,9 +441,6 @@
         "Asistencia al viajero nacional (InterAssist)"
       ],
       "travelTip": "Ushuaia tiene un clima sumamente cambiante. Vestirse en capas ('sistema cebolla') es fundamental incluso en pleno verano.",
-      "priceFrom": 820000,
-      "currency": "ARS",
-      "priceNote": "por persona en base doble",
       "departures": [
         {
           "date": "2026-09-18",
@@ -496,9 +475,6 @@
         "Asesoramiento personalizado para excursiones"
       ],
       "travelTip": "La moneda local es el Peso Mexicano, pero los dólares estadounidenses son ampliamente aceptados en toda la zona turística.",
-      "priceFrom": 1850,
-      "currency": "USD",
-      "priceNote": "por persona en base doble",
       "departures": [
         {
           "date": "2026-11-08",
@@ -595,9 +571,6 @@
         "Coordinación local"
       ],
       "travelTip": "Para comprar artesanías y comer comida local a precios más accesibles, camina dos o tres cuadras en paralelo alejándote de la Quinta Avenida.",
-      "priceFrom": 1720,
-      "currency": "USD",
-      "priceNote": "por persona en base doble",
       "departures": [],
       "faq": [
         {
@@ -691,9 +664,6 @@
         "Cenotes y Chichén Itzá"
       ],
       "travelTip": "El Family Plan suele ser la opción más conveniente si viajan adultos con menores. Confirmá edades de los chicos al cotizar: impactan en tarifa e impuestos.",
-      "priceFrom": 1795,
-      "currency": "USD",
-      "priceNote": "por persona en Family Plan. + USD 265 de impuestos",
       "departures": [],
       "faq": [
         {
@@ -782,9 +752,6 @@
         "Asistencia al viajero internacional (AssistCard)"
       ],
       "travelTip": "Para una experiencia carioca auténtica, disfrutá de una caipiriña helada en los quioscos de la costanera al caer la tarde.",
-      "priceFrom": 980,
-      "currency": "USD",
-      "priceNote": "por persona en base doble",
       "departures": [
         {
           "date": "2026-09-05",
@@ -804,8 +771,6 @@
         {
           "date": "2026-12-30",
           "displayDate": "30 de Diciembre",
-          "priceFrom": 1719,
-          "currency": "USD",
           "status": "confirmed",
           "transport": "aereo",
           "nights": 7,
@@ -899,9 +864,6 @@
         "Asistencia al viajero AC35"
       ],
       "travelTip": "La visita a las piscinas naturales depende 100% de la tabla de mareas. Consultá el horario de marea baja cada día para ir en jangada.",
-      "priceFrom": 1670,
-      "currency": "USD",
-      "priceNote": "por persona en base doble. Según hotel. Enero a marzo 2027",
       "departures": [
         {
           "date": "2027-01-08",
@@ -1014,16 +976,6 @@
           ]
         },
         {
-          "id": "porto-pago",
-          "question": "¿Cómo se paga el viaje a Porto de Galinhas?",
-          "answer": [
-            {
-              "type": "text",
-              "value": "Las tarifas están en dólares y se abonan en dólar transferido o en efectivo: 30% al momento de la confirmación, refuerzo de seña 45 días antes de la salida y el saldo hasta 15 días antes."
-            }
-          ]
-        },
-        {
           "id": "porto-cotizar",
           "question": "¿Cómo consulto una salida a Porto de Galinhas?",
           "answer": [
@@ -1074,9 +1026,6 @@
         "Compras en Itajaí / Brás"
       ],
       "travelTip": "El bus semicama es una opción cómoda y económica para llegar a la playa brasileña. Llevá abrigo liviano para el viaje nocturno y documento de viaje vigente (DNI o pasaporte).",
-      "priceFrom": 599,
-      "currency": "USD",
-      "priceNote": "por persona en base doble",
       "departures": [],
       "faq": [
         {
@@ -1154,9 +1103,6 @@
         "Asistencia médica internacional de alta cobertura (AssistCard)"
       ],
       "travelTip": "En Cusco y el Valle Sagrado (a más de 3400 msnm), descansa las primeras horas y toma té de coca para aclimatarte y evitar el mal de altura.",
-      "priceFrom": 2434,
-      "currency": "USD",
-      "priceNote": "por persona en base doble",
       "departures": []
     },
     {
@@ -1183,9 +1129,6 @@
         "Asistencia médica internacional (AssistCard)"
       ],
       "travelTip": "Para visitar templos religiosos, es obligatorio vestir ropa que cubra hombros y rodillas. Llevá calzado fácil de sacar, ya que en muchos recintos sagrados se entra descalzo.",
-      "priceFrom": 4650,
-      "currency": "USD",
-      "priceNote": "por persona en base doble",
       "departures": []
     },
     {
@@ -1211,9 +1154,6 @@
         "Asistencia médica internacional (AssistCard)"
       ],
       "travelTip": "El Salar de Uyuni es el desierto de sal continuo más alto del mundo (3650 msnm). Traé abrigo fuerte e impermeable: la temperatura baja abruptamente al ponerse el sol.",
-      "priceFrom": 564,
-      "currency": "USD",
-      "priceNote": "por persona en base doble (más USD 93 de tasas e impuestos)",
       "departures": [
         {
           "date": "2026-09-09",
@@ -1251,9 +1191,6 @@
         "Asistencia médica internacional (AssistCard)"
       ],
       "travelTip": "El sector G-A-HEINEKEN ofrece una excelente visibilidad en una de las rectas más rápidas de Interlagos. Se recomienda llevar ropa cómoda, gorra, protector solar y abrigo ligero, ya que el clima en São Paulo puede ser muy cambiante durante el día.",
-      "priceFrom": 2770,
-      "currency": "USD",
-      "priceNote": "por persona en base doble. + USD 260 de gastos e impuestos",
       "departures": [
         {
           "date": "2026-11-05",
@@ -1348,15 +1285,10 @@
         "Traslados",
         "Asistencia Universal Assistance (aplica hasta 70 años)"
       ],
-      "priceFrom": 885,
-      "currency": "USD",
-      "priceNote": "por persona en habitación doble. Según programa. Hay solo aéreo.",
       "departures": [
         {
           "date": "2026-09-02",
           "displayDate": "2 de Septiembre",
-          "priceFrom": 885,
-          "currency": "USD",
           "status": "confirmed",
           "transport": "aereo",
           "nights": 7,
@@ -1366,8 +1298,6 @@
         {
           "date": "2026-09-06",
           "displayDate": "6 de Septiembre",
-          "priceFrom": 885,
-          "currency": "USD",
           "status": "confirmed",
           "transport": "aereo",
           "nights": 7,
@@ -1377,8 +1307,6 @@
         {
           "date": "2026-09-27",
           "displayDate": "27 de Septiembre",
-          "priceFrom": 885,
-          "currency": "USD",
           "status": "confirmed",
           "transport": "aereo",
           "nights": 7,
@@ -1388,8 +1316,6 @@
         {
           "date": "2026-12-26",
           "displayDate": "26 de Diciembre",
-          "priceFrom": 1545,
-          "currency": "USD",
           "status": "confirmed",
           "transport": "aereo",
           "nights": 8,
@@ -1399,8 +1325,6 @@
         {
           "date": "2027-01-02",
           "displayDate": "2 de Enero",
-          "priceFrom": 1284,
-          "currency": "USD",
           "status": "confirmed",
           "transport": "aereo",
           "nights": 8,
@@ -1410,8 +1334,6 @@
         {
           "date": "2027-01-09",
           "displayDate": "9 de Enero",
-          "priceFrom": 1284,
-          "currency": "USD",
           "status": "confirmed",
           "transport": "aereo",
           "nights": 8,
@@ -1421,8 +1343,6 @@
         {
           "date": "2027-01-16",
           "displayDate": "16 de Enero",
-          "priceFrom": 1284,
-          "currency": "USD",
           "status": "confirmed",
           "transport": "aereo",
           "nights": 8,
@@ -1432,8 +1352,6 @@
         {
           "date": "2027-01-02",
           "displayDate": "2 de Enero",
-          "priceFrom": 1402,
-          "currency": "USD",
           "status": "confirmed",
           "transport": "aereo",
           "nights": 8,
@@ -1443,8 +1361,6 @@
         {
           "date": "2027-01-09",
           "displayDate": "9 de Enero",
-          "priceFrom": 1402,
-          "currency": "USD",
           "status": "confirmed",
           "transport": "aereo",
           "nights": 8,
@@ -1454,8 +1370,6 @@
         {
           "date": "2027-01-16",
           "displayDate": "16 de Enero",
-          "priceFrom": 1402,
-          "currency": "USD",
           "status": "confirmed",
           "transport": "aereo",
           "nights": 8,
@@ -1465,41 +1379,32 @@
         {
           "date": "2027-01-02",
           "displayDate": "2 de Enero",
-          "priceFrom": 850,
-          "currency": "USD",
           "status": "confirmed",
           "transport": "aereo",
           "nights": 0,
           "program": "Solo aéreo a Salvador",
           "stayLabel": "Sin hotel",
-          "priceIsFinal": true,
-          "note": "Vuelo directo con Aerolíneas Argentinas y carry on. Asistencia incluida. Precio final USD 850: seña USD 100 y 3 cuotas de USD 250. La ciudad de salida puede ser Córdoba o Ezeiza. Se confirma al consultar."
+          "note": "Vuelo directo con Aerolíneas Argentinas y carry on. Asistencia incluida. Precio final USD 850. La ciudad de salida puede ser Córdoba o Ezeiza. Se confirma al consultar."
         },
         {
           "date": "2027-01-09",
           "displayDate": "9 de Enero",
-          "priceFrom": 850,
-          "currency": "USD",
           "status": "confirmed",
           "transport": "aereo",
           "nights": 0,
           "program": "Solo aéreo a Salvador",
           "stayLabel": "Sin hotel",
-          "priceIsFinal": true,
-          "note": "Vuelo directo con Aerolíneas Argentinas y carry on. Asistencia incluida. Precio final USD 850: seña USD 100 y 3 cuotas de USD 250. La ciudad de salida puede ser Córdoba o Ezeiza. Se confirma al consultar."
+          "note": "Vuelo directo con Aerolíneas Argentinas y carry on. Asistencia incluida. Precio final USD 850. La ciudad de salida puede ser Córdoba o Ezeiza. Se confirma al consultar."
         },
         {
           "date": "2027-01-16",
           "displayDate": "16 de Enero",
-          "priceFrom": 850,
-          "currency": "USD",
           "status": "confirmed",
           "transport": "aereo",
           "nights": 0,
           "program": "Solo aéreo a Salvador",
           "stayLabel": "Sin hotel",
-          "priceIsFinal": true,
-          "note": "Vuelo directo con Aerolíneas Argentinas y carry on. Asistencia incluida. Precio final USD 850: seña USD 100 y 3 cuotas de USD 250. La ciudad de salida puede ser Córdoba o Ezeiza. Se confirma al consultar."
+          "note": "Vuelo directo con Aerolíneas Argentinas y carry on. Asistencia incluida. Precio final USD 850. La ciudad de salida puede ser Córdoba o Ezeiza. Se confirma al consultar."
         }
       ],
       "faq": [
@@ -1556,15 +1461,10 @@
         "Traslados",
         "Asistencia Universal Assistance (aplica hasta 70 años)"
       ],
-      "priceFrom": 1100,
-      "currency": "USD",
-      "priceNote": "por persona en habitación doble. Según programa.",
       "departures": [
         {
           "date": "2026-09-02",
           "displayDate": "2 de Septiembre",
-          "priceFrom": 1100,
-          "currency": "USD",
           "status": "confirmed",
           "transport": "aereo",
           "nights": 7,
@@ -1574,8 +1474,6 @@
         {
           "date": "2026-09-06",
           "displayDate": "6 de Septiembre",
-          "priceFrom": 1100,
-          "currency": "USD",
           "status": "confirmed",
           "transport": "aereo",
           "nights": 7,
@@ -1585,8 +1483,6 @@
         {
           "date": "2026-09-27",
           "displayDate": "27 de Septiembre",
-          "priceFrom": 1100,
-          "currency": "USD",
           "status": "confirmed",
           "transport": "aereo",
           "nights": 7,
@@ -1596,8 +1492,6 @@
         {
           "date": "2027-01-02",
           "displayDate": "2 de Enero",
-          "priceFrom": 3375,
-          "currency": "USD",
           "status": "confirmed",
           "transport": "aereo",
           "nights": 8,
@@ -1607,8 +1501,6 @@
         {
           "date": "2027-01-09",
           "displayDate": "9 de Enero",
-          "priceFrom": 3375,
-          "currency": "USD",
           "status": "confirmed",
           "transport": "aereo",
           "nights": 8,
@@ -1618,8 +1510,6 @@
         {
           "date": "2027-01-16",
           "displayDate": "16 de Enero",
-          "priceFrom": 3375,
-          "currency": "USD",
           "status": "confirmed",
           "transport": "aereo",
           "nights": 8,
@@ -1661,9 +1551,6 @@
         "Traslados aeropuerto / resort / aeropuerto",
         "Asistencia médica Universal Assistance (aplica hasta 70 años)"
       ],
-      "priceFrom": 1705,
-      "currency": "USD",
-      "priceNote": "por persona en base doble. Salidas de Septiembre",
       "departures": [
         {
           "date": "2026-09-02",
@@ -1724,15 +1611,10 @@
         "Traslados",
         "Asistencia Universal Assistance (aplica hasta 70 años)"
       ],
-      "priceFrom": 2015,
-      "currency": "USD",
-      "priceNote": "por persona en habitación doble. Según fecha.",
       "departures": [
         {
           "date": "2026-09-02",
           "displayDate": "2 de Septiembre",
-          "priceFrom": 2015,
-          "currency": "USD",
           "status": "confirmed",
           "transport": "aereo",
           "nights": 7,
@@ -1742,8 +1624,6 @@
         {
           "date": "2026-09-06",
           "displayDate": "6 de Septiembre",
-          "priceFrom": 2015,
-          "currency": "USD",
           "status": "confirmed",
           "transport": "aereo",
           "nights": 7,
@@ -1753,8 +1633,6 @@
         {
           "date": "2026-09-27",
           "displayDate": "27 de Septiembre",
-          "priceFrom": 2015,
-          "currency": "USD",
           "status": "confirmed",
           "transport": "aereo",
           "nights": 7,
@@ -1764,8 +1642,6 @@
         {
           "date": "2027-01-02",
           "displayDate": "2 de Enero",
-          "priceFrom": 2677,
-          "currency": "USD",
           "status": "confirmed",
           "transport": "aereo",
           "nights": 8,
@@ -1775,8 +1651,6 @@
         {
           "date": "2027-01-09",
           "displayDate": "9 de Enero",
-          "priceFrom": 2677,
-          "currency": "USD",
           "status": "confirmed",
           "transport": "aereo",
           "nights": 8,
@@ -1786,8 +1660,6 @@
         {
           "date": "2027-01-16",
           "displayDate": "16 de Enero",
-          "priceFrom": 2677,
-          "currency": "USD",
           "status": "confirmed",
           "transport": "aereo",
           "nights": 8,
@@ -1830,15 +1702,10 @@
         "Traslados",
         "Asistencia Universal Assistance (aplica hasta 70 años)"
       ],
-      "priceFrom": 1560,
-      "currency": "USD",
-      "priceNote": "por persona en habitación doble. Según fecha.",
       "departures": [
         {
           "date": "2026-10-15",
           "displayDate": "15 de Octubre",
-          "priceFrom": 1560,
-          "currency": "USD",
           "status": "confirmed",
           "transport": "aereo",
           "nights": 10,
@@ -1848,8 +1715,6 @@
         {
           "date": "2026-10-22",
           "displayDate": "22 de Octubre",
-          "priceFrom": 1560,
-          "currency": "USD",
           "status": "confirmed",
           "transport": "aereo",
           "nights": 10,
@@ -1859,8 +1724,6 @@
         {
           "date": "2026-10-15",
           "displayDate": "15 de Octubre",
-          "priceFrom": 1685,
-          "currency": "USD",
           "status": "confirmed",
           "transport": "aereo",
           "nights": 10,
@@ -1870,8 +1733,6 @@
         {
           "date": "2026-10-22",
           "displayDate": "22 de Octubre",
-          "priceFrom": 1685,
-          "currency": "USD",
           "status": "confirmed",
           "transport": "aereo",
           "nights": 10,
@@ -1881,8 +1742,6 @@
         {
           "date": "2026-12-28",
           "displayDate": "28 de Diciembre",
-          "priceFrom": 2690,
-          "currency": "USD",
           "status": "confirmed",
           "transport": "aereo",
           "nights": 10,
@@ -1936,15 +1795,10 @@
         "Asistencia Universal Assistance (aplica hasta 70 años)"
       ],
       "travelTip": "HM Alma Bayahibe es solo adultos. Si viajás con menores, el programa de Whala Bávaro está en la ficha de Punta Cana.",
-      "priceFrom": 1615,
-      "currency": "USD",
-      "priceNote": "por persona en habitación doble. Solo adultos.",
       "departures": [
         {
           "date": "2026-10-15",
           "displayDate": "15 de Octubre",
-          "priceFrom": 1615,
-          "currency": "USD",
           "status": "confirmed",
           "transport": "aereo",
           "nights": 10,
@@ -1954,8 +1808,6 @@
         {
           "date": "2026-10-22",
           "displayDate": "22 de Octubre",
-          "priceFrom": 1615,
-          "currency": "USD",
           "status": "confirmed",
           "transport": "aereo",
           "nights": 10,
@@ -1979,15 +1831,12 @@
   ],
   "promo": {
     "slug": "f1-grand-premio-sao-paulo",
-    "endsAt": "2026-11-05",
-    "topBarText": "🏎️ Salida Especial Charter: F1 GP de São Paulo (5 de Nov). ¡Últimos cupos! Ver Detalles →",
+    "endsAt": "2027-02-04",
+    "topBarText": "🏎️ Salida Especial Charter: F1 GP de São Paulo (5 de Nov). Ver Detalles →",
     "badgeText": "🏎️ EVENTO DESTACADO F1",
     "charterText": "✈️ VUELO CHARTER DIRECTO",
     "title": "Grand Premio de São Paulo",
-    "description": "Viví la adrenalina de la Fórmula 1 en el histórico circuito de Interlagos con todo incluido. Salida directa especial el 5 de Noviembre desde Córdoba y Rosario. ¡Cupos limitados!",
-    "price": "USD 2.770",
-    "priceNote": "por persona en base doble",
-    "taxNote": "+ USD 260 de gastos e impuestos",
+    "description": "Viví la adrenalina de la Fórmula 1 en el histórico circuito de Interlagos con todo incluido. Salida directa especial el 5 de Noviembre desde Córdoba y Rosario.",
     "imageSrc": "/destinos/gp-sao-paulo.png",
     "whatsappMsg": "Hola 787 Rumbos! Quiero consultar disponibilidad y detalles del paquete para el Vuelo Charter F1 Grand Premio de Sao Paulo del 5 de Noviembre. (Web - Promo F1)",
     "inclusions": [

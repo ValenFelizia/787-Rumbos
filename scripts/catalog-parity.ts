@@ -12,10 +12,16 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { getPayload } from "payload";
 import config from "../payload.config";
-import { isPriceExpired, whatsappDestinoFaq } from "../lib/catalog/logic";
+import {
+  getDepartureBadge,
+  getTodayInBuenosAires,
+  getTodayLocal,
+  whatsappDestinoFaq,
+} from "../lib/catalog/logic";
 import { mapDestination, type DestinationDoc } from "../lib/catalog/map";
 import { mapFeaturedPromo, type FeaturedPromoDoc } from "../lib/catalog/promo";
 import type { DestinationPage, FeaturedPromo } from "../lib/catalog/types";
+import { formatSeedDisplayDate } from "./seed-data/destinations";
 
 const goldenPath = path.join(process.cwd(), "e2e/golden/catalog.json");
 
@@ -95,6 +101,24 @@ const golden = JSON.parse(readFileSync(goldenPath, "utf8")) as {
 const expected = golden.destinations.map((dest) => expandWhatsapp(JSON.parse(JSON.stringify(dest))));
 const normalizedActual = JSON.parse(JSON.stringify(actual)) as DestinationPage[];
 
+// The seed writes Cataratas `inquire` departure dates relative to the day it ran,
+// so compare every other field against the golden and validate the stored dates below.
+const RELATIVE_INQUIRE_SLUGS = new Set(["cataratas-del-iguazu"]);
+const actualBySlug = new Map(normalizedActual.map((dest) => [dest.slug, dest]));
+const expectedWithRelativeDates = expected.map((dest) => {
+  if (!RELATIVE_INQUIRE_SLUGS.has(dest.slug)) return dest;
+  const actualDest = actualBySlug.get(dest.slug);
+  if (!actualDest || actualDest.departures.length !== dest.departures.length) return dest;
+  return {
+    ...dest,
+    departures: dest.departures.map((dep, index) => ({
+      ...dep,
+      date: actualDest.departures[index].date,
+      displayDate: actualDest.departures[index].displayDate,
+    })),
+  };
+});
+
 const promoDoc = await payload.findGlobal({
   slug: "featuredPromo",
   depth: 1,
@@ -123,13 +147,39 @@ function normalizeCatalogImages(
   };
 }
 
-const expectedNormalized = normalizeCatalogImages(expected, expectedPromo);
+const expectedNormalized = normalizeCatalogImages(expectedWithRelativeDates, expectedPromo);
 const actualNormalized = normalizeCatalogImages(normalizedActual, promo);
 
 const differences: string[] = [];
 diffAt("destinations", expectedNormalized.destinations, actualNormalized.destinations, differences);
 diffAt("promo", expectedNormalized.promo, actualNormalized.promo, differences);
-if (promo && isPriceExpired(promo.endsAt)) {
+const todayBuenosAires = getTodayInBuenosAires();
+for (const slug of RELATIVE_INQUIRE_SLUGS) {
+  const actualDest = actualBySlug.get(slug);
+  if (!actualDest) continue;
+  let hasActiveInquireBadge = false;
+  for (const [index, dep] of actualDest.departures.entries()) {
+    try {
+      const expectedDisplay = formatSeedDisplayDate(dep.date);
+      if (dep.displayDate !== expectedDisplay) {
+        differences.push(
+          `destinations[${slug}].departures[${index}].displayDate: ${JSON.stringify(expectedDisplay)} !== ${JSON.stringify(dep.displayDate)}`,
+        );
+      }
+    } catch {
+      differences.push(`destinations[${slug}].departures[${index}].date: invalid ISO date ${JSON.stringify(dep.date)}`);
+    }
+    if (getDepartureBadge(dep, todayBuenosAires).kind === "inquire") {
+      hasActiveInquireBadge = true;
+    }
+  }
+  if (!hasActiveInquireBadge) {
+    differences.push(
+      `destinations[${slug}].departures: no active inquire departure >3 days out; reseed the fixture`,
+    );
+  }
+}
+if (promo && new Date(`${promo.endsAt}T00:00:00`) < getTodayLocal()) {
   differences.push(`promo.endsAt: ${promo.endsAt} is in the past; reseed the fixture`);
 }
 

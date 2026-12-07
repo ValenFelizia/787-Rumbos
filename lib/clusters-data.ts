@@ -4,9 +4,12 @@
  * Hubs SEO de categoría ("desde Córdoba"). Listan solo destinos reales
  * del catálogo — sin copy genérico de guía turística.
  */
-import { getActiveUpcomingDepartures } from "@/lib/catalog/logic";
+import {
+  getActiveUpcomingDepartures,
+  getTodayInBuenosAires,
+  sortDestinations,
+} from "@/lib/catalog/logic";
 import type { DestinationListing } from "@/lib/catalog/listing";
-import type { DestinationPage } from "@/lib/catalog/types";
 
 export type ClusterId = "brasil" | "caribe" | "argentina-bus" | "salidas-grupales";
 
@@ -119,22 +122,21 @@ export const clustersData: ClusterPage[] = [
     slug: "salidas-grupales-desde-cordoba",
     title: "Salidas grupales desde Córdoba",
     shortTitle: "Salidas grupales",
-    cardLine: "Fechas confirmadas · cupos publicados",
+    cardLine: "Fechas publicadas y a consultar",
     cardImage: "/rumbos/grupal.jpg",
-    cardImageAlt: "Salidas grupales confirmadas desde Córdoba",
-    metaTitle: "Salidas grupales confirmadas desde Córdoba | 787 Rumbos",
+    cardImageAlt: "Salidas grupales desde Córdoba",
+    metaTitle: "Salidas grupales desde Córdoba | 787 Rumbos",
     metaDescription:
-      "Próximas salidas grupales de 787 Rumbos desde Córdoba: fechas, cupos y destinos. Cotizá por WhatsApp con atención humana.",
+      "Salidas grupales de 787 Rumbos desde Córdoba: fechas publicadas o a consultar y asesoramiento por WhatsApp.",
     intro:
-      "Acá reunimos las salidas con fecha y cupos publicados. Si no ves la tuya, igual armamos un viaje a medida para las fechas que elijas.",
+      "Acá reunimos nuestros destinos de salidas grupales, con fechas publicadas o a consultar. Si buscás otra fecha, igual armamos tu viaje a medida.",
     howWeWork: [
-      "Fecha, noches y transporte ya definidos: viajás con el grupo.",
-      "Cupos limitados: te confirmamos disponibilidad al instante por WhatsApp.",
-      "Si la salida se agotó, te proponemos la siguiente o un paquete a medida.",
+      "Viajás en grupo con fechas publicadas o próximas salidas a confirmar.",
+      "Te confirmamos fechas, itinerario y disponibilidad por WhatsApp.",
+      "Si buscás otra fecha o una salida se completó, te proponemos alternativas o un viaje a medida.",
     ],
     ctaLabel: "Consultar salidas grupales",
     ctaPlacement: "closing",
-    // destinationSlugs omitido → se resuelve con salidas activas
   },
 ];
 
@@ -146,15 +148,18 @@ export function getClusterById(id: ClusterId): ClusterPage | undefined {
   return clustersData.find((c) => c.id === id);
 }
 
-/** Destinos del hub: slugs fijos o, en salidas grupales, los que tienen cupos activos. */
+/** Destinos del hub: slugs fijos o, en salidas grupales, destinos con salidas configuradas ordenados por próxima fecha. */
 export function getClusterDestinations<T extends DestinationListing>(
   cluster: ClusterPage,
   destinations: T[],
+  today = getTodayInBuenosAires(),
 ): T[] {
   if (cluster.id === "salidas-grupales") {
-    return destinations.filter(
-      (d) => getActiveUpcomingDepartures(d).length > 0
-    );
+    const groupDestinations = destinations.filter((d) => d.departures.length > 0);
+    return sortDestinations(groupDestinations, "next-departure", {
+      today,
+      catalogOrder: destinations,
+    });
   }
 
   const slugs = cluster.destinationSlugs ?? [];
@@ -167,10 +172,11 @@ export function getClusterDestinations<T extends DestinationListing>(
 export function getClusterCardStats(
   cluster: ClusterPage,
   destinations: DestinationListing[],
+  today = getTodayInBuenosAires(),
 ): { destinationCount: number; departureCount: number } {
-  const items = getClusterDestinations(cluster, destinations);
+  const items = getClusterDestinations(cluster, destinations, today);
   const departureCount = items.reduce(
-    (sum, dest) => sum + getActiveUpcomingDepartures(dest).length,
+    (sum, dest) => sum + getActiveUpcomingDepartures(dest, today).length,
     0,
   );
   return { destinationCount: items.length, departureCount };
@@ -178,7 +184,7 @@ export function getClusterCardStats(
 
 /**
  * Pares de cluster fijo (QOL-09): slugs que comparten hub con `slug`.
- * Omite `salidas-grupales` (membership dinámica por cupos, no lista fija).
+ * Omite `salidas-grupales` (pertenencia dinámica por destinos con salidas cargadas, no lista fija).
  * Fuente única: `destinationSlugs` en `clustersData` — sin arrays mágicos duplicados.
  */
 export function getClusterMateSlugs(slug: string): string[] {
@@ -197,21 +203,33 @@ export function getClusterMateSlugs(slug: string): string[] {
 /** Primer cluster al que pertenece un destino (para breadcrumb / link de vuelta). */
 export function getPrimaryClusterForDestination(
   slug: string,
-  destinations: DestinationPage[],
+  destinations: DestinationListing[],
 ): ClusterPage | undefined {
   const dest = destinations.find((d) => d.slug === slug);
   if (!dest) return undefined;
 
-  for (const cluster of clustersData) {
-    if (cluster.id === "salidas-grupales") continue;
-    if (cluster.destinationSlugs?.includes(slug)) return cluster;
-  }
+  const fixed = getFixedCluster(slug);
+  if (fixed) return fixed;
 
-  if (getActiveUpcomingDepartures(dest).length > 0) {
+  if (dest.departures.length > 0) {
     return getClusterById("salidas-grupales");
   }
 
   return undefined;
+}
+
+/** First hub that lists the slug. Never `salidas-grupales`. */
+function getFixedCluster(slug: string): ClusterPage | undefined {
+  return clustersData.find(
+    (cluster) => cluster.id !== "salidas-grupales" && cluster.destinationSlugs?.includes(slug),
+  );
+}
+
+/** Próximas salidas cap key: the fixed hub, else region and country. */
+export function homeDepartureZone(
+  dest: Pick<DestinationListing, "slug" | "region" | "country">,
+): string {
+  return getFixedCluster(dest.slug)?.id ?? `${dest.region}:${dest.country}`;
 }
 
 export function getAllClusterSlugs(): string[] {

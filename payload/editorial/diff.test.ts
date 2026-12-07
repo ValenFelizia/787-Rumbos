@@ -28,27 +28,47 @@ const published = {
 };
 
 describe("changedFields", () => {
-  it("treats an operational price edit as allowed", () => {
+  it("lets an agent publish a departures edit", () => {
     const incoming = {
       ...published,
-      priceFrom: 390000,
-      priceValidUntil: "2026-12-31T00:00:00.000Z",
       departures: [
         {
           id: "row-a",
           date: "2026-10-09",
           displayDate: "9 de Octubre",
-          priceFrom: 380000,
-          status: "inquire",
+          priceFrom: 410000,
+          status: "few-seats",
         },
       ],
     };
     assert.deepEqual(nonOperationalChanges(published, incoming), []);
-    assert.deepEqual(changedFields(published, incoming), [
-      "departures",
+    assert.deepEqual(changedFields(published, incoming), ["departures"]);
+  });
+
+  it("no longer treats destination prices as operational", () => {
+    const incoming = {
+      ...published,
+      priceFrom: 390000,
+      currency: "USD",
+      priceNote: "por persona",
+      priceValidUntil: "2026-12-31T00:00:00.000Z",
+    };
+    assert.deepEqual(nonOperationalChanges(published, incoming), [
       "priceFrom",
+      "currency",
+      "priceNote",
       "priceValidUntil",
     ]);
+  });
+
+  it("ignores hidden price fields that come back unchanged from the form", () => {
+    const incoming = {
+      ...published,
+      priceFrom: "410000",
+      priceValidUntil: "",
+      priceNote: "por persona en base doble",
+    };
+    assert.deepEqual(changedFields(published, incoming), []);
   });
 
   it("rejects a non-operational description change", () => {

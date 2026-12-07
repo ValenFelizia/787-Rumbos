@@ -8,7 +8,6 @@ export function InstagramFeed() {
   return (
     <section className="bg-white border-t border-[#0b4058]/5 py-14 md:py-16">
       <div className="mx-auto w-full max-w-6xl px-6">
-        {/* Encabezado */}
         <div className="mb-10 text-center space-y-3">
           <h2 className="font-[family-name:var(--font-brand-heading)] text-3xl font-extrabold tracking-tight md:text-4xl text-[#0b4058]">
             Comunidad 787 Rumbos
@@ -18,7 +17,6 @@ export function InstagramFeed() {
           </p>
         </div>
 
-        {/* Grilla de Publicaciones */}
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2 md:gap-3">
           {instagramPosts.map((post) => {
             const href = post.permalink ?? INSTAGRAM_PROFILE_URL;
@@ -26,7 +24,7 @@ export function InstagramFeed() {
 
             return (
               <a
-                key={post.id}
+                key={post.imageSrc}
                 href={href}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -45,7 +43,7 @@ export function InstagramFeed() {
                   className="object-cover"
                 />
 
-                <div className="absolute inset-0 bg-[#0b4058]/80 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex flex-col items-center justify-center p-3 text-center text-white space-y-2">
+                <div className="absolute inset-0 bg-[#0b4058]/80 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-200 flex flex-col items-center justify-center p-3 text-center text-white space-y-2">
                   <svg
                     className="h-5 w-5 text-white"
                     viewBox="0 0 24 24"
@@ -74,7 +72,6 @@ export function InstagramFeed() {
           })}
         </div>
 
-        {/* Botón de Conversión */}
         <div className="mt-12 text-center">
           <a
             href={INSTAGRAM_PROFILE_URL}

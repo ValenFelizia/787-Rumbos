@@ -1,26 +1,17 @@
-"use client";
-
 /**
  * Selector de intención en la home: el usuario elige qué tipo de viaje busca
  * y entra al hub correspondiente (o al cotizador, en “a medida”).
  *
- * No reemplaza el catálogo de destinos con precio: lo precede.
+ * No reemplaza el catálogo de destinos: lo precede.
  */
 import Image from "next/image";
-import Link from "next/link";
-import {
-  PrimaryCta,
-  SecondaryCta,
-  CTA_SLA_TEXT,
-} from "@/components/conversion";
-import { useModal } from "@/lib/context/ModalContext";
+import { RumboLink, RumboQuoteButton } from "./RumboTileActions";
 
 type RumboMedia = {
   title: string;
   subtitle: string;
   image: string;
   alt: string;
-  chip?: string;
   imagePosition?: string;
   sizes: string;
   titleSize: "hero" | "tile";
@@ -29,12 +20,16 @@ type RumboMedia = {
 const CARD_SHELL =
   "group relative block w-full overflow-hidden rounded-[22px] bg-[#0b4058] text-left cursor-pointer md:rounded-[28px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e6b451] motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-safe:hover:-translate-y-0.5";
 
+const COLUMN_SIZES =
+  "(max-width: 767px) calc(100vw - 48px), (max-width: 1151px) calc(42vw - 27px), 457px";
+const ROW_SIZES =
+  "(max-width: 639px) calc(100vw - 48px), (max-width: 1151px) calc((100vw - 80px) / 3), 357px";
+
 function RumboCardFace({
   title,
   subtitle,
   image,
   alt,
-  chip,
   imagePosition = "object-center",
   sizes,
   titleSize,
@@ -54,11 +49,6 @@ function RumboCardFace({
         className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b4058]/82 via-[#0b4058]/28 via-40% to-transparent"
       />
       <div className="absolute inset-x-0 bottom-0 z-10 p-5 md:p-6">
-        {chip ? (
-          <span className="mb-2 inline-block rounded-full bg-[#dae553] px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-[#0b4058]">
-            {chip}
-          </span>
-        ) : null}
         <h3
           className={`font-[family-name:var(--font-elaine)] font-bold tracking-tight text-white [text-shadow:0_1px_14px_rgba(11,64,88,0.55)] text-balance ${
             titleSize === "hero"
@@ -77,8 +67,6 @@ function RumboCardFace({
 }
 
 export function RumboSelector() {
-  const { openModal } = useModal();
-
   return (
     <section aria-labelledby="rumbo-selector-heading">
       <div className="mx-auto w-full max-w-6xl px-6 py-14 md:py-16">
@@ -94,23 +82,24 @@ export function RumboSelector() {
         <nav aria-label="Elegí tu rumbo">
           <div className="flex flex-col gap-3 md:gap-4">
             <div className="flex flex-col gap-3 md:flex-row md:items-stretch md:gap-4">
-              <Link
+              <RumboLink
+                tile="vuelos"
                 href="/aereos"
                 className={`${CARD_SHELL} min-h-[240px] md:min-h-[420px] md:w-[58%]`}
               >
                 <RumboCardFace
-                  chip="Aéreos"
                   title="Quiero un vuelo"
-                  subtitle="Pasajes de múltiples aerolíneas, saliendo de Córdoba."
+                  subtitle="Pasajes de varias aerolíneas, saliendo de Córdoba."
                   image="/rumbos/vuelos.jpg"
                   alt="Ala de un avión sobre las nubes al atardecer"
                   sizes="(max-width: 767px) calc(100vw - 48px), (max-width: 1151px) calc(58vw - 37px), 631px"
                   titleSize="hero"
                 />
-              </Link>
+              </RumboLink>
 
               <div className="flex min-h-0 flex-col gap-3 md:w-[42%] md:gap-4">
-                <Link
+                <RumboLink
+                  tile="playa"
                   href="/destinos/brasil-desde-cordoba"
                   className={`${CARD_SHELL} min-h-[200px] md:min-h-0 md:flex-1`}
                 >
@@ -119,28 +108,30 @@ export function RumboSelector() {
                     subtitle="Brasil desde Córdoba."
                     image="/rumbos/playa.jpg"
                     alt="Agua turquesa y velero en Porto de Galinhas, Brasil"
-                    sizes="(max-width: 767px) calc(100vw - 48px), (max-width: 1151px) calc(42vw - 27px), 457px"
+                    sizes={COLUMN_SIZES}
                     titleSize="tile"
                   />
-                </Link>
-                <Link
-                  href="/destinos/argentina-en-bus-desde-cordoba"
+                </RumboLink>
+                <RumboLink
+                  tile="caribe"
+                  href="/destinos/caribe-desde-cordoba"
                   className={`${CARD_SHELL} min-h-[200px] md:min-h-0 md:flex-1`}
                 >
                   <RumboCardFace
-                    title="Quiero recorrer Argentina"
-                    subtitle="Salidas en bus desde Córdoba · Vía Bariloche"
-                    image="/rumbos/argentina.jpg"
-                    alt="Cataratas del Iguazú, un clásico del turismo argentino"
-                    sizes="(max-width: 767px) calc(100vw - 48px), (max-width: 1151px) calc(42vw - 27px), 457px"
+                    title="Quiero el Caribe"
+                    subtitle="All Inclusive a Cancún, Riviera Maya y Punta Cana."
+                    image="/destinos/cancun.jpg"
+                    alt="Cancún — paquetes al Caribe desde Córdoba"
+                    sizes={COLUMN_SIZES}
                     titleSize="tile"
                   />
-                </Link>
+                </RumboLink>
               </div>
             </div>
 
             <div className="flex flex-col gap-3 sm:flex-row sm:items-stretch md:gap-4">
-              <Link
+              <RumboLink
+                tile="grupal"
                 href="/destinos/salidas-grupales-desde-cordoba"
                 className={`${CARD_SHELL} min-h-[200px] sm:flex-1 md:min-h-[248px]`}
               >
@@ -149,28 +140,26 @@ export function RumboSelector() {
                   subtitle="Fechas confirmadas desde Córdoba."
                   image="/rumbos/grupal.jpg"
                   alt="Centro Cívico de Bariloche junto al lago Nahuel Huapi"
-                  sizes="(max-width: 639px) calc(100vw - 48px), (max-width: 1151px) calc((100vw - 80px) / 3), 357px"
+                  sizes={ROW_SIZES}
                   titleSize="tile"
                 />
-              </Link>
-              <Link
-                href="/destinos/caribe-desde-cordoba"
+              </RumboLink>
+              <RumboLink
+                tile="bus"
+                href="/destinos/argentina-en-bus-desde-cordoba"
                 className={`${CARD_SHELL} min-h-[200px] sm:flex-1 md:min-h-[248px]`}
               >
                 <RumboCardFace
-                  title="Quiero el Caribe"
-                  subtitle="All Inclusive en México y Punta Cana."
-                  image="/destinos/cancun.jpg"
-                  alt="Cancún — paquetes al Caribe desde Córdoba"
-                  sizes="(max-width: 639px) calc(100vw - 48px), (max-width: 1151px) calc((100vw - 80px) / 3), 357px"
+                  title="Quiero viajar en bus"
+                  subtitle="Salidas y pasajes de ómnibus desde Córdoba."
+                  image="/rumbos/argentina.jpg"
+                  alt="Cataratas del Iguazú, un clásico del turismo argentino"
+                  sizes={ROW_SIZES}
                   titleSize="tile"
                 />
-              </Link>
-              <button
-                type="button"
-                onClick={() => openModal()}
+              </RumboLink>
+              <RumboQuoteButton
                 className={`${CARD_SHELL} min-h-[200px] sm:flex-1 md:min-h-[248px]`}
-                aria-label="Lo armamos con vos — abre el cotizador personalizado"
               >
                 <RumboCardFace
                   title="Lo armamos con vos"
@@ -178,37 +167,13 @@ export function RumboSelector() {
                   image="/rumbos/medida.jpg"
                   alt="Local de 787 Rumbos en el hall de arribos del Aeropuerto de Córdoba"
                   imagePosition="object-[22%_center]"
-                  sizes="(max-width: 639px) calc(100vw - 48px), (max-width: 1151px) calc((100vw - 80px) / 3), 357px"
+                  sizes={ROW_SIZES}
                   titleSize="tile"
                 />
-              </button>
+              </RumboQuoteButton>
             </div>
           </div>
         </nav>
-
-        <div className="mt-10 rounded-[24px] bg-[#0b4058] px-6 py-8 md:px-10 md:py-9">
-          <div className="flex flex-col gap-6 xl:flex-row xl:items-center xl:justify-between">
-            <div className="max-w-xl">
-              <p className="font-[family-name:var(--font-elaine)] text-2xl font-bold tracking-tight text-white md:text-[1.75rem] text-balance">
-                ¿Ya tenés fechas o destino?
-              </p>
-              <p className="mt-2 text-sm leading-relaxed text-white/70 text-pretty">
-                Contanos lo que ya sabés y lo armamos juntos. {CTA_SLA_TEXT}.
-              </p>
-            </div>
-            <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:self-start xl:shrink-0 xl:self-auto">
-              <PrimaryCta
-                onClick={() => openModal()}
-                aria-label="Armar viaje — abre el cotizador personalizado"
-                className="font-bold whitespace-nowrap"
-              />
-              <SecondaryCta
-                aria-label="Escribinos por WhatsApp — abre el chat directo"
-                className="font-bold whitespace-nowrap"
-              />
-            </div>
-          </div>
-        </div>
       </div>
     </section>
   );

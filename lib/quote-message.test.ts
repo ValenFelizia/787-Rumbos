@@ -34,4 +34,42 @@ describe("buildQuoteWhatsAppMessage", () => {
 
     assert.match(text, /\*Pasajeros:\* 1 adulto$/m);
   });
+
+  const input = {
+    destino: "Cancún",
+    fecha: "Marzo 2027",
+    duracion: "8-10 días",
+    adultos: 2,
+    menores: 0,
+    aerolinea: "Sin preferencia",
+  };
+
+  const untagged = [
+    "Hola, armé mi viaje en el cotizador de la web:",
+    "",
+    "📍 *Destino:* Cancún",
+    "📅 *Fecha estimada:* Marzo 2027",
+    "🗓️ *Duración estimada:* 8-10 días",
+    "👥 *Pasajeros:* 2 adultos",
+    "✈️ *Aerolínea:* Sin preferencia",
+  ].join("\n");
+
+  it("keeps the message untagged when the modal opens without an origin", () => {
+    assert.equal(buildQuoteWhatsAppMessage(input), untagged);
+    assert.equal(buildQuoteWhatsAppMessage({ ...input, origin: null }), untagged);
+  });
+
+  it("ends with the origin tag when the rumbo selector opened the modal", () => {
+    assert.equal(
+      buildQuoteWhatsAppMessage({ ...input, origin: "Rumbos Home" }),
+      `${untagged}\n(Web - Rumbos Home)`,
+    );
+  });
+
+  it("ends with Salidas Home when the Próximas salidas closing opened the modal", () => {
+    assert.equal(
+      buildQuoteWhatsAppMessage({ ...input, origin: "Salidas Home" }),
+      `${untagged}\n(Web - Salidas Home)`,
+    );
+  });
 });

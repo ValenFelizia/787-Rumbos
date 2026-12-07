@@ -1,14 +1,8 @@
 /**
- * JSON-LD de ficha de destino. El Offer usa la misma oferta publicada que la UI
- * (`getListedOffer` / `getDeparturePublishedPrice`).
+ * JSON-LD de ficha de destino. Sin `Offer`: el sitio no publica precios (D-016).
  */
 import { AGENCY_PHONE } from "../constants";
 import { siteUrl } from "../site-url";
-import {
-  getActiveUpcomingDepartures,
-  getListedOffer,
-  getTodayLocal,
-} from "./logic";
 import type { DestinationPage } from "./types";
 
 export type TouristTripJsonLd = {
@@ -23,27 +17,10 @@ export type TouristTripJsonLd = {
     telephone: string;
     url: string;
   };
-  offers?: {
-    "@type": "Offer";
-    price: string;
-    priceCurrency: "ARS" | "USD";
-    availability: string;
-    priceValidUntil?: string;
-  };
 };
 
-/**
- * TouristTrip + Offer alineado al precio publicado vigente.
- * Sin oferta válida (sin monto o vigencia vencida) → sin `offers`.
- */
-export function buildDestinationTouristTripJsonLd(
-  dest: DestinationPage,
-  today = getTodayLocal(),
-): TouristTripJsonLd {
-  const offer = getListedOffer(dest, today);
-  const activeUpcoming = getActiveUpcomingDepartures(dest, today);
-
-  const jsonLd: TouristTripJsonLd = {
+export function buildDestinationTouristTripJsonLd(dest: DestinationPage): TouristTripJsonLd {
+  return {
     "@context": "https://schema.org",
     "@type": "TouristTrip",
     name: `Paquete a ${dest.name}`,
@@ -56,19 +33,4 @@ export function buildDestinationTouristTripJsonLd(
       url: siteUrl("/"),
     },
   };
-
-  if (!offer) return jsonLd;
-
-  jsonLd.offers = {
-    "@type": "Offer",
-    price: offer.amount.toString(),
-    priceCurrency: offer.currency,
-    availability:
-      activeUpcoming.length > 0
-        ? "https://schema.org/InStock"
-        : "https://schema.org/InquiryLimit",
-    ...(offer.priceValidUntil ? { priceValidUntil: offer.priceValidUntil } : {}),
-  };
-
-  return jsonLd;
 }

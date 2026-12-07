@@ -14,9 +14,6 @@ type DepartureRow = {
   id?: string | null;
   date?: unknown;
   displayDate?: unknown;
-  priceFrom?: unknown;
-  status?: unknown;
-  priceValidUntil?: unknown;
 };
 
 function invalid(message: string, path: string, req: PayloadRequest): never {
@@ -65,18 +62,6 @@ export function isRealISODate(value: string): boolean {
   const [year, month, day] = value.split("-").map(Number);
   const date = new Date(year, month - 1, day);
   return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
-}
-
-function dayOf(value: unknown): string | null {
-  if (typeof value !== "string") return null;
-  const match = /^(\d{4}-\d{2}-\d{2})/.exec(value);
-  return match ? match[1] : null;
-}
-
-function hasAmount(value: unknown): boolean {
-  if (typeof value === "number") return Number.isFinite(value);
-  if (typeof value === "string" && value.trim() !== "") return Number.isFinite(Number(value));
-  return false;
 }
 
 function assertSlug(data: Record<string, unknown>, req: PayloadRequest): void {
@@ -128,29 +113,6 @@ function assertDepartures(
         `departures.${index}.date`,
         req,
       );
-    }
-  });
-}
-
-function assertPriceValidity(doc: Record<string, unknown>, req: PayloadRequest): void {
-  const today = localISODate();
-  const destinationValidity = doc.priceValidUntil;
-  if (hasAmount(doc.priceFrom)) {
-    const day = dayOf(destinationValidity);
-    if (!day || day < today) {
-      invalid("Indicá hasta cuándo vale el precio (Precio válido hasta).", "priceValidUntil", req);
-    }
-  }
-
-  const departures = Array.isArray(doc.departures) ? doc.departures : [];
-  departures.forEach((row, index) => {
-    const departure = (row ?? {}) as DepartureRow;
-    if (departure.status === "sold-out" || !hasAmount(departure.priceFrom)) return;
-    const own = dayOf(departure.priceValidUntil);
-    const applicable = own ? departure.priceValidUntil : destinationValidity;
-    const day = dayOf(applicable);
-    if (!day || day < today) {
-      invalid("Indicá hasta cuándo vale el precio (Precio válido hasta).", `departures.${index}.priceValidUntil`, req);
     }
   });
 }
@@ -229,11 +191,6 @@ export const enforceEditorialRules: CollectionBeforeChangeHook = async ({
         );
       }
     }
-  }
-
-  if (data._status === "published") {
-    const base = published ?? original ?? {};
-    assertPriceValidity({ ...base, ...data }, req);
   }
 
   if (role === "asistente" || (data._status === "draft" && role === "agente")) {

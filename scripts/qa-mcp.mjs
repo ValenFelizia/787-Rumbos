@@ -236,9 +236,6 @@ async function main() {
         status: "inquire",
         transport: "bus-cama",
         nights: 3,
-        priceFrom: 640000,
-        currency: "ARS",
-        priceValidUntil: "2026-12-31",
       });
       const result = await client.callTool({
         name: "updateDestinations",
@@ -247,7 +244,6 @@ async function main() {
           draft: true,
           _status: "draft",
           departures,
-          priceValidUntil: "2026-12-31",
         },
       });
       const text = toolText(result);
@@ -289,7 +285,6 @@ async function main() {
           id: destination.id,
           draft: false,
           _status: "published",
-          priceValidUntil: "2026-12-31",
         },
       });
       const text = toolText(result);

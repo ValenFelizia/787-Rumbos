@@ -9,13 +9,13 @@
  */
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
 
 const base = process.env.QA_BASE_URL || "http://127.0.0.1:3100";
 const adminEmail = process.env.SEED_ADMIN_EMAIL;
 const adminPassword = process.env.SEED_ADMIN_PASSWORD;
 const demoPassword = process.env.SEED_DEMO_PASSWORD;
-const databaseUri = process.env.DATABASE_URI;
-const logPath = "/opt/cursor/artifacts/qa-editorial.log";
+const logPath = process.env.QA_LOG_PATH || "/opt/cursor/artifacts/qa-editorial.log";
 
 const lines = [];
 function log(line) {
@@ -128,29 +128,39 @@ async function main() {
   const encargado = await login("encargado@787rumbos.test", demoPassword);
   log("logins ok");
 
-  await scenario("1 agente publica precio operativo", async () => {
+  await scenario("1 agente publica una salida sin tocar precios", async () => {
     const salvador = await findBySlug(agente, "salvador-de-bahia");
     const data = editable(salvador);
-    let touched = 0;
-    data.departures = (data.departures ?? []).map((row) => {
-      if (row.priceFrom !== 850) return row;
-      touched += 1;
-      return { ...row, priceFrom: 851 };
-    });
-    if (touched === 0) fail("salvador no tiene salidas en 850");
-    data.priceValidUntil = "2026-12-31";
+    const today = new Date().toISOString().slice(0, 10);
+    const index = (data.departures ?? []).findIndex(
+      (row) => row.status === "confirmed" && row.date >= today,
+    );
+    if (index < 0) fail("salvador no tiene salidas confirmadas futuras");
+    data.departures = data.departures.map((row, i) => (i === index ? { ...row, status: "inquire" } : row));
     data._status = "published";
     const saved = await patchDestination(agente, salvador.id, data);
     if (saved.status < 200 || saved.status >= 300) {
       fail(`PATCH ${saved.status} ${saved.text.slice(0, 400)}`);
     }
-    const detail = await waitFor(async () => {
-      const page = await pageText("/destinos/salvador-de-bahia");
-      const visible = page.html.replace(/<!--.*?-->/g, "");
-      const shown = /USD\s*851/.test(visible);
-      return { ok: page.status === 200 && shown, detail: `PATCH ${saved.status}; página ${page.status}; USD 851=${shown}` };
+    const page = await pageText("/destinos/salvador-de-bahia");
+    // El «USD 850» de la nota de salida es texto del CMS: se busca lo que arma el código.
+    if (page.status !== 200 || /Tarifa base|Desde USD|Consultá precio|"offers"/.test(page.html)) {
+      fail(`página ${page.status}; muestra precio`);
+    }
+    return `PATCH ${saved.status}; página ${page.status} sin precio`;
+  });
+
+  await scenario("1b agente no publica un precio", async () => {
+    const salvador = await findBySlug(agente, "salvador-de-bahia");
+    const rejected = await patchDestination(agente, salvador.id, {
+      ...editable(salvador),
+      priceFrom: 1,
+      _status: "published",
     });
-    return detail;
+    if (rejected.status !== 400 || !rejected.text.includes("Cambiaste campos que requieren aprobación")) {
+      fail(`PATCH ${rejected.status} ${rejected.text.slice(0, 400)}`);
+    }
+    return `PATCH ${rejected.status}`;
   });
 
   const marker = "QA-FASE2-DESCRIPCION";
@@ -182,7 +192,6 @@ async function main() {
     const mendoza = await findBySlug(encargado, "mendoza", true);
     const data = editable(mendoza);
     data._status = "published";
-    data.priceValidUntil = "2026-12-31";
     const approved = await patchDestination(encargado, mendoza.id, data);
     if (approved.status < 200 || approved.status >= 300) {
       fail(`PATCH ${approved.status} ${approved.text.slice(0, 400)}`);
@@ -198,42 +207,27 @@ async function main() {
     return `PATCH ${approved.status}; pendingApproval=false; ${detail}`;
   });
 
-  await scenario("4 publicar con precio y sin vigencia", async () => {
+  await scenario("4 encargado publica con todos los precios vacíos", async () => {
     const rio = await findBySlug(encargado, "rio-de-janeiro");
-    const saved = await patchDestination(encargado, rio.id, {
-      ...editable(rio),
-      _status: "published",
+    const data = editable(rio);
+    for (const key of ["priceFrom", "currency", "priceNote", "priceValidUntil"]) data[key] = null;
+    data.departures = (data.departures ?? []).map((row) => ({
+      ...row,
+      priceFrom: null,
+      currency: null,
+      priceIsFinal: false,
       priceValidUntil: null,
-    });
-    if (saved.status !== 400 || !saved.text.includes("Indicá hasta cuándo vale el precio")) {
+    }));
+    data._status = "published";
+    const saved = await patchDestination(encargado, rio.id, data);
+    if (saved.status < 200 || saved.status >= 300) {
       fail(`PATCH ${saved.status} ${saved.text.slice(0, 400)}`);
     }
-    return `PATCH ${saved.status}`;
-  });
-
-  await scenario("5 vigencia de ayer oculta el monto", async () => {
-    if (!databaseUri) fail("falta DATABASE_URI");
-    execFileSync("psql", [
-      databaseUri,
-      "-v",
-      "ON_ERROR_STOP=1",
-      "-c",
-      "UPDATE destinations SET price_valid_until = '2026-09-22T00:00:00.000Z' WHERE slug = 'cataratas-del-iguazu';",
-    ], { stdio: "pipe" });
-    const cataratas = await findBySlug(agente, "cataratas-del-iguazu");
-    const revalidate = await patchDestination(agente, cataratas.id, { _status: "draft" }, { draft: true });
-    if (revalidate.status < 200 || revalidate.status >= 300) {
-      fail(`revalidate ${revalidate.status} ${revalidate.text.slice(0, 300)}`);
+    const stored = saved.body.doc ?? {};
+    if (stored.priceFrom != null || stored.currency != null) {
+      fail(`quedó priceFrom=${stored.priceFrom} currency=${stored.currency}`);
     }
-    return waitFor(async () => {
-      const page = await pageText("/destinos/cataratas-del-iguazu");
-      const hasText = page.html.includes("Consultá precio actualizado");
-      const hasAmount = page.html.includes("410000") || page.html.includes("410.000");
-      return {
-        ok: page.status === 200 && hasText && !hasAmount,
-        detail: `revalidate ${revalidate.status}; HTTP ${page.status}; texto=${hasText}; monto=${hasAmount}`,
-      };
-    });
+    return `PATCH ${saved.status}; priceFrom y currency en null`;
   });
 
   await scenario("6 agente crea con status published", async () => {
@@ -250,7 +244,6 @@ async function main() {
         description: "Destino de prueba del flujo editorial.",
         metaTitle: "QA Fase 2",
         metaDescription: "No publicar.",
-        currency: "ARS",
         sortOrder: 999,
         _status: "published",
       }),
@@ -312,60 +305,28 @@ async function main() {
     const current = await getPromo(agente);
     const saved = await postPromo(agente, {
       ...editablePromo(current),
-      price: "USD 1",
+      title: "QA agente",
       _status: "published",
     });
     if (saved.status !== 403) fail(`POST ${saved.status} ${saved.text.slice(0, 300)}`);
     return `POST ${saved.status}`;
   });
 
-  await scenario("9 encargado publica precio de promo con vigencia", async () => {
+  await scenario("9 encargado publica la promo con precio y sin vigencia; la home no la muestra", async () => {
     const current = await getPromo(encargado);
     const saved = await postPromo(encargado, {
       ...editablePromo(current),
       price: "USD 2.771",
-      priceValidUntil: "2026-12-31",
+      priceValidUntil: null,
       _status: "published",
     });
     if (saved.status < 200 || saved.status >= 300) {
       fail(`POST ${saved.status} ${saved.text.slice(0, 400)}`);
     }
-    return waitFor(async () => {
-      const page = await pageText("/");
-      const shown = page.html.includes("USD 2.771");
-      return {
-        ok: page.status === 200 && shown,
-        detail: `POST ${saved.status}; home ${page.status}; USD 2.771=${shown}`,
-      };
-    });
-  });
-
-  await scenario("10 vigencia vencida de la promo oculta el monto", async () => {
-    if (!databaseUri) fail("falta DATABASE_URI");
-    execFileSync("psql", [
-      databaseUri,
-      "-v",
-      "ON_ERROR_STOP=1",
-      "-c",
-      "UPDATE featured_promo SET price_valid_until = '2026-09-22T00:00:00.000Z';",
-    ], { stdio: "pipe" });
-    const current = await getPromo(encargado);
-    const revalidate = await postPromo(encargado, {
-      ...editablePromo(current),
-      _status: "draft",
-    }, { draft: true });
-    if (revalidate.status < 200 || revalidate.status >= 300) {
-      fail(`revalidate ${revalidate.status} ${revalidate.text.slice(0, 300)}`);
-    }
-    return waitFor(async () => {
-      const page = await pageText("/");
-      const hasText = page.html.includes("Consultá precio actualizado");
-      const hasAmount = page.html.includes("USD 2.771") || page.html.includes("2.770");
-      return {
-        ok: page.status === 200 && hasText && !hasAmount,
-        detail: `revalidate ${revalidate.status}; HTTP ${page.status}; texto=${hasText}; monto=${hasAmount}`,
-      };
-    });
+    const page = await pageText("/");
+    const shown = page.html.includes("USD 2.771") || page.html.includes("special-promo-dialog");
+    if (page.status !== 200 || shown) fail(`home ${page.status}; promo visible=${shown}`);
+    return `POST ${saved.status}; home ${page.status} sin la barra`;
   });
 
   const passed = results.filter(Boolean).length;
@@ -404,6 +365,7 @@ try {
     }
     execFileSync("npm", ["run", "cms:seed"], {
       stdio: "inherit",
+      shell: process.platform === "win32",
       env: {
         ...process.env,
         SEED_DEMO_USERS: "true",
@@ -414,6 +376,6 @@ try {
     log(`restore falló: ${error instanceof Error ? error.message : String(error)}`);
     process.exitCode = 1;
   }
-  mkdirSync("/opt/cursor/artifacts", { recursive: true });
+  mkdirSync(dirname(logPath), { recursive: true });
   writeFileSync(logPath, `${lines.join("\n")}\n`);
 }

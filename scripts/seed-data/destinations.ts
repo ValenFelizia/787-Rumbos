@@ -1,9 +1,94 @@
 /**
  * Fuente de seed del catálogo. El sitio público no importa este módulo:
  * en runtime lee Postgres a través de lib/catalog/repository.ts.
+ *
+ * Los precios quedan como dato oculto en la base, igual que en producción:
+ * el sitio no los lee (D-016) y el e2e comprueba que no se filtran al HTML.
  */
 import type { Departure, DestinationPage } from "../../lib/catalog/types";
-import { whatsappDestinoFaq } from "../../lib/catalog/logic";
+
+type Currency = "ARS" | "USD";
+
+export type SeedDeparture = Departure & {
+  priceFrom?: number;
+  currency?: Currency;
+  priceIsFinal?: boolean;
+};
+
+export type SeedDestination = Omit<DestinationPage, "departures"> & {
+  priceFrom?: number;
+  currency: Currency;
+  priceNote?: string;
+  departures: SeedDeparture[];
+};
+
+/** Claves que el seed escribe en la base y el modelo público no tiene. */
+export const SEED_PRICE_KEYS = ["priceFrom", "currency", "priceNote", "priceIsFinal"] as const;
+import {
+  addDaysIso,
+  getTodayIsoInBuenosAires,
+  whatsappDestinoFaq,
+} from "../../lib/catalog/logic";
+
+const MONTHS_ES = [
+  "Enero",
+  "Febrero",
+  "Marzo",
+  "Abril",
+  "Mayo",
+  "Junio",
+  "Julio",
+  "Agosto",
+  "Septiembre",
+  "Octubre",
+  "Noviembre",
+  "Diciembre",
+] as const;
+
+const CATARATAS_SLUG = "cataratas-del-iguazu";
+
+/**
+ * Offsets relativos (en días desde hoy en Buenos Aires) para las salidas `inquire` de Cataratas:
+ * > 3 días para mostrar «Consultar disponibilidad» (no «Consultar Lugares») y
+ * < HOME_DEPARTURE_LEAD_DAYS (7) para no alterar «Próximas salidas» en la home (D-015).
+ */
+export const CATARATAS_INQUIRE_DAYS_AHEAD = [4, 5, 6] as const;
+
+export function formatSeedDisplayDate(isoDate: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate);
+  if (!match) {
+    throw new Error(`Invalid seed ISO date: "${isoDate}"`);
+  }
+  const monthName = MONTHS_ES[Number(match[2]) - 1];
+  const day = Number(match[3]);
+  if (!monthName || day < 1 || day > 31) {
+    throw new Error(`Out-of-range seed ISO date: "${isoDate}"`);
+  }
+  return `${day} de ${monthName}`;
+}
+
+function relativeDepartureDates(
+  todayIso: string,
+  offsets: readonly number[],
+): { date: string; displayDate: string }[] {
+  return offsets.map((daysAhead) => {
+    const date = addDaysIso(todayIso, daysAhead);
+    return { date, displayDate: formatSeedDisplayDate(date) };
+  });
+}
+
+export function buildCataratasInquireDepartures(
+  todayIso = getTodayIsoInBuenosAires(),
+): SeedDeparture[] {
+  return repetirSalidas(
+    relativeDepartureDates(todayIso, CATARATAS_INQUIRE_DAYS_AHEAD),
+    {
+      status: "inquire",
+      transport: "bus-cama",
+      nights: 3,
+    },
+  );
+}
 
 const CIUDAD_DE_SALIDA =
   "La ciudad de salida puede ser Córdoba o Ezeiza. Se confirma al consultar.";
@@ -24,19 +109,19 @@ const OCTUBRE_DOMINICANA_2026 = [
 
 function repetirSalidas(
   fechas: { date: string; displayDate: string }[],
-  base: Omit<Departure, "date" | "displayDate">,
-): Departure[] {
+  base: Omit<SeedDeparture, "date" | "displayDate">,
+): SeedDeparture[] {
   return fechas.map((fecha) => ({ ...fecha, ...base }));
 }
 
-export const destinationsData: DestinationPage[] = [
+export const destinationsData: SeedDestination[] = [
   {
     slug: "salta",
     name: "Salta",
     country: "Argentina",
     region: "nacional",
     metaTitle: "Paquetes a Salta desde Córdoba en Aéreo | 787 Rumbos",
-    metaDescription: "Viajá a Salta con salida desde Córdoba. Incluye aéreos, alojamiento con desayuno, traslados y city tour. Salidas confirmadas y financiación.",
+    metaDescription: "Viajá a Salta con salida desde Córdoba. Incluye aéreos, alojamiento con desayuno, traslados y city tour. Salidas confirmadas.",
     heroImage: "/destinos/salta.png",
     description: "Conocida como 'La Linda', Salta ofrece una mezcla única de historia colonial, peñas folclóricas y paisajes andinos de ensueño. Podrás recorrer sus iglesias coloniales, subir al Cerro San Bernardo en teleférico y saborear las mejores empanadas del país en sus históricas peñas.",
     highlights: [
@@ -356,29 +441,7 @@ export const destinationsData: DestinationPage[] = [
     priceFrom: 620000,
     currency: "ARS",
     priceNote: "por persona en base doble",
-    departures: [
-      {
-        date: "2026-11-18",
-        displayDate: "18 de Noviembre",
-        status: "inquire",
-        transport: "bus-cama",
-        nights: 3
-      },
-      {
-        date: "2026-11-25",
-        displayDate: "25 de Noviembre",
-        status: "inquire",
-        transport: "bus-cama",
-        nights: 3
-      },
-      {
-        date: "2026-11-26",
-        displayDate: "26 de Noviembre",
-        status: "inquire",
-        transport: "bus-cama",
-        nights: 3
-      }
-    ],
+    departures: buildCataratasInquireDepartures(),
     faq: [
       {
         id: "iguazu-incluye",
@@ -984,16 +1047,6 @@ export const destinationsData: DestinationPage[] = [
         ]
       },
       {
-        id: "porto-pago",
-        question: "¿Cómo se paga el viaje a Porto de Galinhas?",
-        answer: [
-          {
-            type: "text",
-            value: "Las tarifas están en dólares y se abonan en dólar transferido o en efectivo: 30% al momento de la confirmación, refuerzo de seña 45 días antes de la salida y el saldo hasta 15 días antes."
-          }
-        ]
-      },
-      {
         id: "porto-cotizar",
         question: "¿Cómo consulto una salida a Porto de Galinhas?",
         answer: [
@@ -1366,7 +1419,7 @@ export const destinationsData: DestinationPage[] = [
         program: "Solo aéreo a Salvador",
         stayLabel: "Sin hotel",
         priceIsFinal: true,
-        note: `Vuelo directo con Aerolíneas Argentinas y carry on. Asistencia incluida. Precio final USD 850: seña USD 100 y 3 cuotas de USD 250. ${CIUDAD_DE_SALIDA}`
+        note: `Vuelo directo con Aerolíneas Argentinas y carry on. Asistencia incluida. Precio final USD 850. ${CIUDAD_DE_SALIDA}`
       })
     ],
     faq: [
@@ -1671,3 +1724,14 @@ export const destinationsData: DestinationPage[] = [
     ]
   }
 ];
+
+/** Copia del catálogo seed con las fechas relativas calculadas respecto de `todayIso`. */
+export function buildDestinationsData(
+  todayIso = getTodayIsoInBuenosAires(),
+): SeedDestination[] {
+  return destinationsData.map((dest) =>
+    dest.slug === CATARATAS_SLUG
+      ? { ...dest, departures: buildCataratasInquireDepartures(todayIso) }
+      : dest,
+  );
+}

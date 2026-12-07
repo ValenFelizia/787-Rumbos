@@ -1,10 +1,4 @@
 import { expect, test } from "@playwright/test";
-import { getTodayLocal } from "@/lib/catalog/logic";
-import { promoSeed } from "@/scripts/seed-data/promo";
-
-function isPromoSeedActive() {
-  return new Date(promoSeed.endsAt + "T00:00:00") >= getTodayLocal();
-}
 
 test.describe("quote modal", () => {
   test("opens from CTA with focus inside, traps Tab, and closes via Escape, close button, and backdrop", async ({
@@ -12,7 +6,11 @@ test.describe("quote modal", () => {
   }) => {
     await page.goto("/");
 
-    const cta = page.getByRole("button", { name: /armar viaje/i }).first();
+    const cta = page
+      .locator("section", {
+        has: page.getByRole("heading", { name: /ya sabés a dónde querés ir/i }),
+      })
+      .getByRole("button", { name: /armar viaje/i });
     await expect(cta).toBeVisible();
     await cta.click();
 
@@ -50,7 +48,12 @@ test.describe("quote modal", () => {
   }) => {
     await page.goto("/");
 
-    await page.getByRole("button", { name: /armar viaje/i }).first().click();
+    await page
+      .locator("section", {
+        has: page.getByRole("heading", { name: /ya sabés a dónde querés ir/i }),
+      })
+      .getByRole("button", { name: /armar viaje/i })
+      .click();
     const dialog = page.getByRole("dialog", { name: /armá tu viaje a medida/i });
     await expect(dialog).toBeVisible();
 
@@ -129,32 +132,5 @@ test.describe("mobile navigation dialog on rotation", () => {
     await expect(nav.getByRole("link", { name: /787 Rumbos/i })).toBeFocused();
     await nav.getByRole("link", { name: "Destinos", exact: true }).click();
     await expect(page).toHaveURL(/\/destinos$/);
-  });
-});
-
-test.describe("special promo dialog", () => {
-  test("opens with focus inside, returns focus on Escape, and closes on outside click", async ({
-    page,
-  }) => {
-    test.skip(!isPromoSeedActive(), "Seed promo is expired");
-
-    await page.goto("/");
-
-    const trigger = page.getByRole("button", { name: promoSeed.topBarText });
-    await expect(trigger).toBeVisible();
-    await trigger.click();
-
-    const dialog = page.getByRole("dialog", { name: promoSeed.title });
-    await expect(dialog).toBeVisible();
-    await expect(dialog.locator(":focus")).toHaveCount(1);
-
-    await page.keyboard.press("Escape");
-    await expect(dialog).toBeHidden();
-    await expect(trigger).toBeFocused();
-
-    await trigger.click();
-    await expect(dialog).toBeVisible();
-    await page.mouse.click(5, 5);
-    await expect(dialog).toBeHidden();
   });
 });

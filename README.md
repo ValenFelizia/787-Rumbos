@@ -20,7 +20,7 @@ La web refuerza confianza y guía consultas calificadas a WhatsApp. No reemplaza
 
 ## Qué incluye el producto
 
-- Home con hero, propuesta de valor (aeropuerto + aéreo/terrestre), catálogo destacado, testimonios (reseñas Google autorizadas), servicios, feed de Instagram, FAQ y CTAs a WhatsApp
+- Home con hero, presencia en el aeropuerto (TrustBar + «Ida y vuelta»), selector de rumbo, catálogo destacado, testimonios (reseñas Google autorizadas), servicios, feed de Instagram, FAQ y CTAs a WhatsApp
 - Cotizador de 3 pasos en modal (arma el mensaje de WhatsApp en el cliente; sin backend propio)
 - Catálogo de destinos con rutas dinámicas (`/destinos/[slug]`), SEO por destino y hubs temáticos (Brasil, Caribe, Argentina en bus, salidas grupales)
 - Cluster de pasajes aéreos: hub `/aereos` y landings `/aereos/{aerolinea}-cordoba`
@@ -72,13 +72,13 @@ Sin `BLOB_READ_WRITE_TOKEN` las imágenes nuevas quedan en `media/` (gitignored)
 
 ## CMS
 
-En `/admin` se editan los destinos (ficha, salidas, precios, vigencia) y la promo destacada de la home. Testimonios, hubs, aéreos e Instagram siguen en `lib/`. Guía corta para el equipo: [`docs/guia-cms-agencieros.md`](./docs/guia-cms-agencieros.md).
+En `/admin` se editan los destinos (ficha y salidas) y la promo destacada de la home. El sitio no publica precios (D-016): los campos de precio siguen en la base, ocultos en el panel. Testimonios, hubs, aéreos e Instagram siguen en `lib/`. Guía corta para el equipo: [`docs/guia-cms-agencieros.md`](./docs/guia-cms-agencieros.md).
 
 - `admin` crea usuarios, cambia roles y borra destinos. Publica cualquier cambio.
 - `encargado` publica cualquier cambio de un destino y edita la promo. Puede borrar imágenes.
-- `agente` publica directo solo salidas, precios, nota y vigencia de un destino ya publicado. El resto, o un destino nuevo, queda en borrador con «Pendiente de aprobación». No edita la promo.
+- `agente` publica directo solo las salidas de un destino ya publicado. El resto, o un destino nuevo, queda en borrador con «Pendiente de aprobación». No edita la promo.
 - `asistente` es para un bot. Lee destinos (también borradores), crea y actualiza solo como borrador, y puede subir imágenes. No publica, no borra, no toca usuarios ni la promo. El borrador queda pendiente y un encargado publica.
-- No hay autoguardado. Publicar un precio exige «Precio vigente hasta» de hoy o posterior. Si esa fecha pasa, el sitio no muestra el monto y dice «Consultá precio actualizado». La barra de la promo se oculta el día después de «Se oculta después del».
+- No hay autoguardado. Publicar no pide precio ni vigencia. La barra de la promo está apagada en código (`FEATURED_PROMO_ON` en `lib/catalog/promo.ts`); prendida, se oculta el día después de «Se oculta después del».
 
 ### Agentes de IA (MCP)
 
@@ -155,7 +155,7 @@ e2e/                  # Smoke tests
 NOTICE.md             # Uso y derechos del repositorio
 ```
 
-**Contenido comercial:** destinos, salidas, precios y la promo destacada se editan en `/admin`. Testimonios, hubs, aéreos e Instagram siguen en `lib/`. Tienen que ser reales y vigentes. Los datos NAP (dirección, teléfonos, Maps) tienen que coincidir con Google Business Profile.
+**Contenido comercial:** destinos, salidas y la promo destacada se editan en `/admin`; el sitio no muestra precios (D-016). Testimonios, hubs, aéreos e Instagram siguen en `lib/`. Tienen que ser reales y vigentes. Los datos NAP (dirección, teléfonos, Maps) tienen que coincidir con Google Business Profile.
 
 ## Ramas y forma de trabajo
 

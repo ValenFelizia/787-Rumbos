@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-09-23",
+  "capturedAt": "2026-12-06",
   "path": "/destinos",
   "title": "Destinos y paquetes desde Córdoba | 787 Rumbos",
   "metaDescription": "Explorá salidas grupales y paquetes a medida desde Córdoba: Argentina, Brasil, Caribe y más. Asesoramiento humano por WhatsApp.",
@@ -17,7 +17,7 @@
         "LocalBusiness"
       ],
       "name": "787 Rumbos",
-      "description": "Agencia de viajes en Córdoba. Paquetes personalizados, atención humana y financiación disponible.",
+      "description": "Agencia de viajes en el Aeropuerto de Córdoba. Pasajes aéreos, paquetes personalizados y atención humana.",
       "url": "https://www.787rumbos.com.ar",
       "telephone": "+5493517688623",
       "address": {
@@ -63,7 +63,12 @@
   ],
   "headings": [
     "Elegí tu próximo rumbo",
-    "F1 Grand Premio de São Paulo",
+    "Salvador de Bahía",
+    "Punta Cana",
+    "Río de Janeiro",
+    "Imbassaí",
+    "Praia do Forte",
+    "Porto de Galinhas",
     "Salta",
     "Mendoza",
     "Termas de Río Hondo",
@@ -74,17 +79,12 @@
     "Cancún",
     "Playa del Carmen",
     "Riviera Maya",
-    "Río de Janeiro",
-    "Porto de Galinhas",
     "Camboriú",
     "Perú Clásico",
     "Sudeste Asiático",
     "Salar de Uyuni y Norte Grande",
-    "Salvador de Bahía",
-    "Imbassaí",
+    "F1 Grand Premio de São Paulo",
     "Guarajuba",
-    "Praia do Forte",
-    "Punta Cana",
     "Bayahibe",
     "¿No encontrás tu destino ideal?"
   ],
@@ -111,7 +111,12 @@
     "/destinos/caribe-desde-cordoba",
     "/destinos/argentina-en-bus-desde-cordoba",
     "/destinos/salidas-grupales-desde-cordoba",
-    "/destinos/f1-grand-premio-sao-paulo",
+    "/destinos/salvador-de-bahia",
+    "/destinos/punta-cana",
+    "/destinos/rio-de-janeiro",
+    "/destinos/imbassai",
+    "/destinos/praia-do-forte",
+    "/destinos/porto-de-galinhas",
     "/destinos/salta",
     "/destinos/mendoza",
     "/destinos/termas-rio-hondo",
@@ -122,17 +127,12 @@
     "/destinos/cancun",
     "/destinos/playa-del-carmen",
     "/destinos/riviera-maya",
-    "/destinos/rio-de-janeiro",
-    "/destinos/porto-de-galinhas",
     "/destinos/camboriu",
     "/destinos/peru",
     "/destinos/sudeste-asiatico",
     "/destinos/salar-de-uyuni",
-    "/destinos/salvador-de-bahia",
-    "/destinos/imbassai",
+    "/destinos/f1-grand-premio-sao-paulo",
     "/destinos/guarajuba",
-    "/destinos/praia-do-forte",
-    "/destinos/punta-cana",
     "/destinos/bayahibe",
     "https://api.whatsapp.com/send?phone=5493517688623&text=Hola%2C%20estuve%20viendo%20la%20web%20pero%20no%20encontr%C3%A9%20el%20destino%20que%20buscaba.%20Me%20gustar%C3%ADa%20consultar%20por...",
     "/aereos",
@@ -142,7 +142,7 @@
     "https://www.aa2000.com.ar/cordoba",
     "/legal",
     "https://autogestion.produccion.gob.ar/consumidores",
-    "https://api.whatsapp.com/send?phone=5493517688623&text=Hola%20787%20Rumbos!%20Quer%C3%ADa%20hacer%20una%20consulta%20general...%20(Web%20-%20Contacto%20Directo)",
+    "https://api.whatsapp.com/send?phone=5493517688623&text=Hola%20787%20Rumbos!%20Quer%C3%ADa%20hacer%20una%20consulta%20general...%20(Web%20-%20Pie)",
     "https://www.instagram.com/787rumbos/",
     "http://qr.afip.gob.ar/?qr=Huvxa1kUae-1lE_yjNzL2w,,",
     "https://camaracbaturismo.org.ar/",
@@ -153,107 +153,123 @@
   "images": [
     {
       "alt": "Logo 787 Rumbos",
-      "src": "/logo.png"
+      "src": "/logo-w1920.webp"
     },
     {
       "alt": "Logo 787 Rumbos",
-      "src": "/logo.png"
+      "src": "/logo-w1920.webp"
     },
     {
-      "alt": "F1 Grand Premio de São Paulo — paquete de viaje con 787 Rumbos",
-      "src": "/destinos/gp-sao-paulo-hero.jpg"
+      "alt": "Río de Janeiro — paquetes a Brasil desde Córdoba",
+      "src": "/destinos/rio-w1920.webp"
     },
     {
-      "alt": "Salta — paquete de viaje con 787 Rumbos",
-      "src": "/destinos/salta.png"
+      "alt": "Cancún — paquetes al Caribe desde Córdoba",
+      "src": "/destinos/cancun-w1920.webp"
     },
     {
-      "alt": "Mendoza — paquete de viaje con 787 Rumbos",
-      "src": "/destinos/mendoza.jpg"
+      "alt": "Cataratas del Iguazú — salidas en bus desde Córdoba",
+      "src": "/destinos/cataratas-w1920.webp"
     },
     {
-      "alt": "Termas de Río Hondo — paquete de viaje con 787 Rumbos",
-      "src": "/destinos/termas.jpg"
-    },
-    {
-      "alt": "Bariloche — paquete de viaje con 787 Rumbos",
-      "src": "/destinos/bariloche.jpg"
-    },
-    {
-      "alt": "Cataratas del Iguazú — paquete de viaje con 787 Rumbos",
-      "src": "/destinos/cataratas.jpg"
-    },
-    {
-      "alt": "Buenos Aires — paquete de viaje con 787 Rumbos",
-      "src": "/destinos/buenosaires.jpg"
-    },
-    {
-      "alt": "Ushuaia — paquete de viaje con 787 Rumbos",
-      "src": "/destinos/ushuaia.jpg"
-    },
-    {
-      "alt": "Cancún — paquete de viaje con 787 Rumbos",
-      "src": "/destinos/cancun.jpg"
-    },
-    {
-      "alt": "Playa del Carmen — paquete de viaje con 787 Rumbos",
-      "src": "/destinos/playadelcarmen.jpg"
-    },
-    {
-      "alt": "Riviera Maya — paquete de viaje con 787 Rumbos",
-      "src": "/destinos/riviera-maya.jpg"
-    },
-    {
-      "alt": "Río de Janeiro — paquete de viaje con 787 Rumbos",
-      "src": "/destinos/rio.jpg"
-    },
-    {
-      "alt": "Porto de Galinhas — paquete de viaje con 787 Rumbos",
-      "src": "/destinos/portogalinhas.jpg"
-    },
-    {
-      "alt": "Camboriú — paquete de viaje con 787 Rumbos",
-      "src": "/destinos/camboriu.jpg"
-    },
-    {
-      "alt": "Perú Clásico — paquete de viaje con 787 Rumbos",
-      "src": "/destinos/peru.jpg"
-    },
-    {
-      "alt": "Sudeste Asiático — paquete de viaje con 787 Rumbos",
-      "src": "/destinos/sudesteasiatico.jpg"
-    },
-    {
-      "alt": "Salar de Uyuni y Norte Grande — paquete de viaje con 787 Rumbos",
-      "src": "/destinos/salar-de-uyuni.jpg"
+      "alt": "Salidas grupales desde Córdoba",
+      "src": "/rumbos/grupal-w1920.webp"
     },
     {
       "alt": "Salvador de Bahía — paquete de viaje con 787 Rumbos",
-      "src": "/destinos/salvador-de-bahia.jpg"
-    },
-    {
-      "alt": "Imbassaí — paquete de viaje con 787 Rumbos",
-      "src": "/destinos/imbassai.jpg"
-    },
-    {
-      "alt": "Guarajuba — paquete de viaje con 787 Rumbos",
-      "src": "/destinos/guarajuba.jpg"
-    },
-    {
-      "alt": "Praia do Forte — paquete de viaje con 787 Rumbos",
-      "src": "/destinos/praia-do-forte.jpg"
+      "src": "/api/media/file/salvador-de-bahia-w1920.webp"
     },
     {
       "alt": "Punta Cana — paquete de viaje con 787 Rumbos",
-      "src": "/destinos/punta-cana.jpg"
+      "src": "/api/media/file/punta-cana-w1920.webp"
+    },
+    {
+      "alt": "Río de Janeiro — paquete de viaje con 787 Rumbos",
+      "src": "/api/media/file/rio-w1920.webp"
+    },
+    {
+      "alt": "Imbassaí — paquete de viaje con 787 Rumbos",
+      "src": "/api/media/file/imbassai-w1920.webp"
+    },
+    {
+      "alt": "Praia do Forte — paquete de viaje con 787 Rumbos",
+      "src": "/api/media/file/praia-do-forte-w1920.webp"
+    },
+    {
+      "alt": "Porto de Galinhas — paquete de viaje con 787 Rumbos",
+      "src": "/api/media/file/portogalinhas-w1920.webp"
+    },
+    {
+      "alt": "Salta — paquete de viaje con 787 Rumbos",
+      "src": "/api/media/file/salta-w1920.webp"
+    },
+    {
+      "alt": "Mendoza — paquete de viaje con 787 Rumbos",
+      "src": "/api/media/file/mendoza-w1920.webp"
+    },
+    {
+      "alt": "Termas de Río Hondo — paquete de viaje con 787 Rumbos",
+      "src": "/api/media/file/termas-w1920.webp"
+    },
+    {
+      "alt": "Bariloche — paquete de viaje con 787 Rumbos",
+      "src": "/api/media/file/bariloche-w1920.webp"
+    },
+    {
+      "alt": "Cataratas del Iguazú — paquete de viaje con 787 Rumbos",
+      "src": "/api/media/file/cataratas-w1920.webp"
+    },
+    {
+      "alt": "Buenos Aires — paquete de viaje con 787 Rumbos",
+      "src": "/api/media/file/buenosaires-w1920.webp"
+    },
+    {
+      "alt": "Ushuaia — paquete de viaje con 787 Rumbos",
+      "src": "/api/media/file/ushuaia-w1920.webp"
+    },
+    {
+      "alt": "Cancún — paquete de viaje con 787 Rumbos",
+      "src": "/api/media/file/cancun-w1920.webp"
+    },
+    {
+      "alt": "Playa del Carmen — paquete de viaje con 787 Rumbos",
+      "src": "/api/media/file/playadelcarmen-w1920.webp"
+    },
+    {
+      "alt": "Riviera Maya — paquete de viaje con 787 Rumbos",
+      "src": "/api/media/file/riviera-maya-w1920.webp"
+    },
+    {
+      "alt": "Camboriú — paquete de viaje con 787 Rumbos",
+      "src": "/api/media/file/camboriu-w1920.webp"
+    },
+    {
+      "alt": "Perú Clásico — paquete de viaje con 787 Rumbos",
+      "src": "/api/media/file/peru-w1920.webp"
+    },
+    {
+      "alt": "Sudeste Asiático — paquete de viaje con 787 Rumbos",
+      "src": "/api/media/file/sudesteasiatico-w1920.webp"
+    },
+    {
+      "alt": "Salar de Uyuni y Norte Grande — paquete de viaje con 787 Rumbos",
+      "src": "/api/media/file/salar-de-uyuni-w1920.webp"
+    },
+    {
+      "alt": "F1 Grand Premio de São Paulo — paquete de viaje con 787 Rumbos",
+      "src": "/api/media/file/gp-sao-paulo-hero-w1920.webp"
+    },
+    {
+      "alt": "Guarajuba — paquete de viaje con 787 Rumbos",
+      "src": "/api/media/file/guarajuba-w1920.webp"
     },
     {
       "alt": "Bayahibe — paquete de viaje con 787 Rumbos",
-      "src": "/destinos/bayahibe.jpg"
+      "src": "/api/media/file/bayahibe-w1920.webp"
     },
     {
       "alt": "Logo 787 Rumbos",
-      "src": "/logo.png"
+      "src": "/logo-w1920.webp"
     },
     {
       "alt": "Data Fiscal ARCA",
@@ -261,8 +277,8 @@
     },
     {
       "alt": "Miembro Cámara de Turismo de la Provincia de Córdoba",
-      "src": "/camara-turismo.png"
+      "src": "/camara-turismo-w1920.webp"
     }
   ],
-  "text": "Inicio Destinos Aéreos Servicios Preguntas Nosotros Contacto Armar viaje Escribinos por WhatsApp Inicio Destinos Aéreos Servicios Preguntas Nosotros Contacto Armar viaje Escribinos por WhatsApp Elegí tu próximo rumbo Explorá nuestras salidas grupales confirmadas y paquetes a medida. Asesoramiento 100% humano desde Córdoba. Paquetes a Brasil desde Córdoba Caribe desde Córdoba Argentina en bus desde Córdoba Salidas grupales desde Córdoba Todos Nacionales Internacionales Brasil Próxima salida 5 de Noviembre · Aéreo Internacional 🏎️ Salida Especial F1 Grand Premio de São Paulo Viví la máxima adrenalina del automovilismo mundial con nuestro paquete exclusivo para el Grand Premio de São Paulo de Fórmula 1 en el histórico Autódromo de Interlagos. Te ofrecemos una solución llave en mano con vuelo charter directo, alojamiento seleccionado, traslados especiales al autódromo y tus entradas ya aseguradas para disfrutar del rugido de los motores sin preocuparte por nada. Tarifa base Desde USD2.770 por persona en base doble. + USD 260 de gastos e impuestos Ver salidas y detalles Argentina Próxima salida 10 de Octubre · Aéreo +1 más Nacional Salta Conocida como 'La Linda', Salta ofrece una mezcla única de historia colonial, peñas folclóricas y paisajes andinos de ensueño. Podrás recorrer sus iglesias coloniales, subir al Cerro San Bernardo en teleférico y saborear las mejores empanadas del país en sus históricas peñas. Tarifa base Desde $587.000 por persona en base doble Ver salidas y detalles Argentina Consultar fechas Nacional Mendoza La capital del vino argentino te espera entre viñedos infinitos y la imponente Cordillera de los Andes. Mendoza combina bodegas de clase mundial, gastronomía de autor y paisajes de alta montaña en una escapada ideal para disfrutar en pareja o con amigos, recorriendo el legendario Camino del Vino. Tarifa base Desde $460.029 por persona en base doble Ver salidas y detalles Argentina Consultar fechas Nacional Termas de Río Hondo El centro termal más importante de Argentina te espera para vivir unos días de relajación absoluta. Disfrutá de aguas termales con propiedades medicinales, paseos costaneros y una gastronomía regional inigualable, en un ambiente diseñado para el descanso. Tarifa base Desde $329.000 por persona en base doble Ver salidas y detalles Argentina Consultar fechas Nacional Bariloche Ubicada a orillas del Lago Nahuel Huapi, Bariloche te deslumbra con sus bosques, cerros nevados y la mayor tradición chocolatera del país. Perfecta tanto en invierno para disfrutar de la nieve como en verano para realizar senderismo y navegación lacustre. Tarifa base Desde $597.000 por persona en base doble Ver salidas y detalles Argentina Próxima salida 18 de Noviembre · Bus Coche Cama +2 más Nacional Cataratas del Iguazú Una de las 7 Maravillas Naturales del Mundo. Dejate ensordecer por la majestuosa Garganta del Diablo y recorre las pasarelas que te sumergen directo en la selva misionera, apreciando la caída de agua más espectacular del planeta. Tarifa base Desde $620.000 por persona en base doble Ver salidas y detalles Argentina Consultar fechas Nacional Buenos Aires La cosmopolita capital argentina te deslumbra con su vibrante cartelera teatral, librerías históricas, arquitectura de influencia europea y sus barrios de identidades marcadas como La Boca, San Telmo y Palermo. Tarifa base Desde $360.000 por persona en base doble Ver salidas y detalles Argentina Consultar fechas Nacional Ushuaia Ubicada en el extremo sur del continente, Ushuaia te ofrece una asombrosa combinación de glaciares, lagos de origen glaciar y bosques subantárticos a orillas del Canal Beagle. Una experiencia verdaderamente única en los confines de la tierra. Tarifa base Desde $820.000 por persona en base doble Ver salidas y detalles México Próxima salida 8 de Noviembre · Aéreo Internacional Cancún El paraíso del Caribe te espera con sus playas de arena blanca que no se calienta con el sol y su mar de infinitos tonos de azul. Cancún combina a la perfección el relax All Inclusive de sus resorts con excursiones arqueológicas y parques de aventura. Tarifa base Desde USD1.850 por persona en base doble Ver salidas y detalles México Consultar fechas Internacional Playa del Carmen Playa del Carmen ofrece una atmósfera más bohemia e integrada que Cancún. Con su famosa Quinta Avenida repleta de gastronomía y tiendas, es la base perfecta para explorar parques ecológicos, playas paradisíacas e islas como Cozumel. Tarifa base Desde USD1.720 por persona en base doble Ver salidas y detalles México Consultar fechas Internacional Riviera Maya La Riviera Maya concentra playas de arena blanca, cenotes y ruinas mayas a pocos kilómetros. Ideal para familias y parejas que buscan un resort All Inclusive de categoría frente al Caribe, con excursiones a Tulum, Cozumel y parques ecológicos a un paso. Tarifa base Desde USD1.795 por persona en Family Plan. + USD 265 de impuestos Ver salidas y detalles Brasil Próxima salida 12 de Octubre · Aéreo +1 más Internacional Río de Janeiro Armamos paquetes a Río de Janeiro desde Córdoba: a medida o grupales, con aéreos y opciones claras. La Cidade Maravilhosa enamora con playas icónicas, bossa nova en Ipanema y hitos como el Cristo Redentor en el Cerro del Corcovado. Tarifa base Desde USD980 por persona en base doble Ver salidas y detalles Brasil Próxima salida 8 de Enero · Aéreo +10 más Internacional Porto de Galinhas Famoso por sus piscinas naturales de aguas templadas y transparentes formadas entre arrecifes de coral. Porto de Galinhas es el refugio tropical ideal en el noreste de Brasil, combinando encanto de aldea de pescadores con hotelería de primer nivel. Tarifa base Desde USD1.670 por persona en base doble. Según hotel. Enero a marzo 2027 Ver salidas y detalles Brasil Consultar fechas Internacional Camboriú Balneario de Santa Catarina famoso por su playa urbana, el teleférico Unipraias y la vida nocturna. Camboriú es una de nuestras salidas clásicas en bus desde Córdoba, con convenio terrestre y hotelería céntrica para disfrutar playa y ciudad sin complicaciones. Tarifa base Desde USD599 por persona en base doble Ver salidas y detalles Perú Consultar fechas Internacional Perú Clásico Una inmersión profunda en el corazón del Imperio Incaico. Este paquete integra la gastronomía de Lima, los templos y fortalezas de Cusco y el Valle Sagrado, la mística ciudadela de Machu Picchu y la navegación del sagrado Lago Titicaca en Puno. Tarifa base Desde USD2.434 por persona en base doble Ver salidas y detalles Tailandia, Camboya y Singapur Consultar fechas Internacional Sudeste Asiático Un recorrido inolvidable que contrasta el misticismo budista de Tailandia, las imponentes ruinas de los templos de Angkor en Camboya y la vanguardia futurista y ordenada de Singapur. El viaje ideal para buscadores de cultura y paisajes exóticos. Tarifa base Desde USD4.650 por persona en base doble Ver salidas y detalles Bolivia y Argentina Consultar fechas Internacional Salar de Uyuni y Norte Grande Una travesía andina inolvidable por los desiertos de sal más grandes del mundo. El itinerario conecta el norte argentino (Salta y Tilcara) con el altiplano boliviano, ofreciendo el espectáculo natural de Uyuni en una experiencia grupal completamente coordinada. Tarifa base Desde USD564 por persona en base doble (más USD 93 de tasas e impuestos) Ver salidas y detalles Brasil Próxima salida 27 de Septiembre · Aéreo +10 más Internacional Salvador de Bahía La cuna de la cultura afrobrasileña te espera con su arquitectura colonial en el Pelourinho, el ritmo del axé y hermosas playas urbanas. En enero 2027 hay vuelo directo con Aerolíneas Argentinas. La ciudad de salida puede ser Córdoba o Ezeiza: la confirmamos cuando consultás. Tarifa base Desde USD885 por persona en habitación doble. Según programa. Hay solo aéreo. Ver salidas y detalles Brasil Próxima salida 27 de Septiembre · Aéreo +3 más Internacional Imbassaí Un oasis de tranquilidad rodeado de cocoteros, médanos y el encuentro entre el río Imbassaí y el océano Atlántico. En enero 2027 el cupo es All Inclusive en Grand Palladium Imbassaí, con vuelo directo de Aerolíneas Argentinas. La ciudad de salida puede ser Córdoba o Ezeiza: la confirmamos cuando consultás. Tarifa base Desde USD1.100 por persona en habitación doble. Según programa. Ver salidas y detalles Brasil Próxima salida 27 de Septiembre · Aéreo Internacional Guarajuba Disfrutá del lujoso Resort Vila Galé Marés frente a la hermosa playa de Guarajuba. Régimen All Inclusive de clase mundial con la comodidad de volar directo desde Córdoba. Tarifa base Desde USD1.705 por persona en base doble. Salidas de Septiembre Ver salidas y detalles Brasil Próxima salida 27 de Septiembre · Aéreo +3 más Internacional Praia do Forte Conocida como la Polinesia Brasileña, Praia do Forte combina playas de aguas cristalinas, la aldea de pescadores, el Proyecto TAMAR y el resort Iberostar Waves Bahia. En enero 2027 el cupo es de 8 noches All Inclusive, con vuelo directo de Aerolíneas Argentinas. La ciudad de salida puede ser Córdoba o Ezeiza: la confirmamos cuando consultás. Tarifa base Desde USD2.015 por persona en habitación doble. Según fecha. Ver salidas y detalles República Dominicana Próxima salida 15 de Octubre · Aéreo +4 más Internacional Punta Cana Punta Cana es playa ancha, mar cálido y resorts sobre la arena. Publicamos los cupos confirmados en Whala Bávaro, All Inclusive, con traslados y asistencia. La ciudad de salida puede ser Córdoba o Ezeiza: la confirmamos cuando consultás. Tarifa base Desde USD1.560 por persona en habitación doble. Según fecha. Ver salidas y detalles República Dominicana Próxima salida 15 de Octubre · Aéreo +1 más Internacional Bayahibe Bayahibe es una costa más tranquila, al oeste de Punta Cana. El cupo de octubre es All Inclusive en HM Alma Bayahibe y está pensado solo para adultos. El combinado de 6 noches ahí y 4 en Whala Bávaro está en la ficha de Punta Cana. Tarifa base Desde USD1.615 por persona en habitación doble. Solo adultos. Ver salidas y detalles ¿No encontrás tu destino ideal? ¡No te preocupés! Recordá que 787 Rumbos es una agencia totalmente flexible. Tenemos convenios directos con múltiples operadores y aerolíneas para diseñar a medida el viaje de tus sueños a cualquier lugar del mundo. Consultar por mi viaje a medida Agencia habilitada - Legajo 20455. Av. La Voz del Interior 8500, Córdoba (Aeropuerto de Córdoba · Planta Baja, hall de arribos) Asesoramiento profesional y cobertura integral Enlaces de Interés Pasajes aéreos Destinos Agencia Córdoba Turismo Cámara de Turismo Estado de Vuelos Términos y Condiciones Defensa del Consumidor Contacto lun–vie 8:30–18:00 · sáb 8:30–13:00 WhatsApp: +54 9 351 768-8623 Instagram: @787rumbos MARIA FERNANDA RAMOS | CUIT: 27-26220871-6 | Legajo Habilitación N° 20455 Términos y Condiciones · Defensa del Consumidor ©787 Rumbos® - Todos los derechos reservados. Sitio creado por V. Felizia"
+  "text": "Inicio Destinos Aéreos Servicios Preguntas Nosotros Contacto Armar viaje Escribinos por WhatsApp Inicio Destinos Aéreos Servicios Preguntas Nosotros Contacto Armar viaje Escribinos por WhatsApp Elegí tu próximo rumbo Explorá nuestras salidas grupales confirmadas y paquetes a medida. Asesoramiento 100% humano desde Córdoba. Brasil desde Córdoba Río, playa y eventos · a medida o grupales 8 destinos · 28 salidas Caribe desde Córdoba All Inclusive · Cancún, Riviera Maya y RD 5 destinos · 1 salida Argentina en bus Bus y bus cama · Termas, Cataratas y más 3 destinos Salidas grupales Fechas publicadas y a consultar 15 destinos · 29 salidas Todos Nacionales Internacionales Ordenar Próxima salida Destacados Mes de salida Dic 2026 Ene 2027 Feb 2027 Mar 2027 Brasil Próxima salida 26 de Diciembre · Aéreo +9 más Internacional Salvador de Bahía La cuna de la cultura afrobrasileña te espera con su arquitectura colonial en el Pelourinho, el ritmo del axé y hermosas playas urbanas. En enero 2027 hay vuelo directo con Aerolíneas Argentinas. La ciudad de salida puede ser Córdoba o Ezeiza: la confirmamos cuando consultás. Ver salidas y detalles Armar viaje República Dominicana Próxima salida 28 de Diciembre · Aéreo Internacional Punta Cana Punta Cana es playa ancha, mar cálido y resorts sobre la arena. Publicamos los cupos confirmados en Whala Bávaro, All Inclusive, con traslados y asistencia. La ciudad de salida puede ser Córdoba o Ezeiza: la confirmamos cuando consultás. Ver salidas y detalles Armar viaje Brasil Próxima salida 30 de Diciembre · Aéreo Internacional Río de Janeiro Armamos paquetes a Río de Janeiro desde Córdoba: a medida o grupales, con aéreos y opciones claras. La Cidade Maravilhosa enamora con playas icónicas, bossa nova en Ipanema y hitos como el Cristo Redentor en el Cerro del Corcovado. Ver salidas y detalles Armar viaje Brasil Próxima salida 2 de Enero · Aéreo +2 más Internacional Imbassaí Un oasis de tranquilidad rodeado de cocoteros, médanos y el encuentro entre el río Imbassaí y el océano Atlántico. En enero 2027 el cupo es All Inclusive en Grand Palladium Imbassaí, con vuelo directo de Aerolíneas Argentinas. La ciudad de salida puede ser Córdoba o Ezeiza: la confirmamos cuando consultás. Ver salidas y detalles Armar viaje Brasil Próxima salida 2 de Enero · Aéreo +2 más Internacional Praia do Forte Conocida como la Polinesia Brasileña, Praia do Forte combina playas de aguas cristalinas, la aldea de pescadores, el Proyecto TAMAR y el resort Iberostar Waves Bahia. En enero 2027 el cupo es de 8 noches All Inclusive, con vuelo directo de Aerolíneas Argentinas. La ciudad de salida puede ser Córdoba o Ezeiza: la confirmamos cuando consultás. Ver salidas y detalles Armar viaje Brasil Próxima salida 8 de Enero · Aéreo +10 más Internacional Porto de Galinhas Famoso por sus piscinas naturales de aguas templadas y transparentes formadas entre arrecifes de coral. Porto de Galinhas es el refugio tropical ideal en el noreste de Brasil, combinando encanto de aldea de pescadores con hotelería de primer nivel. Ver salidas y detalles Armar viaje Argentina Fechas a consultar Nacional Salta Conocida como 'La Linda', Salta ofrece una mezcla única de historia colonial, peñas folclóricas y paisajes andinos de ensueño. Podrás recorrer sus iglesias coloniales, subir al Cerro San Bernardo en teleférico y saborear las mejores empanadas del país en sus históricas peñas. Ver salidas y detalles Armar viaje Argentina Fechas a consultar Nacional Mendoza La capital del vino argentino te espera entre viñedos infinitos y la imponente Cordillera de los Andes. Mendoza combina bodegas de clase mundial, gastronomía de autor y paisajes de alta montaña en una escapada ideal para disfrutar en pareja o con amigos, recorriendo el legendario Camino del Vino. Ver salidas y detalles Armar viaje Argentina Fechas a consultar Nacional Termas de Río Hondo El centro termal más importante de Argentina te espera para vivir unos días de relajación absoluta. Disfrutá de aguas termales con propiedades medicinales, paseos costaneros y una gastronomía regional inigualable, en un ambiente diseñado para el descanso. Ver salidas y detalles Armar viaje Argentina Fechas a consultar Nacional Bariloche Ubicada a orillas del Lago Nahuel Huapi, Bariloche te deslumbra con sus bosques, cerros nevados y la mayor tradición chocolatera del país. Perfecta tanto en invierno para disfrutar de la nieve como en verano para realizar senderismo y navegación lacustre. Ver salidas y detalles Armar viaje Argentina Fechas a consultar Nacional Cataratas del Iguazú Una de las 7 Maravillas Naturales del Mundo. Dejate ensordecer por la majestuosa Garganta del Diablo y recorre las pasarelas que te sumergen directo en la selva misionera, apreciando la caída de agua más espectacular del planeta. Ver salidas y detalles Armar viaje Argentina Fechas a consultar Nacional Buenos Aires La cosmopolita capital argentina te deslumbra con su vibrante cartelera teatral, librerías históricas, arquitectura de influencia europea y sus barrios de identidades marcadas como La Boca, San Telmo y Palermo. Ver salidas y detalles Armar viaje Argentina Fechas a consultar Nacional Ushuaia Ubicada en el extremo sur del continente, Ushuaia te ofrece una asombrosa combinación de glaciares, lagos de origen glaciar y bosques subantárticos a orillas del Canal Beagle. Una experiencia verdaderamente única en los confines de la tierra. Ver salidas y detalles Armar viaje México Fechas a consultar Internacional Cancún El paraíso del Caribe te espera con sus playas de arena blanca que no se calienta con el sol y su mar de infinitos tonos de azul. Cancún combina a la perfección el relax All Inclusive de sus resorts con excursiones arqueológicas y parques de aventura. Ver salidas y detalles Armar viaje México Fechas a consultar Internacional Playa del Carmen Playa del Carmen ofrece una atmósfera más bohemia e integrada que Cancún. Con su famosa Quinta Avenida repleta de gastronomía y tiendas, es la base perfecta para explorar parques ecológicos, playas paradisíacas e islas como Cozumel. Ver salidas y detalles Armar viaje México Fechas a consultar Internacional Riviera Maya La Riviera Maya concentra playas de arena blanca, cenotes y ruinas mayas a pocos kilómetros. Ideal para familias y parejas que buscan un resort All Inclusive de categoría frente al Caribe, con excursiones a Tulum, Cozumel y parques ecológicos a un paso. Ver salidas y detalles Armar viaje Brasil Fechas a consultar Internacional Camboriú Balneario de Santa Catarina famoso por su playa urbana, el teleférico Unipraias y la vida nocturna. Camboriú es una de nuestras salidas clásicas en bus desde Córdoba, con convenio terrestre y hotelería céntrica para disfrutar playa y ciudad sin complicaciones. Ver salidas y detalles Armar viaje Perú Fechas a consultar Internacional Perú Clásico Una inmersión profunda en el corazón del Imperio Incaico. Este paquete integra la gastronomía de Lima, los templos y fortalezas de Cusco y el Valle Sagrado, la mística ciudadela de Machu Picchu y la navegación del sagrado Lago Titicaca en Puno. Ver salidas y detalles Armar viaje Tailandia, Camboya y Singapur Fechas a consultar Internacional Sudeste Asiático Un recorrido inolvidable que contrasta el misticismo budista de Tailandia, las imponentes ruinas de los templos de Angkor en Camboya y la vanguardia futurista y ordenada de Singapur. El viaje ideal para buscadores de cultura y paisajes exóticos. Ver salidas y detalles Armar viaje Bolivia y Argentina Fechas a consultar Internacional Salar de Uyuni y Norte Grande Una travesía andina inolvidable por los desiertos de sal más grandes del mundo. El itinerario conecta el norte argentino (Salta y Tilcara) con el altiplano boliviano, ofreciendo el espectáculo natural de Uyuni en una experiencia grupal completamente coordinada. Ver salidas y detalles Armar viaje Brasil Fechas a consultar Internacional F1 Grand Premio de São Paulo Viví la máxima adrenalina del automovilismo mundial con nuestro paquete exclusivo para el Grand Premio de São Paulo de Fórmula 1 en el histórico Autódromo de Interlagos. Te ofrecemos una solución llave en mano con vuelo charter directo, alojamiento seleccionado, traslados especiales al autódromo y tus entradas ya aseguradas para disfrutar del rugido de los motores sin preocuparte por nada. Ver salidas y detalles Armar viaje Brasil Fechas a consultar Internacional Guarajuba Disfrutá del lujoso Resort Vila Galé Marés frente a la hermosa playa de Guarajuba. Régimen All Inclusive de clase mundial con la comodidad de volar directo desde Córdoba. Ver salidas y detalles Armar viaje República Dominicana Fechas a consultar Internacional Bayahibe Bayahibe es una costa más tranquila, al oeste de Punta Cana. El cupo de octubre es All Inclusive en HM Alma Bayahibe y está pensado solo para adultos. El combinado de 6 noches ahí y 4 en Whala Bávaro está en la ficha de Punta Cana. Ver salidas y detalles Armar viaje ¿No encontrás tu destino ideal? ¡No te preocupés! Recordá que 787 Rumbos es una agencia totalmente flexible. Tenemos convenios directos con múltiples operadores y aerolíneas para diseñar a medida el viaje de tus sueños a cualquier lugar del mundo. Consultar por mi viaje a medida Agencia habilitada - Legajo 20455. Av. La Voz del Interior 8500, Córdoba (Aeropuerto de Córdoba · Planta Baja, hall de arribos) Asesoramiento profesional y cobertura integral Enlaces de Interés Pasajes aéreos Destinos Agencia Córdoba Turismo Cámara de Turismo Estado de Vuelos Términos y Condiciones Defensa del Consumidor Contacto lun–vie 8:30–18:00 · sáb 8:30–13:00 WhatsApp: +54 9 351 768-8623 Instagram: @787rumbos MARIA FERNANDA RAMOS | CUIT: 27-26220871-6 | Legajo Habilitación N° 20455 Términos y Condiciones · Defensa del Consumidor ©787 Rumbos® - Todos los derechos reservados. Sitio creado por V. Felizia"
 }

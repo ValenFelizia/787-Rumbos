@@ -1,11 +1,13 @@
 import { expect, test } from "@playwright/test";
-import { getActiveUpcomingDepartures, getTodayLocal } from "@/lib/catalog/logic";
+import {
+  CONSULT_DATES_LABEL,
+  getActiveUpcomingDepartures,
+  getTodayIsoInBuenosAires,
+  selectHomeDepartures,
+} from "@/lib/catalog/logic";
+import { homeDepartureZone } from "@/lib/clusters-data";
+import { GOOGLE_REVIEWS_LINK, GOOGLE_WRITE_REVIEW_LINK } from "@/lib/constants";
 import { destinationsData } from "@/scripts/seed-data/destinations";
-import { promoSeed } from "@/scripts/seed-data/promo";
-
-function isPromoSeedActive() {
-  return new Date(promoSeed.endsAt + "T00:00:00") >= getTodayLocal();
-}
 
 function firstActiveUpcomingDeparture(slug: string) {
   const dest = destinationsData.find((item) => item.slug === slug);
@@ -65,16 +67,42 @@ test.describe("rutas críticas", () => {
     ).toBeVisible();
   });
 
-  test("la home destaca las salidas con más fechas vigentes", async ({ page }) => {
+  test("la home muestra las próximas salidas sin precios", async ({ page }) => {
+    const expected = selectHomeDepartures(destinationsData, {
+      today: getTodayIsoInBuenosAires(),
+      zoneOf: homeDepartureZone,
+    });
     await page.goto("/");
     const section = page.locator("#destinos");
     await expect(
       section.getByRole("heading", { name: "Próximas salidas", exact: true }),
     ).toBeVisible();
-    await expect(
-      section.getByRole("heading", { name: "Porto de Galinhas", level: 3 }),
-    ).toBeVisible();
-    await expect(section.getByRole("link", { name: "Ver detalles y salidas" })).toHaveCount(4);
+    await expect(section.locator("article")).toHaveCount(expected.length);
+    await expect(section.getByText(/Tarifa base|USD|valores/i)).toHaveCount(0);
+    if (expected.length > 0) {
+      await expect(
+        section.getByText("Fechas y cupos en la ficha o por WhatsApp.", { exact: true }),
+      ).toBeVisible();
+    }
+    await expect(section.getByRole("link", { name: "Ver fechas y detalles" })).toHaveCount(
+      expected.length,
+    );
+    for (const card of expected) {
+      await expect(
+        section.getByRole("heading", { name: card.name, level: 3 }),
+      ).toBeVisible();
+    }
+    const consult = section.getByRole("link", { name: /Consultar esta salida/ });
+    await expect(consult).toHaveCount(expected.length);
+    const hrefs = await consult.evaluateAll((links) =>
+      links.map((link) => link.getAttribute("href") ?? ""),
+    );
+    for (const href of hrefs) {
+      expect(href).toContain("api.whatsapp.com");
+      const text = new URL(href).searchParams.get("text") ?? "";
+      expect(text).toMatch(/^Hola, vi .+ Salida del [^,]+\. \(Web - Inicio [^)]+\)$/);
+    }
+    if (expected.length === 0) return;
     const cardImage = section.locator("article img").first();
     await expect(cardImage).toBeVisible();
     const srcset = await cardImage.getAttribute("srcset");
@@ -87,17 +115,6 @@ test.describe("rutas críticas", () => {
     const imageResponse = await page.request.get(w640Url!);
     expect(imageResponse.status()).toBe(200);
     expect(imageResponse.headers()["content-type"]).toContain("image/webp");
-    const consult = section.getByRole("link", { name: /Consultar esta salida/ });
-    await expect(consult).toHaveCount(4);
-    const hrefs = await consult.evaluateAll((links) =>
-      links.map((link) => link.getAttribute("href") ?? ""),
-    );
-    for (const href of hrefs) {
-      expect(href).toContain("api.whatsapp.com");
-      const text = new URL(href).searchParams.get("text") ?? "";
-      expect(text).toMatch(/\(Web - Inicio [^)]+\)$/);
-      expect(text).toContain("Hola, vi ");
-    }
   });
 
   test("salvador publica enero, morro y el solo aéreo", async ({ page }) => {
@@ -105,7 +122,6 @@ test.describe("rutas críticas", () => {
     await expect(page.getByText("Vila Galé Salvador").first()).toBeVisible();
     await expect(page.getByText("Salvador y Morro de São Paulo").first()).toBeVisible();
     await expect(page.getByText("Solo aéreo a Salvador").first()).toBeVisible();
-    await expect(page.getByText(/USD\s*850/).first()).toBeVisible();
   });
 
   test("punta cana publica la próxima salida del seed y bayahibe solo adultos", async ({
@@ -123,28 +139,33 @@ test.describe("rutas críticas", () => {
     await expect(page.getByText("Solo adultos").first()).toBeVisible();
   });
 
-  test("home carga con la marca, la promo vigente y el CTA principal", async ({ page }) => {
+  test("home carga con la marca, sin barra de promo y con el CTA principal", async ({ page }) => {
     await page.goto("/");
-    const promoBar = page.getByRole("button", {
-      name: /Salida Especial Charter: F1 GP de São Paulo/i,
-    });
-    if (isPromoSeedActive()) {
-      await expect(promoBar).toBeVisible();
-    } else {
-      await expect(promoBar).toHaveCount(0);
-    }
+    // D-016: la barra está apagada en código aunque el seed tenga la promo publicada.
+    await expect(
+      page.getByRole("button", { name: /Salida Especial Charter: F1 GP de São Paulo/i }),
+    ).toHaveCount(0);
     await expect(
       page.getByRole("heading", {
         name: /787 Rumbos: tu agencia en el Aeropuerto de Córdoba/i,
       }),
     ).toBeVisible();
-    await expect(
-      page
-        .getByRole("button", {
-          name: /abre el cotizador personalizado/i,
-        })
-        .first(),
-    ).toBeVisible();
+    const hero = page.locator("#hero");
+    const quoteForm = hero.getByRole("form", { name: /cotizá tu pasaje/i });
+    await expect(quoteForm).toBeVisible();
+    await hero.getByRole("button", { name: /cotizar lima \(LIM\)/i }).click();
+    await expect(hero.getByLabel("Destino", { exact: true })).toHaveValue("Lima");
+    await expect(quoteForm).toBeFocused();
+    await expect(hero.getByRole("button", { name: /lima \(LIM\), elegido/i })).toBeVisible();
+    const origin = hero.getByRole("combobox", { name: "Origen" });
+    await expect(origin).toHaveValue("Ciudad de Córdoba");
+    await origin.focus();
+    await origin.press("ArrowDown");
+    await expect(hero.getByRole("listbox", { name: /orígenes sugeridos/i })).toBeVisible();
+    await hero.getByRole("option", { name: "Ezeiza" }).click();
+    await expect(origin).toHaveValue("Ezeiza");
+    await expect(hero.getByRole("listbox", { name: /orígenes sugeridos/i })).toBeHidden();
+    await expect(hero.getByRole("button", { name: /cotizar por whatsapp/i })).toBeVisible();
     const heroWa = page
       .locator("#hero")
       .getByRole("link", { name: /escribinos por whatsapp/i })
@@ -156,14 +177,17 @@ test.describe("rutas críticas", () => {
     expect(heroText).toContain("(Web - Inicio)");
     expect(heroText).not.toContain("Contacto Directo");
 
-    const gridWa = page
-      .locator("#destinos")
-      .getByRole("link", { name: /escribinos por whatsapp/i })
-      .first();
-    const gridText = decodeURIComponent(
-      new URL((await gridWa.getAttribute("href"))!).searchParams.get("text")!,
-    );
-    expect(gridText).toContain("(Web - Inicio grilla)");
+    const destinos = page.locator("#destinos");
+    await expect(
+      destinos.getByRole("link", { name: /escribinos por whatsapp/i }),
+    ).toHaveCount(0);
+    await expect(
+      destinos.getByText("Armamos viajes a medida, nacionales e internacionales.", { exact: true }),
+    ).toBeVisible();
+    await expect(destinos.getByRole("button", { name: /armar viaje/i })).toBeVisible();
+    await expect(
+      destinos.getByRole("link", { name: /explorar todos los destinos/i }),
+    ).toHaveAttribute("href", "/destinos");
 
     const footerWa = page
       .locator("footer")
@@ -173,6 +197,117 @@ test.describe("rutas críticas", () => {
       new URL((await footerWa.getAttribute("href"))!).searchParams.get("text")!,
     );
     expect(footerText).toContain("(Web - Pie)");
+  });
+
+  test("testimonios muestra puntaje real de Google, CTA a reseñas y tarjetas alineadas", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const section = page.locator("#testimonios");
+    await expect(
+      section.getByRole("heading", { name: "Lo que cuentan quienes ya viajaron", exact: true }),
+    ).toBeVisible();
+    await expect(
+      section.getByRole("img", {
+        name: "Calificación en Google: 5,0 de 5 estrellas según 9 reseñas",
+      }),
+    ).toBeVisible();
+
+    const seeAll = section.getByRole("link", { name: /ver todas en google/i });
+    const leaveReview = section.getByRole("link", { name: /dejar reseña en google/i });
+    await expect(seeAll).toHaveAttribute("href", GOOGLE_REVIEWS_LINK);
+    await expect(leaveReview).toHaveAttribute("href", GOOGLE_WRITE_REVIEW_LINK);
+    await expect(section.getByRole("link", { name: /ver en maps/i })).toHaveCount(0);
+
+    const [seeAllBg, leaveReviewBg] = await Promise.all([
+      seeAll.evaluate((el) => getComputedStyle(el).backgroundColor),
+      leaveReview.evaluate((el) => getComputedStyle(el).backgroundColor),
+    ]);
+    expect(seeAllBg).toBe("rgb(11, 64, 88)");
+    expect(leaveReviewBg).toBe("rgba(0, 0, 0, 0)");
+
+    const footerTops = await section
+      .locator("article footer > div")
+      .evaluateAll((nodes) => nodes.map((node) => Math.round(node.getBoundingClientRect().top)));
+    expect(footerTops).toHaveLength(3);
+    expect(Math.max(...footerTops) - Math.min(...footerTops)).toBeLessThanOrEqual(1);
+  });
+
+  test("servicios usa sentence case y comunidad reemplaza el flyer de Brasil sin precios", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    const servicios = page.locator("#servicios");
+    await expect(servicios.locator("h3")).toHaveText([
+      "Pasajes aéreos",
+      "Alojamiento",
+      "Traslados",
+      "Asistencia médica",
+      "Pasajes de ómnibus",
+    ]);
+    await expect(
+      servicios.getByText(
+        "Vuelos nacionales e internacionales, la mayoría con salida desde Córdoba.",
+        { exact: true },
+      ),
+    ).toBeVisible();
+    await expect(
+      servicios.getByRole("link", { name: /Pasajes aéreos/ }),
+    ).toHaveAttribute("href", "/aereos");
+
+    await expect(page.locator("body")).not.toContainText(/USD|Junio 2026/i);
+
+    const comunidad = page.locator("section", {
+      has: page.getByRole("heading", { name: "Comunidad 787 Rumbos", exact: true }),
+    });
+    const tiles = comunidad.locator("div.grid > a");
+    await expect(tiles).toHaveCount(6);
+    const brasilTile = tiles.nth(3);
+    await expect(brasilTile).toHaveAttribute(
+      "href",
+      "https://www.instagram.com/p/DchTvXII--Y/",
+    );
+    await expect(brasilTile).toContainText("Volá directo a Brasil desde Córdoba");
+    await expect(brasilTile).not.toContainText(/USD|Junio 2026/i);
+    await expect(
+      comunidad.locator('a[href="https://www.instagram.com/p/DXIXc_yjbu2/"]'),
+    ).toHaveCount(0);
+
+    const brasilImg = brasilTile.locator("img");
+    await brasilImg.scrollIntoViewIfNeeded();
+    await expect(brasilImg).toBeVisible();
+    await expect
+      .poll(() =>
+        brasilImg.evaluate((el) => {
+          const img = el as HTMLImageElement;
+          return img.complete && img.naturalWidth > 0;
+        }),
+      )
+      .toBe(true);
+    const currentSrc = await brasilImg.evaluate(
+      (el) => (el as HTMLImageElement).currentSrc,
+    );
+    expect(currentSrc).toContain("/instagram/brasil-directo-w");
+    const imgResponse = await page.request.get(currentSrc);
+    expect(imgResponse.status()).toBe(200);
+    expect(imgResponse.headers()["content-type"]).toContain("image/webp");
+
+    for (const { width, expectedRows } of [
+      { width: 1280, expectedRows: [6] },
+      { width: 390, expectedRows: [2, 2, 2] },
+    ]) {
+      await page.setViewportSize({ width, height: 900 });
+      const rows = await tiles.evaluateAll((nodes) => {
+        const byRow = new Map<number, number>();
+        for (const node of nodes) {
+          const top = Math.round(node.getBoundingClientRect().top);
+          byRow.set(top, (byRow.get(top) ?? 0) + 1);
+        }
+        return [...byRow.values()];
+      });
+      expect(rows).toEqual(expectedRows);
+    }
   });
 
   test("cataratas inquire no se etiqueta Salida Confirmada", async ({ page }) => {
@@ -190,7 +325,7 @@ test.describe("rutas críticas", () => {
     ).toBeVisible();
   });
 
-  test("filtros de destinos: aria-pressed, live region y empty state (QOL-10)", async ({
+  test("filtros de destinos: aria-pressed, live region y orden sin precios (QOL-10)", async ({
     page,
   }) => {
     await page.goto("/destinos");
@@ -211,30 +346,19 @@ test.describe("rutas críticas", () => {
     await expect(todos).toHaveAttribute("aria-pressed", "false");
     await expect(live).toHaveText(/\d+ destinos?/);
 
-    // Fuerza 0 resultados: nacionales (ARS) + sort precio + moneda USD
-    await page.getByLabel(/ordenar/i).selectOption("price-asc");
-    const currencyGroup = page.getByRole("group", { name: /filtrar por moneda/i });
-    await currencyGroup.getByRole("button", { name: /^usd$/i }).click();
-    await expect(currencyGroup.getByRole("button", { name: /^usd$/i })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
-    await expect(live).toHaveText("0 destinos");
-
-    const empty = page.getByTestId("destinos-filter-empty");
-    await expect(empty).toBeVisible();
-    await expect(
-      empty.getByRole("heading", { name: /no hay destinos con estos filtros/i }),
-    ).toBeVisible();
-    await expect(empty.getByRole("link", { name: /whatsapp/i })).toHaveAttribute(
-      "href",
-      /api\.whatsapp\.com/,
+    const sort = page.getByLabel(/ordenar/i);
+    await expect(sort).toHaveValue("next-departure");
+    await expect(sort.locator("option")).toHaveText(["Próxima salida", "Destacados"]);
+    await expect(page.getByRole("group", { name: /filtrar por moneda/i })).toHaveCount(0);
+    await expect(page.locator("main")).not.toContainText(
+      /ARS \$|Tarifa base|Consultá precio actualizado/,
     );
 
-    await empty.getByRole("button", { name: /ver todos/i }).click();
-    await expect(empty).toHaveCount(0);
+    await sort.selectOption("featured");
+    await expect(sort).toHaveValue("featured");
+    await todos.click();
     await expect(todos).toHaveAttribute("aria-pressed", "true");
-    await expect(live).not.toHaveText("0 destinos");
+    await expect(live).toHaveText(/\d+ destinos?/);
   });
 
   test("Armar viaje en card de destinos abre el cotizador en paso 2 prefilled", async ({
@@ -312,6 +436,81 @@ test.describe("rutas críticas", () => {
     await page.goto("/destinos/salta");
     await expect(page).toHaveURL(/\/destinos\/salta\/?$/);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  });
+
+  test("destinos sin fechas vigentes siguen visibles con Fechas a consultar", async ({
+    page,
+  }) => {
+    const todayIso = getTodayIsoInBuenosAires();
+    const pastOnlyGroup = destinationsData.filter(
+      (dest) =>
+        dest.departures.length > 0 &&
+        dest.departures.every((dep) => dep.date < todayIso || dep.status === "sold-out"),
+    );
+    const upcomingGroup = destinationsData.filter((dest) =>
+      dest.departures.some((dep) => dep.date >= todayIso && dep.status !== "sold-out"),
+    );
+
+    expect(pastOnlyGroup.length).toBeGreaterThan(0);
+
+    await page.goto("/destinos");
+    for (const name of ["Cancún", "Riviera Maya", "Punta Cana", "Salta"]) {
+      await expect(page.getByRole("heading", { name, level: 2 })).toBeVisible();
+    }
+    await expect(page.getByText("Consultar fechas", { exact: true })).toHaveCount(0);
+
+    for (const dest of pastOnlyGroup.slice(0, 3)) {
+      const card = page.locator("article", {
+        has: page.getByRole("heading", { name: dest.name, level: 2 }),
+      });
+      await expect(card.getByText(CONSULT_DATES_LABEL, { exact: true })).toBeVisible();
+      for (const pastDep of dest.departures) {
+        await expect(card.getByText(pastDep.displayDate, { exact: true })).toHaveCount(0);
+      }
+    }
+
+    if (upcomingGroup.length > 0) {
+      const titles = await page.locator("article h2").allTextContents();
+      const lastUpcomingIdx = Math.max(...upcomingGroup.map((d) => titles.indexOf(d.name)));
+      const firstPastOnlyIdx = Math.min(...pastOnlyGroup.map((d) => titles.indexOf(d.name)));
+      expect(firstPastOnlyIdx).toBeGreaterThan(lastUpcomingIdx);
+    }
+
+    await page.goto("/destinos/salidas-grupales-desde-cordoba");
+    await expect(page.getByText("A medida", { exact: true })).toHaveCount(0);
+    for (const dest of pastOnlyGroup.slice(0, 2)) {
+      const card = page.locator("article", {
+        has: page.getByRole("heading", { name: dest.name, level: 3 }),
+      });
+      await expect(card).toBeVisible();
+      await expect(card.getByText(CONSULT_DATES_LABEL, { exact: true })).toBeVisible();
+      for (const pastDep of dest.departures) {
+        await expect(card.getByText(pastDep.displayDate, { exact: true })).toHaveCount(0);
+      }
+    }
+
+    const consultSample = pastOnlyGroup[0]!;
+    const response = await page.goto(`/destinos/${consultSample.slug}`);
+    expect(response?.status()).toBe(200);
+    const salidas = page.locator("#salidas");
+    await expect(
+      salidas.getByRole("heading", { name: CONSULT_DATES_LABEL, level: 3 }),
+    ).toBeVisible();
+    await expect(salidas.getByText("Viaje Realizado")).toHaveCount(0);
+    for (const pastDep of consultSample.departures) {
+      await expect(salidas.getByText(pastDep.displayDate, { exact: true })).toHaveCount(0);
+    }
+    const waLink = salidas.getByRole("link", { name: /consultar fechas por whatsapp/i });
+    await expect(waLink).toBeVisible();
+    const waText = new URL((await waLink.getAttribute("href"))!).searchParams.get("text") ?? "";
+    expect(waText).toContain("(Web - Ficha ");
+
+    const jsonLdScripts = await page
+      .locator('script[type="application/ld+json"]')
+      .allTextContents();
+    for (const raw of jsonLdScripts) {
+      expect(raw).not.toContain("startDate");
+    }
   });
 
   test("página legal responde", async ({ page }) => {
@@ -434,7 +633,7 @@ test.describe("admin", () => {
 });
 
 test.describe("cotizador", () => {
-  test("el CTA principal abre el modal de cotización", async ({ page }) => {
+  test("el CTA final abre el modal de cotización", async ({ page }) => {
     // Browsers report CSP violations through this event, not the console.
     await page.addInitScript(() => {
       const w = window as unknown as { __cspViolations: string[] };
@@ -455,10 +654,10 @@ test.describe("cotizador", () => {
     );
 
     await page
-      .getByRole("button", {
-        name: /abre el cotizador personalizado/i,
+      .locator("section", {
+        has: page.getByRole("heading", { name: /ya sabés a dónde querés ir/i }),
       })
-      .first()
+      .getByRole("button", { name: /armar viaje/i })
       .click();
 
     const dialog = page.getByRole("dialog", { name: /armá tu viaje a medida/i });
