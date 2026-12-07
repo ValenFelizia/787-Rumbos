@@ -208,7 +208,7 @@
 
 ### D-015 — Próximas salidas sin precios y con 7 días de anticipación
 
-- **Status:** Accepted (en parte reemplazada por D-016)
+- **Status:** Accepted (reemplazada por D-016 y D-020)
 - **Date:** 2026-12-06
 - **Source:** Valentín, pt88u (propuesta aprobada, PR A del audit del 2026-12-02)
 - **Decision:** «Próximas salidas» sigue en la home como franja de fechas, sin precios. Por destino se muestra la salida abierta (no agotada) más cercana con fecha igual o posterior a hoy + 7 días; «hoy» es el día calendario de Buenos Aires. Las cards se ordenan por esa fecha y el orden del catálogo desempata. Entran como máximo 2 por hub fijo (Brasil, Caribe, Argentina en bus; salidas grupales no cuenta) o, fuera de los hubs, por región y país. Máximo 4; si quedan menos, se muestran menos y el tope no se relaja. Sin cards, se oculta la grilla y la línea de valores; quedan el título, «Explorar todos» y el cierre. La card dice «Sale el 26 de diciembre», debajo «Aéreo · 8 noches» y «Desde Córdoba o Ezeiza» solo si la nota de esa salida lo dice. Los CTA son «Ver fechas y valores» (ficha) y «Consultar esta salida» (WhatsApp, sin precio, con la marca `(Web - Inicio <corto>)`). Bajo el subtítulo: «Valores y cupos en la ficha o por WhatsApp.». «Armar viaje» del cierre abre el cotizador con origen «Salidas Home». Los clics de la card emiten `proximas_click` (`destino`, `slot`, `accion`).
@@ -220,6 +220,7 @@
   - Mantener los precios: siguen desincronizándose de la ficha y de `/destinos`.
 - **Consequences:** La selección es una función pura (`selectHomeDepartures`) con `today` inyectado y se resuelve en el servidor: la sección es server component y solo los links con tracking y el botón del modal son islas cliente. El cliente ya no recibe todas las salidas ni recalcula la fecha con su reloj. La home ya regenera cada 24 h: `revalidate = 86_400` en `app/(site)/layout.tsx` aplica a `/` (el build la lista con Revalidate 1d), coherente con el `unstable_cache` del catálogo; no hizo falta agregar `revalidate` a la página. El primer pedido después del vencimiento todavía recibe el HTML viejo mientras se regenera; los 7 días de anticipación cubren ese margen. El seed tiene fechas viejas: con el seed al 2026-12-06 se ven 3 cards (Salvador, Punta Cana y Río). Revertible por commits.
 - **Note (2026-12-06):** D-016 deja sin efecto «Los valores quedan en la ficha y los hubs, que tienen vigencia y JSON-LD»: ninguna página muestra valores ni publica `Offer`. El resto de la decisión sigue.
+- **Note (2026-12-07):** D-020 reemplaza la sección «Próximas salidas» por «Destinos destacados», sin requisito de salida futura ni anticipación de 7 días ni tope por zona.
 
 ### D-016 — El sitio no publica precios (fase 1: se ocultan)
 
@@ -274,6 +275,20 @@
   - Mostrar destinos vencidos en «Próximas salidas» de la home: contradice D-015, que exige salidas futuras con 7 días de anticipación.
   - Listar fechas vencidas tachadas como «Viaje Realizado» en la ficha pública: agrega ruido y confunde con salidas vigentes.
 - **Consequences:** Los destinos con salidas vencidas o sin salidas siguen indexables, consultables y ordenados al final de `/destinos` y `salidas-grupales` con «Fechas a consultar»; JSON-LD (`TouristTrip`) sigue sin `startDate`, `Event` ni `Offer`, y las meta descriptions generadas omiten fechas pasadas. Revertible por commits.
+- **Note (2026-12-07):** D-020 reemplaza «Próximas salidas» en la home por «Destinos destacados», aplicando «Fechas a consultar» también a las cards de relleno en la home.
+
+### D-020 — Destinos destacados en la home en lugar de Próximas salidas
+
+- **Status:** Accepted
+- **Date:** 2026-12-07
+- **Source:** Valentín (los padres sacan el foco de paquetes/salidas con fecha; en producción la sección mostraba solo 2 cards por el lead de 7 días de D-015)
+- **Decision:** La sección `#destinos` de la home pasa de «Próximas salidas» a «Destinos destacados», con el subtítulo «Algunos destinos para arrancar. Si no está el que buscás, lo armamos a medida.» y sin la línea «Fechas y cupos en la ficha o por WhatsApp.». La selección es automática y determinista en servidor (`selectFeaturedDestinations`, `HOME_FEATURED_LIMIT = 3`), sin lista curada manual ni cambios en el CMS. Deduplica destinos por `slug`, sin anticipación mínima de 7 días ni tope por zona. Para cada destino con salidas abiertas (`status !== "sold-out"`) en fecha igual o posterior a hoy en Buenos Aires, elige la salida más cercana; si el mismo destino tiene dos salidas en esa fecha, prefiere el paquete con hotel sobre solo aéreo. Esos destinos van primero, ordenados por fecha más cercana con el orden de catálogo como desempate. Los lugares restantes hasta 3 se completan con los demás destinos en orden de catálogo, marcados con «Fechas a consultar» (`CONSULT_DATES_LABEL`). Se eliminan `HOME_DEPARTURE_LEAD_DAYS`, `HOME_DEPARTURE_ZONE_CAP` y `homeDepartureZone`, ya que un tope por zona puede impedir completar las 3 cards cuando el catálogo activo se concentra en un mismo hub o país. Cada card conserva el enlace a la ficha con «Ver destino» y el botón de WhatsApp «Consultar este destino» con el mensaje «Hola, vi <nombre> en la web y quiero consultar por este destino. (Web - Destacados Home)» (sin fecha ni precio) y `trackWaOrigin` con `origin: "Destacados Home"`. Los clics de card emiten `destacados_click` (`destino`, `slot`, `accion: "ficha" | "wa"`). El cierre «¿Buscás otro destino?» mantiene «Armar viaje» y «Explorar todos los destinos», abriendo el cotizador con origen `Destacados Home - Armar viaje`.
+- **Rationale:** Mostrar 3 destinos siempre (priorizando los que tienen salida vigente y completando en orden de catálogo sin depender de fechas ni anticipación de 7 días) resuelve el hueco de 2 cards en producción, refleja el foco real de la agencia más allá de paquetes con fecha fija y evita sumar curación manual en el CMS.
+- **Rejected alternatives:**
+  - Curada manual en CMS (lista fija o checkbox en Payload): suma operación manual y cambios de schema fuera de alcance.
+  - Mantener «Próximas salidas» rellenando con destinos sin fecha: contradice el título y promete fechas donde solo hay consulta.
+  - Mantener el tope por zona (`HOME_DEPARTURE_ZONE_CAP` / `homeDepartureZone`): puede impedir completar las 3 cards cuando el catálogo activo concentra destinos en una misma zona y suma complejidad innecesaria en una grilla de 3.
+- **Consequences:** Corta la serie histórica de `proximas_click` en Vercel Analytics (reemplazada por `destacados_click`) y el origen `Salidas Home` del cierre (reemplazado por `Destacados Home - Armar viaje`). Reemplaza en parte D-015, el origen del cierre de D-017 y la salvedad sobre la home en D-019. Elimina `HOME_DEPARTURE_LEAD_DAYS`, `HOME_DEPARTURE_ZONE_CAP`, `homeDepartureZone` y `ProximasActions.tsx`. La home conserva el ISR de 24 horas (`specs.md`) para mantener render estático rápido; sin el margen de 7 días, una salida del día puede seguir visible hasta la siguiente revalidación. Revertible por commits.
 
 ## Open / needs human input
 

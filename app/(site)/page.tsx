@@ -19,11 +19,11 @@ import { FAQ } from "@/components/sections/FAQ";
 import { CTASection } from "@/components/sections/CTASection";
 import { Footer } from "@/components/sections/Footer";
 import { getFeaturedPromo } from "@/lib/catalog/promo";
-import { getHomeDepartureCards } from "@/lib/catalog/repository";
+import { getFeaturedDestinationCards } from "@/lib/catalog/repository";
 
 export default async function Home() {
-  const [departureCards, promo] = await Promise.all([
-    getHomeDepartureCards(),
+  const [featuredCards, promo] = await Promise.all([
+    getFeaturedDestinationCards(),
     getFeaturedPromo(),
   ]);
 
@@ -36,7 +36,7 @@ export default async function Home() {
       <AboutUs />
       <PartnersMarquee />
       <RumboSelector />
-      <FeaturedDestinations cards={departureCards} />
+      <FeaturedDestinations cards={featuredCards} />
       <Testimonials />
       <Services />
       <InstagramFeed />

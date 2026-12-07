@@ -1,11 +1,11 @@
 import { expect, test } from "@playwright/test";
 import {
   CONSULT_DATES_LABEL,
+  formatDepartureDay,
   getActiveUpcomingDepartures,
   getTodayIsoInBuenosAires,
-  selectHomeDepartures,
+  selectFeaturedDestinations,
 } from "@/lib/catalog/logic";
-import { homeDepartureZone } from "@/lib/clusters-data";
 import { GOOGLE_REVIEWS_LINK, GOOGLE_WRITE_REVIEW_LINK } from "@/lib/constants";
 import { destinationsData } from "@/scripts/seed-data/destinations";
 
@@ -67,42 +67,59 @@ test.describe("rutas críticas", () => {
     ).toBeVisible();
   });
 
-  test("la home muestra las próximas salidas sin precios", async ({ page }) => {
-    const expected = selectHomeDepartures(destinationsData, {
+  test("la home muestra destinos destacados sin precios", async ({ page }) => {
+    const expected = selectFeaturedDestinations(destinationsData, {
       today: getTodayIsoInBuenosAires(),
-      zoneOf: homeDepartureZone,
     });
+    expect(expected).toHaveLength(3);
+
     await page.goto("/");
     const section = page.locator("#destinos");
     await expect(
-      section.getByRole("heading", { name: "Próximas salidas", exact: true }),
+      section.getByRole("heading", { name: "Destinos destacados", exact: true }),
     ).toBeVisible();
-    await expect(section.locator("article")).toHaveCount(expected.length);
+    await expect(
+      section.getByText(
+        "Algunos destinos para arrancar. Si no está el que buscás, lo armamos a medida.",
+        { exact: true },
+      ),
+    ).toBeVisible();
+    await expect(section.getByText(/Fechas y cupos/i)).toHaveCount(0);
     await expect(section.getByText(/Tarifa base|USD|valores/i)).toHaveCount(0);
-    if (expected.length > 0) {
-      await expect(
-        section.getByText("Fechas y cupos en la ficha o por WhatsApp.", { exact: true }),
-      ).toBeVisible();
-    }
-    await expect(section.getByRole("link", { name: "Ver fechas y detalles" })).toHaveCount(
-      expected.length,
-    );
-    for (const card of expected) {
-      await expect(
-        section.getByRole("heading", { name: card.name, level: 3 }),
-      ).toBeVisible();
-    }
-    const consult = section.getByRole("link", { name: /Consultar esta salida/ });
-    await expect(consult).toHaveCount(expected.length);
-    const hrefs = await consult.evaluateAll((links) =>
-      links.map((link) => link.getAttribute("href") ?? ""),
-    );
-    for (const href of hrefs) {
+    const articles = section.locator("article");
+    await expect(articles).toHaveCount(3);
+    await expect(articles.locator("h3")).toHaveText(expected.map((card) => card.name));
+    await expect(section.locator("article a", { hasText: "Ver destino" })).toHaveCount(3);
+    await expect(section.getByRole("link", { name: /Consultar este destino/ })).toHaveCount(3);
+
+    for (const [index, card] of expected.entries()) {
+      const article = articles.nth(index);
+      await expect(article).toBeVisible();
+      await expect(article.locator("a", { hasText: "Ver destino" })).toHaveAttribute(
+        "href",
+        `/destinos/${card.slug}`,
+      );
+      if (card.availability.kind === "upcoming") {
+        await expect(
+          article.getByText(
+            `Sale el ${formatDepartureDay(card.availability.departure.displayDate)}`,
+            { exact: true },
+          ),
+        ).toBeVisible();
+      } else {
+        await expect(article.getByText(CONSULT_DATES_LABEL, { exact: true })).toBeVisible();
+      }
+      const waLink = article.getByRole("link", { name: /Consultar este destino/ });
+      const href = (await waLink.getAttribute("href")) ?? "";
       expect(href).toContain("api.whatsapp.com");
       const text = new URL(href).searchParams.get("text") ?? "";
-      expect(text).toMatch(/^Hola, vi .+ Salida del [^,]+\. \(Web - Inicio [^)]+\)$/);
+      expect(text).toBe(
+        `Hola, vi ${card.name} en la web y quiero consultar por este destino. (Web - Destacados Home)`,
+      );
+      expect(text).not.toContain("Salida del");
+      expect(text).not.toContain("esta salida");
     }
-    if (expected.length === 0) return;
+
     const cardImage = section.locator("article img").first();
     await expect(cardImage).toBeVisible();
     const srcset = await cardImage.getAttribute("srcset");

@@ -51,19 +51,19 @@ export function trackRumboClick(tile: RumboTile): void {
   track(...rumboClickEvent(tile));
 }
 
-export type ProximasClickProps = {
+export type DestacadosClickProps = {
   /** Destination slug. */
   destino: string;
   /** 1-based position in the row. */
   slot: number;
-  /** `ficha`: image, title or «Ver fechas y detalles». `wa`: «Consultar esta salida». */
+  /** `ficha`: image, title or «Ver destino». `wa`: «Consultar este destino». */
   accion: "ficha" | "wa";
 };
 
-export function proximasClickEvent({ destino, slot, accion }: ProximasClickProps): AnalyticsEvent {
-  return ["proximas_click", { destino, slot, accion }];
+export function destacadosClickEvent({ destino, slot, accion }: DestacadosClickProps): AnalyticsEvent {
+  return ["destacados_click", { destino, slot, accion }];
 }
 
-export function trackProximasClick(props: ProximasClickProps): void {
-  track(...proximasClickEvent(props));
+export function trackDestacadosClick(props: DestacadosClickProps): void {
+  track(...destacadosClickEvent(props));
 }

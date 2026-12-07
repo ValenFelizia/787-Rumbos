@@ -49,8 +49,7 @@ const CATARATAS_SLUG = "cataratas-del-iguazu";
 
 /**
  * Offsets relativos (en días desde hoy en Buenos Aires) para las salidas `inquire` de Cataratas:
- * > 3 días para mostrar «Consultar disponibilidad» (no «Consultar Lugares») y
- * < HOME_DEPARTURE_LEAD_DAYS (7) para no alterar «Próximas salidas» en la home (D-015).
+ * > 3 días para mostrar «Consultar disponibilidad» (no «Consultar Lugares»).
  */
 export const CATARATAS_INQUIRE_DAYS_AHEAD = [4, 5, 6] as const;
 

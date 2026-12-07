@@ -9,13 +9,12 @@ import {
   getQuoteSuggestionNames as quoteSuggestionsOf,
   getTodayIsoInBuenosAires,
   QUOTE_SUGGESTION_LIMIT,
-  selectHomeDepartures,
-  type HomeDepartureCard,
+  selectFeaturedDestinations,
+  type FeaturedDestinationCard,
 } from "@/lib/catalog/logic";
 import { getRelatedDestinations as relatedOf } from "@/lib/catalog/related";
 import { mapDestination, type DestinationDoc } from "@/lib/catalog/map";
 import type { DestinationPage } from "@/lib/catalog/types";
-import { homeDepartureZone } from "@/lib/clusters-data";
 
 async function loadPublishedDestinations(): Promise<DestinationPage[]> {
   const payload = await getPayload({ config });
@@ -45,11 +44,10 @@ export async function getDestinationBySlug(slug: string): Promise<DestinationPag
   return findBySlug(await getAllDestinations(), slug);
 }
 
-/** Próximas salidas as of today in Buenos Aires (D-015). */
-export async function getHomeDepartureCards(): Promise<HomeDepartureCard[]> {
-  return selectHomeDepartures(await getAllDestinations(), {
+/** Destinos destacados as of today in Buenos Aires (D-020). */
+export async function getFeaturedDestinationCards(): Promise<FeaturedDestinationCard[]> {
+  return selectFeaturedDestinations(await getAllDestinations(), {
     today: getTodayIsoInBuenosAires(),
-    zoneOf: homeDepartureZone,
   });
 }
 

@@ -225,13 +225,6 @@ function getFixedCluster(slug: string): ClusterPage | undefined {
   );
 }
 
-/** Próximas salidas cap key: the fixed hub, else region and country. */
-export function homeDepartureZone(
-  dest: Pick<DestinationListing, "slug" | "region" | "country">,
-): string {
-  return getFixedCluster(dest.slug)?.id ?? `${dest.region}:${dest.country}`;
-}
-
 export function getAllClusterSlugs(): string[] {
   return clustersData.map((c) => c.slug);
 }
