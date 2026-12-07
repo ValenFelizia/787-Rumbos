@@ -1,7 +1,7 @@
 import type { DepartureListing, DestinationListing } from "@/lib/catalog/listing";
 import {
   getActiveUpcomingDepartures,
-  getTodayLocal,
+  getTodayInBuenosAires,
   readHomeDeparture,
   type HomeDepartureView,
 } from "@/lib/catalog/logic";
@@ -81,7 +81,7 @@ type IntentFacts = {
 
 export function describeDestinationListing(
   dest: OfferDescriptionInput,
-  today = getTodayLocal(),
+  today = getTodayInBuenosAires(),
 ): string {
   const view = readHomeDeparture(dest, today);
   const quote = toQuote(view);
@@ -96,7 +96,7 @@ export function describeDestinationListing(
 
 export function describeClusterListings(
   membersInClusterOrder: readonly OfferDescriptionInput[],
-  today = getTodayLocal(),
+  today = getTodayInBuenosAires(),
 ): string {
   const pool = membersInClusterOrder.filter((member) => !isEventPackage(member));
   const country = sharedCountry(pool);

@@ -7,9 +7,9 @@ import { Footer } from "@/components/sections/Footer";
 import { FAQ } from "@/components/sections/FAQ";
 import {
   departureBadgeSelectable,
-  getActiveUpcomingDepartures,
   getDepartureBadge,
-  getNearestActiveDeparture,
+  getDestinationAvailability,
+  getTodayInBuenosAires,
   getUpcomingDepartures,
   getTransportLabel,
   type DepartureBadge,
@@ -52,9 +52,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const destination = await getDestinationBySlug(slug);
   if (!destination) return {};
 
+  const today = getTodayInBuenosAires();
+
   return buildPageMetadata({
     title: destination.metaTitle,
-    description: describeDestinationListing(destination),
+    description: describeDestinationListing(destination, today),
     path: `/destinos/${slug}`,
     images: [
       {
@@ -99,10 +101,10 @@ export default async function DestinoDetailPage({ params }: Props) {
     notFound();
   }
 
+  const today = getTodayInBuenosAires();
   // Solo salidas futuras en el panel (pasadas se podan del catálogo / no se listan)
-  const upcomingDepartures = getUpcomingDepartures(dest).slice().sort(compareDepartures);
-  const activeUpcomingDepartures = getActiveUpcomingDepartures(dest);
-  const nearestActiveDeparture = getNearestActiveDeparture(dest);
+  const upcomingDepartures = getUpcomingDepartures(dest, today).slice().sort(compareDepartures);
+  const availability = getDestinationAvailability(dest, today);
   const jsonLd = buildDestinationTouristTripJsonLd(dest);
 
   const breadcrumbJsonLd = {
@@ -354,27 +356,27 @@ export default async function DestinoDetailPage({ params }: Props) {
           >
 
             {/* Si no hay salidas activas */}
-            {activeUpcomingDepartures.length === 0 ? (
+            {availability.kind === "consult" ? (
               <div className="rounded-2xl bg-white border border-[#0b4058]/10 p-7 shadow-md space-y-6 text-center">
-                <div className="mx-auto w-12 h-12 rounded-full bg-[#006183]/5 flex items-center justify-center text-xl text-[#006183]">
-                  📅
+                <div className="mx-auto w-12 h-12 rounded-full bg-[#006183]/5 flex items-center justify-center">
+                  <Calendar className="h-5 w-5 text-[#006183]" aria-hidden />
                 </div>
                 <div className="space-y-2">
                   <h3 className="font-[family-name:var(--font-brand-heading)] text-lg font-bold text-[#0b4058]">
-                    ¿Viajamos a tu medida?
+                    {availability.label}
                   </h3>
-                  <p className="text-xs text-[#0b4058]/80 leading-relaxed text-pretty">
-                    Actualmente no hay salidas grupales activas programadas en el catálogo. Sin embargo, armamos presupuestos 100% personalizados para las fechas que vos elijas.
+                  <p className="text-sm text-[#0b4058]/80 leading-relaxed text-pretty">
+                    Consultanos por WhatsApp para conocer las próximas fechas disponibles o armar este viaje en las fechas que prefieras.
                   </p>
                 </div>
                 <a
-                  href={waHref({ id: "detail-bespoke", destinationName: dest.name })}
+                  href={waHref({ id: "ficha", destinationName: dest.name, displayDate: null })}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-[family-name:var(--font-brand-heading)] inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0b4058] hover:bg-[#006183] text-white py-3.5 text-sm font-bold shadow-md transition-all duration-200 active:scale-[0.96] cursor-pointer"
+                  className="font-[family-name:var(--font-brand-heading)] inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0b4058] hover:bg-[#006183] text-white py-3.5 px-4 text-sm font-bold shadow-md transition-all duration-200 active:scale-[0.96] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b4058] cursor-pointer"
                 >
-                  <WhatsAppIcon size={16} className="h-4 w-4 shrink-0" />
-                  Armar viaje a medida
+                  <WhatsAppIcon size={16} className="h-4 w-4 shrink-0" aria-hidden />
+                  Consultar fechas por WhatsApp
                 </a>
               </div>
             ) : (
@@ -391,7 +393,7 @@ export default async function DestinoDetailPage({ params }: Props) {
 
                 <div className="space-y-4">
                   {upcomingDepartures.map((dep, idx) => {
-                    const badge = getDepartureBadge(dep);
+                    const badge = getDepartureBadge(dep, today);
                     const selectable = departureBadgeSelectable(badge);
 
                     return (
@@ -544,7 +546,9 @@ export default async function DestinoDetailPage({ params }: Props) {
 
       <DestinationMobileStickyBar
         destinationName={dest.name}
-        nextDepartureDisplayDate={nearestActiveDeparture?.displayDate}
+        nextDepartureDisplayDate={
+          availability.kind === "upcoming" ? availability.nextDeparture.displayDate : null
+        }
       />
     </main>
   );

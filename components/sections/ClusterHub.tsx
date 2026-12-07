@@ -11,8 +11,8 @@ import { Footer } from "@/components/sections/Footer";
 import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 import { getAllDestinations } from "@/lib/catalog/repository";
 import {
-  getActiveUpcomingDepartures,
-  getNearestActiveDeparture,
+  getDestinationAvailability,
+  getTodayInBuenosAires,
   getTransportLabel,
 } from "@/lib/catalog/logic";
 import {
@@ -23,7 +23,8 @@ import { waHref } from "@/lib/wa-recipe";
 import { ArrowLeft, ArrowRight, Calendar, Check, MapPin } from "lucide-react";
 
 export async function ClusterHub({ cluster }: { cluster: ClusterPage }) {
-  const destinations = getClusterDestinations(cluster, await getAllDestinations());
+  const today = getTodayInBuenosAires();
+  const destinations = getClusterDestinations(cluster, await getAllDestinations(), today);
   const whatsappUrl = waHref({ id: "cluster", clusterId: cluster.id });
 
   function quoteLink() {
@@ -125,8 +126,7 @@ export async function ClusterHub({ cluster }: { cluster: ClusterPage }) {
           ) : (
             <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
               {destinations.map((dest) => {
-                const activeDepartures = getActiveUpcomingDepartures(dest);
-                const nextDeparture = getNearestActiveDeparture(dest);
+                const availability = getDestinationAvailability(dest, today);
 
                 return (
                   <article
@@ -143,10 +143,10 @@ export async function ClusterHub({ cluster }: { cluster: ClusterPage }) {
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-[#0b4058]/55 via-transparent to-transparent pointer-events-none" />
                       <div className="absolute top-4 left-4 bg-white/95 backdrop-blur-sm text-[#0b4058] px-3 py-1.5 rounded-full text-xs font-bold shadow-sm flex items-center gap-1.5 border border-black/5">
-                        <MapPin className="h-3.5 w-3.5 text-[#e6b451]" />
+                        <MapPin className="h-3.5 w-3.5 text-[#e6b451]" aria-hidden />
                         {dest.country}
                       </div>
-                      {nextDeparture ? (
+                      {availability.kind === "upcoming" ? (
                         <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-4">
                           <div className="min-w-0 flex items-center gap-2 rounded-lg bg-[#dae553] px-3 py-2 text-[#0b4058] shadow-sm">
                             <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden />
@@ -155,24 +155,25 @@ export async function ClusterHub({ cluster }: { cluster: ClusterPage }) {
                                 Próxima salida
                               </p>
                               <p className="text-xs font-extrabold truncate">
-                                {nextDeparture.displayDate}
+                                {availability.nextDeparture.displayDate}
                                 <span className="font-semibold text-[#0b4058]/70">
                                   {" "}
-                                  · {getTransportLabel(nextDeparture.transport)}
+                                  · {getTransportLabel(availability.nextDeparture.transport)}
                                 </span>
                               </p>
                             </div>
                           </div>
-                          {activeDepartures.length > 1 && (
+                          {availability.activeCount > 1 && (
                             <span className="shrink-0 rounded-lg bg-white/95 px-2.5 py-2 text-[10px] font-bold text-[#0b4058] border border-black/5 tabular-nums">
-                              +{activeDepartures.length - 1} más
+                              +{availability.activeCount - 1} más
                             </span>
                           )}
                         </div>
                       ) : (
                         <div className="absolute bottom-4 left-4 right-4">
-                          <span className="inline-flex rounded-lg bg-white/95 px-3 py-2 text-xs font-bold text-[#0b4058]/80 border border-black/5">
-                            A medida
+                          <span className="inline-flex items-center gap-1.5 rounded-lg bg-white/95 px-3 py-2 text-xs font-bold text-[#0b4058] border border-black/5 shadow-sm">
+                            <Calendar className="h-3.5 w-3.5 shrink-0 text-[#006183]" aria-hidden />
+                            <span>{availability.label}</span>
                           </span>
                         </div>
                       )}

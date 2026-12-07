@@ -41,7 +41,7 @@ export function getTodayLocal(): Date {
 /** True si la salida aún no pasó (incluye el día de hoy). */
 export function isDepartureUpcoming(
   dep: Pick<DepartureListing, "date">,
-  today = getTodayLocal(),
+  today = getTodayInBuenosAires(),
 ): boolean {
   return new Date(dep.date + "T00:00:00") >= today;
 }
@@ -49,7 +49,7 @@ export function isDepartureUpcoming(
 /** Salidas futuras (cualquier status). Conserva el tipo de `departures` del input. */
 export function getUpcomingDepartures<T extends DestinationListing>(
   dest: T,
-  today = getTodayLocal(),
+  today = getTodayInBuenosAires(),
 ): T["departures"] {
   return dest.departures.filter((dep) =>
     isDepartureUpcoming(dep, today),
@@ -59,7 +59,7 @@ export function getUpcomingDepartures<T extends DestinationListing>(
 /** Salidas futuras consultables (no sold-out). */
 export function getActiveUpcomingDepartures<T extends DestinationListing>(
   dest: T,
-  today = getTodayLocal(),
+  today = getTodayInBuenosAires(),
 ): T["departures"] {
   return getUpcomingDepartures(dest, today).filter(
     (dep) => dep.status !== "sold-out",
@@ -139,7 +139,7 @@ export function listAvailableDepartureMonths(
   destinations: DestinationListing[],
   options?: { today?: Date; monthsAhead?: number },
 ): DepartureMonthOption[] {
-  const today = options?.today ?? getTodayLocal();
+  const today = options?.today ?? getTodayInBuenosAires();
   const monthsAhead = options?.monthsAhead ?? DEPARTURE_MONTH_WINDOW;
   const windowKeys = monthKeysInWindow(today, monthsAhead);
   const allowed = new Set(windowKeys);
@@ -161,7 +161,7 @@ export function listAvailableDepartureMonths(
 export function destinationHasActiveDepartureInMonth(
   dest: DestinationListing,
   monthKey: DepartureMonthKey,
-  today = getTodayLocal(),
+  today = getTodayInBuenosAires(),
 ): boolean {
   return getActiveUpcomingDepartures(dest, today).some(
     (dep) => getDepartureMonthKey(dep.date) === monthKey,
@@ -175,7 +175,7 @@ export function destinationHasActiveDepartureInMonth(
 export function filterDestinationsByDepartureMonth<T extends DestinationListing>(
   destinations: T[],
   monthKey: DepartureMonthKey | null | undefined,
-  today = getTodayLocal(),
+  today = getTodayInBuenosAires(),
 ): T[] {
   if (!monthKey) return destinations;
   return destinations.filter((dest) =>
@@ -198,29 +198,47 @@ export function resolveSelectedDepartureMonth(
 /** La salida consultable más cercana. */
 export function getNearestActiveDeparture<T extends DestinationListing>(
   dest: T,
-  today = getTodayLocal(),
+  today = getTodayInBuenosAires(),
 ): T["departures"][number] | undefined {
   return getActiveUpcomingDepartures(dest, today)
     .slice()
     .sort((a, b) => a.date.localeCompare(b.date))[0];
 }
 
+export const CONSULT_DATES_LABEL = "Fechas a consultar";
+
+export type DestinationAvailability<TDep extends DepartureListing = DepartureListing> =
+  | { kind: "upcoming"; nextDeparture: TDep; activeCount: number }
+  | { kind: "consult"; label: typeof CONSULT_DATES_LABEL };
+
+export function getDestinationAvailability<T extends DestinationListing>(
+  dest: T,
+  today = getTodayInBuenosAires(),
+): DestinationAvailability<T["departures"][number]> {
+  const active = getActiveUpcomingDepartures(dest, today);
+  const nextDeparture = getNearestActiveDeparture(dest, today);
+  if (!nextDeparture) {
+    return { kind: "consult", label: CONSULT_DATES_LABEL };
+  }
+  return {
+    kind: "upcoming",
+    nextDeparture,
+    activeCount: active.length,
+  };
+}
+
 /** Tope de chips de sugerencia en el cotizador (paso 1). */
 export const QUOTE_SUGGESTION_LIMIT = 6;
 
 /**
- * Nombres para chips del cotizador: publicados con salidas activas,
- * en el orden del catálogo (`sortOrder` CMS) y acotados a un tope chico.
+ * Nombres para chips del cotizador: destinos publicados en orden de catálogo (`sortOrder`),
+ * sin excluir destinos cuyas salidas vencieron.
  */
 export function getQuoteSuggestionNames(
-  destinations: DestinationPage[],
+  destinations: DestinationListing[],
   limit = QUOTE_SUGGESTION_LIMIT,
-  today = getTodayLocal(),
 ): string[] {
-  return destinations
-    .filter((dest) => getActiveUpcomingDepartures(dest, today).length > 0)
-    .slice(0, limit)
-    .map((dest) => dest.name);
+  return destinations.slice(0, limit).map((dest) => dest.name);
 }
 
 export function getDestinationBySlug(
@@ -371,7 +389,7 @@ function pickHomeCardDeparture(
 /** View of the nearest open departure, for the generated meta descriptions. */
 export function readHomeDeparture(
   dest: DestinationListing,
-  today = getTodayLocal(),
+  today = getTodayInBuenosAires(),
 ): HomeDepartureView | null {
   const dep = pickHomeCardDeparture(dest, today);
   if (!dep) return null;
@@ -390,7 +408,7 @@ export function readHomeDeparture(
  */
 export function getDepartureBadge(
   dep: { date: string; status: string },
-  today = getTodayLocal(),
+  today = getTodayInBuenosAires(),
 ): DepartureBadge {
   const depDate = new Date(`${dep.date}T00:00:00`);
   if (depDate < today) return { kind: "past", label: "Viaje Realizado" };
